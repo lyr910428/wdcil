@@ -770,11 +770,8 @@
     }
     .gtext { font-size: 15px; line-height: 1.75; margin-bottom: 14px; }
     .gtext p { margin: 0 0 8px; }
-    .gphotos { display: grid; gap: 10px; }
-    @media (min-width: 700px) {
-      .gphotos { grid-template-columns: 1fr 1fr; }
-      .gphotos figure:only-child { grid-column: 1 / -1; }
-    }
+    .gphotos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .gphotos figure:only-child { grid-column: 1 / -1; }
     .gphotos figure { margin: 0; }
     .gphotos img {
       width: 100%;
