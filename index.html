@@ -2139,8 +2139,10 @@
       if (!panel) return;
       setTimeout(() => {
         window.scrollTo(0, 0);
+        const head = document.querySelector('header');
+        const headH = head ? head.getBoundingClientRect().height : 0;
         const top = panel.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo(0, Math.max(0, Math.round(top) - 64));
+        window.scrollTo(0, Math.max(0, Math.round(top) - Math.round(headH) - 8));
       }, 60);
     }
     function gotoBoard(key) {
