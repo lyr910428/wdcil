@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>우리동구장애인자립생활센터</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-alt: #eef4f3;
+      --text: #162423;
+      --text-muted: #526361;
+      --primary: #0f6b66;
+      --primary-dark: #0a4e4a;
+      --primary-soft: #e2f2f0;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --border: #d9e4e2;
+      --shadow: 0 6px 20px rgba(15, 107, 102, 0.08);
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1717;
+        --surface: #172322;
+        --surface-alt: #1e2d2c;
+        --text: #edf4f3;
+        --text-muted: #9eb3b0;
+        --primary: #2bb3ab;
+        --primary-dark: #1f8f88;
+        --primary-soft: #163735;
+        --accent: #f59e0b;
+        --accent-soft: #3a2a0d;
+        --border: #2a3c3a;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top utility bar */
+    .topbar {
+      background: var(--primary-dark);
+      color: #ffffff;
+      font-size: 13px;
+      padding: 6px 16px;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar-contact {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Header & Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--surface-alt); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Main container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px calc(36px + env(safe-area-inset-bottom));
+    }
+    .page-section { display: none; }
+    .page-section.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 36px 28px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: clamp(24px, 4vw, 36px);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      font-size: 15px;
+      opacity: 0.94;
+      max-width: 640px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Quick grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .quick-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .quick-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .quick-card h3 {
+      margin: 4px 0 6px;
+      font-size: 17px;
+      color: var(--text);
+    }
+    .quick-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Two column home notices + contact */
+    .home-split {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 760px) {
+      .home-split { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head h2, .card-head h3 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--text);
+    }
+    .more-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    /* Notice list */
+    .notice-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .notice-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .notice-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .notice-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-hot {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .notice-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Subtabs */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .subtab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .subtab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 520px;
+    }
+    th, td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Info kv list */
+    .kv-list {
+      display: grid;
+      gap: 10px;
+    }
+    .kv-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 10px;
+      font-size: 14px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-label {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Timeline */
+    .timeline {
+      border-left: 3px solid var(--primary-soft);
+      padding-left: 18px;
+      margin: 10px 0;
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 18px;
+    }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -25px;
+      top: 6px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+    }
+    .tl-year {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    /* Quote box */
+    .greeting-box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      padding: 18px 20px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    /* Partners */
+    .partners {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .partner-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>우리동구장애인자립생활센터 · 평일 09:00 ~ 18:00 (토·일·공휴일 휴무)</div>
+      <div class="topbar-contact">
+        <a href="tel:052-251-5209">📞 052-251-5209</a>
+        <span>✉️ wdil5209@hanmail.net</span>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div>
+          우리동구장애인자립생활센터
+          <small>Ulsan Dong-gu Center for Independent Living</small>
+        </div>
+      </div>
+
+      <nav aria-label="주 메뉴">
+        <button type="button" class="nav-btn active" data-tab="home">홈</button>
+        <button type="button" class="nav-btn" data-tab="intro">센터소개</button>
+        <button type="button" class="nav-btn" data-tab="business">사업안내</button>
+        <button type="button" class="nav-btn" data-tab="program">프로그램</button>
+        <button type="button" class="nav-btn" data-tab="community">커뮤니티</button>
+        <button type="button" class="nav-btn" data-tab="location">오시는길</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="tab-home" class="page-section active">
+      <div class="hero">
+        <span class="hero-badge">땀의 열매는 희망입니다</span>
+        <h1>꿈과 희망이 있는<br />우리동구장애인자립생활센터!</h1>
+        <p>장애인이 자신의 삶에서 선택권과 결정권을 가지고, 지역사회 안에서 주체적으로 살아갈 수 있도록 함께합니다.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="tel:052-251-5209">📞 상담·문의 052-251-5209</a>
+          <button type="button" class="btn-outline" onclick="switchTab('business')">사업안내 보기 →</button>
+          <button type="button" class="btn-outline" onclick="switchTab('location')">오시는길 →</button>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button type="button" class="quick-card" onclick="switchTab('community')">
+          <div class="quick-tag">NOTICE</div>
+          <h3>공지 · 이달의 소식</h3>
+          <p>따뜻한 소통으로 함께 만드는 행복한 세상</p>
+        </button>
+        <button type="button" class="quick-card" onclick="switchTab('program')">
+          <div class="quick-tag">PROGRAM</div>
+          <h3>프로그램 안내</h3>
+          <p>언제나 함께 생각하고 지역사회와 더불어 실천</p>
+        </button>
+        <button type="button" class="quick-card" onclick="switchTab('business', 'act')">
+          <div class="quick-tag">APPLICATION</div>
+          <h3>활동지원 안내</h3>
+          <p>큰사랑을 위해 작은 사랑을 양보하는 마음</p>
+        </button>
+        <button type="button" class="quick-card" onclick="switchTab('business', 'il')">
+          <div class="quick-tag">SUPPORT</div>
+          <h3>동료상담 · 자립지원</h3>
+          <p>당사자 중심의 자립생활과 시민적 권리 실현</p>
+        </button>
+      </div>
+
+      <div class="home-split">
+        <div class="card">
+          <div class="card-head">
+            <h2>최근 공지사항</h2>
+            <button type="button" class="more-link" onclick="switchTab('community')">전체보기 →</button>
+          </div>
+          <ul class="notice-list">
+            <li class="notice-item">
+              <span class="notice-title"><span class="badge-hot">안내</span> (마감) 활동지원사 양성교육 면접일정 안내</span>
+              <span class="notice-date">2026-07-06</span>
+            </li>
+            <li class="notice-item">
+              <span class="notice-title">제9회 전국동시지방선거 거소투표 실시 안내</span>
+              <span class="notice-date">2026-05-12</span>
+            </li>
+            <li class="notice-item">
+              <span class="notice-title">2026년 정보통신보조기기 보급사업 안내</span>
+              <span class="notice-date">2026-05-07</span>
+            </li>
+            <li class="notice-item">
+              <span class="notice-title">2026년 원예교실 참가자 모집 공고</span>
+              <span class="notice-date">2026-03-17</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>이용 · 상담 안내</h2>
+            <button type="button" class="more-link" onclick="switchTab('location')">지도·교통 →</button>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row">
+              <span class="kv-label">대표전화</span>
+              <span><a href="tel:052-251-5209"><strong>052-251-5209</strong></a></span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">팩스</span>
+              <span>052-251-5208</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">운영시간</span>
+              <span>평일 09:00 ~ 18:00 (토·일·공휴일 휴무)</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">위치</span>
+              <span>울산광역시 동구 진성1길 3, 1층<br /><small style="color:var(--text-muted)">동울산우체국 뒤편 골목 약 1분 거리</small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>우리동구와 함께하시는 분들</h3>
+        </div>
+        <div class="partners">
+          <span class="partner-chip">울산공동모금회</span>
+          <span class="partner-chip">울산사회복지협의회</span>
+          <span class="partner-chip">사회복지사협회</span>
+          <span class="partner-chip">보건복지부</span>
+          <span class="partner-chip">장애인활동지원</span>
+          <span class="partner-chip">울산광역시청</span>
+          <span class="partner-chip">울산광역시 동구청</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTRO -->
+    <section id="tab-intro" class="page-section">
+      <div class="subtabs">
+        <button type="button" class="subtab-btn active" data-group="intro" data-panel="greeting">인사말</button>
+        <button type="button" class="subtab-btn" data-group="intro" data-panel="history">연혁</button>
+      </div>
+
+      <div id="panel-intro-greeting" class="subpanel active">
+        <div class="card">
+          <div class="card-head"><h2>우리동구에 오신 것을 환영합니다.</h2></div>
+          <div class="greeting-box">
+            봄꽃의 향연이 골짜기마다 화사하고, 파도의 선율은 서로를 보듬는 행복이 어우러지는 곳!
+          </div>
+          <p>여러분, 안녕하십니까?</p>
+          <p>우리 센터는 장애와 비장애를 넘어 우리 모두가 함께 할 수 있는 공간을 만들어 가고자 합니다. 장애는 한 개인에게 주어진 운명도 아니며, 한 개인이 감당할 수 있는 시련도 아님을 저는 믿습니다. 따라서 장애는 보호의 대상도 아니며 나아가 동정의 대상도 아닐 것입니다.</p>
+          <p>장애인은 우리에게 주어진 사명과 주체의식, 자기결정권, 당사자의 이념을 통하여 자립생활과 시민적 권리를 실현해 가고자 합니다. 더불어 함께 하고자 하는 활동지원사 선생님들의 기본권과 노동권의 보장을 위해서 노력과 공감을 아끼지 않을 것입니다.</p>
+          <p>우리들의 이 작은 공간을 통하여 소통과 공감, 대화와 타협의 문화, 정보와 교류, 미래를 향해 손 잡을 수 있는 시작이 되기를 간절히 바래 봅니다. 이 시간과 공간 우리의 소망과 희망, 나눔과 사랑이 머무르는 행복한 공간으로 거듭나고자 합니다.</p>
+          <p style="margin-top:20px; font-weight:700; text-align:right;">우리동구장애인자립생활센터 대표 이미경</p>
+        </div>
+      </div>
+
+      <div id="panel-intro-history" class="subpanel">
+        <div class="card">
+          <div class="card-head"><h2>센터 연혁</h2></div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-year">2018</div>
+              <div>03.15. 비영리민간단체 등록</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-year">2017</div>
+              <div>01.20. 비영리민간단체 전환<br />04.10. 우리동구장애인자립생활센터 이전 개소</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-year">2014</div>
+              <div>09.29. 우리동구장애인자립생활센터 설립<br />12.23. 장애인활동지원기관 지정</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSINESS -->
+    <section id="tab-business" class="page-section">
+      <div class="subtabs">
+        <button type="button" class="subtab-btn active" data-group="business" data-panel="il">자립지원</button>
+        <button type="button" class="subtab-btn" data-group="business" data-panel="act">활동지원</button>
+      </div>
+
+      <div id="panel-business-il" class="subpanel active">
+        <div class="card">
+          <div class="card-head"><h2>자립지원 사업</h2></div>
+          <p style="color:var(--text-muted); margin-top:0;">장애인들이 자신의 삶에서 스스로의 선택권과 결정권을 가지고, 인간으로서 누릴 수 있는 당연한 권리를 찾아 영위할 수 있도록 지원합니다.</p>
+
+          <h3>1. 동료상담</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>사업명</th><th>사업내용</th><th>수행방법</th></tr></thead>
+              <tbody>
+                <tr><td>개별상담</td><td>억압된 감정을 해방하고 자존감과 자신감을 회복하여 자기신뢰 회복 기회 마련</td><td>장애인 동료와 1:1 진행</td></tr>
+                <tr><td>집단상담</td><td>서로의 입장과 상황을 공유·이해하며 인간관계 재구축 및 사회 변화 도모</td><td>2명 이상 집단으로 진행</td></tr>
+                <tr><td>동료상담양성과정</td><td>자신감 회복과 동료상담가가 되기 위한 기초 지식 습득</td><td>동료상담가 직업 관심 회원 대상</td></tr>
+                <tr><td>동료상담심화과정</td><td>다양한 억압과 상처를 다루며 동료상담가로서의 실질적 자질 함양</td><td>양성과정 이수 회원 대상</td></tr>
+                <tr><td>정보제공사업</td><td>이용자의 욕구에 맞는 맞춤형 정보 제공으로 정보접근성 향상</td><td>정보제공 필요 회원 대상</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>2. 권익옹호</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>사업명</th><th>사업내용</th><th>수행방법</th></tr></thead>
+              <tbody>
+                <tr><td>장애인인식 개선사업</td><td>장애유형 간 이해와 장애·비장애인 간 사회적 거리 해소</td><td>인식개선이 필요한 단체 및 대상자</td></tr>
+                <tr><td>문화미디어사업</td><td>장애인 정보와 권익 활동을 방송·미디어로 대중에게 알리고 소통</td><td>방송 및 권익에 관심 있는 회원</td></tr>
+                <tr><td>지역환경개선사업</td><td>지역 내 시설의 장애인 편의시설 점검 및 접근성 개선 조사</td><td>편의시설 개선에 관심 있는 회원</td></tr>
+                <tr><td>정책개선자조모임</td><td>매월 정기 회의를 통해 지역·사회적 장애인 정책 개선 활동 전개</td><td>정책·권익옹호에 관심 있는 회원</td></tr>
+                <tr><td>권익옹호지원</td><td>개인적·사회적 권리 침해에 대한 법률 자문 및 권리 대변</td><td>권익옹호 지원이 필요한 회원</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>3. 개인별자립지원 &amp; 탈시설·탈재가</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>사업명</th><th>사업내용</th><th>수행방법</th></tr></thead>
+              <tbody>
+                <tr><td>개인별 사례 지원</td><td>자립생활에 필요한 교육·훈련 및 개별 욕구·상황 맞춤 지원</td><td>개별 사례 관리</td></tr>
+                <tr><td>문화예술자조모임 (씨앗)</td><td>다양한 문화체험을 통한 사회 참여 기회 확대</td><td>월 1회 정기 진행</td></tr>
+                <tr><td>정서지원자조모임 (하모니)</td><td>다양한 음악활동을 통한 사회성 향상 및 자존감 형성</td><td>월 1회 정기 진행</td></tr>
+                <tr><td>여가문화캠프</td><td>중증장애인의 여가활동 및 자립생활을 위한 캠프</td><td>연 1회 2박 3일</td></tr>
+                <tr><td>체험홈</td><td>자립의지가 강한 장애인에게 자립생활 체험 프로그램 운영</td><td>자립 욕구 회원 모집</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-business-act" class="subpanel">
+        <div class="card">
+          <div class="card-head"><h2>장애인활동지원 사업</h2></div>
+          <p style="color:var(--text-muted); margin-top:0;">일상생활과 사회생활이 어려운 장애인에게 활동지원급여를 제공하여 자립생활과 사회참여를 지원하고 가족의 부담을 줄입니다.</p>
+          <div class="kv-list" style="margin-bottom:16px;">
+            <div class="kv-row">
+              <span class="kv-label">신청자격</span>
+              <span>만 6세 이상 ~ 만 65세 미만의 「장애인복지법」상 모든 등록 장애인 (만 65세 도래 시 장기요양 등급외 판정자 포함)</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">신청장소</span>
+              <span>주소지 읍·면·동 행정복지센터 (방문·우편·팩스·복지로 온라인)</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">이용절차</span>
+              <span>신청서 접수(행정복지센터) → 종합조사(국민연금공단) → 수급자격 심의·통보 → 센터 급여이용계약 및 활동지원사 매칭 → 서비스 이용</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">본인부담금</span>
+              <span>기초생활수급자 면제 · 차상위 계층 20,000원 정액 · 차상위 초과 계층 소득수준 및 급여량에 따라 차등 부과</span>
+            </div>
+          </div>
+
+          <h3>활동지원급여의 종류</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>구분</th><th>지원 내용</th></tr></thead>
+              <tbody>
+                <tr><td>신체활동 지원</td><td>개인위생관리(목욕·세면·배설·옷 갈아입히기), 신체기능유지증진, 식사도움, 실내이동 도움</td></tr>
+                <tr><td>가사활동 지원</td><td>청소 및 주변정돈, 세탁, 취사 (가족 가사지원은 원칙 제외)</td></tr>
+                <tr><td>사회활동 지원</td><td>등하교 및 출퇴근 지원, 외출 시 동행</td></tr>
+                <tr><td>기타활동</td><td>수급자 자녀 양육보조, 의사소통 도움, 생활상 문제 상담 등</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:13px; color:var(--primary); font-weight:700; margin-bottom:0;">☎ 이용문의: 우리동구장애인자립생활센터 활동지원사업팀 052-251-5209</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRAM -->
+    <section id="tab-program" class="page-section">
+      <div class="subtabs">
+        <button type="button" class="subtab-btn active" data-group="program" data-panel="list">프로그램 안내</button>
+        <button type="button" class="subtab-btn" data-group="program" data-panel="selfhelp">자조모임</button>
+      </div>
+
+      <div id="panel-program-list" class="subpanel active">
+        <div class="card">
+          <div class="card-head"><h2>프로그램 안내</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>사업명</th><th>사업내용</th><th>대상</th><th>기간</th></tr></thead>
+              <tbody>
+                <tr><td>동료상담양성(심화)과정</td><td>억압된 감정 해소 및 자기신뢰 회복을 통한 동료상담가 양성교육</td><td>동료상담 관심 장애인</td><td>3월 ~ 10월 · 월 4회</td></tr>
+                <tr><td>문화미디어</td><td>장애인 권익활동과 정보를 방송·미디어로 알리는 미디어 교육</td><td>미디어 관심 장애인</td><td>1월 ~ 12월 · 월 4회</td></tr>
+                <tr><td>노래교실</td><td>노래를 통한 표현능력 및 상호작용 능력 향상</td><td>장애인</td><td>3월 ~ 10월 · 월 4회</td></tr>
+                <tr><td>원예교실</td><td>정서지원을 위한 텃밭 가꾸기 프로그램</td><td>장애인</td><td>3월 ~ 10월 · 월 4회</td></tr>
+                <tr><td>오카리나 교실</td><td>장애인과 비장애인이 함께하는 사회통합 취미활동 교육</td><td>전 주민</td><td>1월 ~ 12월 · 월 4회</td></tr>
+                <tr><td>트래킹</td><td>건강 증진과 사회성 향상을 위한 야외 걷기 프로그램</td><td>장애인</td><td>3월 ~ 12월 · 월 4회</td></tr>
+                <tr><td>종이접기교실</td><td>정서 안정과 성취감·자신감 회복 프로그램</td><td>장애인</td><td>1월 ~ 12월 · 월 4회</td></tr>
+                <tr><td>체험홈</td><td>자립 의지가 강한 장애인을 위한 자립생활 체험 프로그램</td><td>자립 의지 장애인</td><td>수시</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-program-selfhelp" class="subpanel">
+        <div class="card">
+          <div class="card-head"><h2>자조모임 안내</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>자조모임명</th><th>사업목적</th></tr></thead>
+              <tbody>
+                <tr><td>문화예술자조모임 (씨앗)</td><td>다양한 문화체험 자조모임</td></tr>
+                <tr><td>정서지원자조모임 (하모니)</td><td>음악활동을 통한 사회성 향상 및 자존감 향상 자조모임</td></tr>
+                <tr><td>정책개선자조모임 (자명종)</td><td>지역·사회적으로 장애인을 위해 변화가 필요한 사안을 개선하는 자조모임</td></tr>
+                <tr><td>쇼다운 자조모임 (동심)</td><td>쇼다운 체육활동 자조모임</td></tr>
+                <tr><td>E-SPORTS 자조모임 (신나라 e스포츠)</td><td>지적능력 향상과 건강증진을 위한 인터넷 스포츠 자조모임</td></tr>
+                <tr><td>원예교실 자조모임 (예원)</td><td>원예교실 자조모임</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMUNITY -->
+    <section id="tab-community" class="page-section">
+      <div class="subtabs">
+        <button type="button" class="subtab-btn active" data-group="community" data-panel="notice">공지사항</button>
+        <button type="button" class="subtab-btn" data-group="community" data-panel="news">복지뉴스 · 활동</button>
+        <button type="button" class="subtab-btn" data-group="community" data-panel="voice">고충처리 · 문의</button>
+      </div>
+
+      <div id="panel-community-notice" class="subpanel active">
+        <div class="card">
+          <div class="card-head"><h2>공지사항</h2></div>
+          <ul class="notice-list">
+            <li class="notice-item">
+              <span class="notice-title"><span class="badge-hot">안내</span> (마감) 활동지원사 양성교육 면접일정 안내</span>
+              <span class="notice-date">2026-07-06</span>
+            </li>
+            <li class="notice-item">
+              <span class="notice-title">제9회 전국동시지방선거 거소투표 실시 안내</span>
+              <span class="notice-date">2026-05-12</span>
+            </li>
+            <li class="notice-item">
+              <span class="notice-title">2026년 정보통신보조기기 보급사업 안내</span>
+              <span class="notice-date">2026-05-07</span>
+            </li>
+            <li class="notice-item">
+              <span class="notice-title">2026년 원예교실 참가자 모집 공고</span>
+              <span class="notice-date">2026-03-17</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="panel-community-news" class="subpanel">
+        <div class="card">
+          <div class="card-head"><h2>복지뉴스 · 편의시설 모니터링</h2></div>
+          <ul class="notice-list">
+            <li class="notice-item">
+              <span class="notice-title">전국체전 체육관 인근 편의시설 환경개선 모니터링</span>
+              <span class="notice-date">복지뉴스</span>
+            </li>
+            <li class="notice-item">
+              <span class="notice-title">동구 지역 내 아파트 모니터링 결과보고</span>
+              <span class="notice-date">복지뉴스</span>
+            </li>
+            <li class="notice-item">
+              <span class="notice-title">동구 지역 내 아파트 환경개선 모니터링 활동</span>
+              <span class="notice-date">편의시설</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="panel-community-voice" class="subpanel">
+        <div class="card">
+          <div class="card-head"><h2>고충처리 · 상담 및 자원봉사 문의</h2></div>
+          <p>센터 이용 중 불편 사항이나 프로그램 참여, 자원봉사 문의는 아래 연락처로 편하게 말씀해 주세요.</p>
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-label">전화 상담</span><span><a href="tel:052-251-5209"><strong>052-251-5209</strong></a></span></div>
+            <div class="kv-row"><span class="kv-label">이메일</span><span>wdil5209@hanmail.net</span></div>
+            <div class="kv-row"><span class="kv-label">운영시간</span><span>평일 09:00 ~ 18:00 (토·일·공휴일 휴무)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCATION -->
+    <section id="tab-location" class="page-section">
+      <div class="card">
+        <div class="card-head"><h2>오시는 길</h2></div>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-label">주소</span><span>(44042) 울산광역시 동구 진성1길 3, 1층</span></div>
+          <div class="kv-row"><span class="kv-label">전화</span><span><a href="tel:052-251-5209"><strong>052-251-5209</strong></a></span></div>
+          <div class="kv-row"><span class="kv-label">팩스</span><span>052-251-5208</span></div>
+          <div class="kv-row"><span class="kv-label">이메일</span><span>wdil5209@hanmail.net</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>대중교통 · 도보 안내</h3></div>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-label">일반버스</span>
+            <span>101, 102, 103, 104, 106, 108, 111, 112, 122, 132, 133, 401</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">좌석버스</span>
+            <span>1401, 1421(직행)</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">마을버스</span>
+            <span>31, 32, 36</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">도보</span>
+            <span>동울산우체국 뒤편에 위치 (약 1분 거리, 우체국 옆 골목길을 이용하여 뒤편으로 이동)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <strong>우리동구장애인자립생활센터</strong> · 대표: 이미경 · 사업자등록번호: 616-82-93616<br />
+          주소: 울산광역시 동구 진성1길 3 · TEL: 052-251-5209 · FAX: 052-251-5208 · 이메일: wdil5209@hanmail.net
+        </div>
+        <div>© 우리동구장애인자립생활센터 (WDIL) All Rights Reserved.</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    function switchTab(tabId, subPanelId) {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".page-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === "tab-" + tabId);
+      });
+      if (subPanelId) {
+        const subBtn = document.querySelector(`.subtab-btn[data-group="${tabId}"][data-panel="${subPanelId}"]`);
+        if (subBtn) subBtn.click();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".subtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const group = btn.dataset.group;
+        const panel = btn.dataset.panel;
+        document.querySelectorAll(`.subtab-btn[data-group="${group}"]`).forEach(b => {
+          b.classList.toggle("active", b === btn);
+        });
+        document.querySelectorAll(`[id^="panel-${group}-"]`).forEach(p => {
+          p.classList.toggle("active", p.id === `panel-${group}-${panel}`);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
