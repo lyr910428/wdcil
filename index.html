@@ -770,9 +770,9 @@
     }
     .gtext { font-size: 15px; line-height: 1.75; margin-bottom: 14px; }
     .gtext p { margin: 0 0 8px; }
-    .gphotos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .gphotos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
     .gphotos figure:only-child { grid-column: 1 / -1; }
-    .gphotos figure { margin: 0; }
+    .gphotos figure { margin: 0; min-width: 0; }
     .gphotos img {
       width: 100%;
       height: auto;
@@ -947,7 +947,9 @@
       left: 50%;
       bottom: 0;
       transform: translateX(-50%);
-      width: min(880px, 100%);
+      width: min(880px, var(--modal-w, 100%));
+      max-width: var(--modal-w, 100vw);
+      max-height: 92dvh;
       max-height: 92vh;
       background: var(--surface);
       border-radius: 18px 18px 0 0;
@@ -986,7 +988,7 @@
       border-radius: 18px 18px 0 0;
       z-index: 2;
     }
-    .modal-bar .m-crumb { font-size: 12px; font-weight: 800; color: var(--primary); }
+    .modal-bar .m-crumb { font-size: 12px; font-weight: 800; color: var(--primary); min-width: 0; flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .modal-x {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -995,12 +997,22 @@
       font-size: 13px;
       font-weight: 700;
       padding: 6px 11px;
+      flex: 0 0 auto;
+      white-space: nowrap;
     }
     .modal-scroll {
       overflow-y: auto;
+      overflow-x: hidden;
+      max-width: 100%;
       padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
       -webkit-overflow-scrolling: touch;
     }
+    .modal-scroll .post-body table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .modal-scroll .post-body img { max-width: 100%; height: auto; }
     .post-head h2 {
       margin: 0 0 8px;
       font-size: clamp(19px, 3vw, 24px);
@@ -2114,6 +2126,33 @@
       if (host) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    /* ---------- 목록으로 이동 ---------- */
+    const BOARD_TAB = {
+      notice: 'community', news: 'community', board: 'community', fbd: 'community', solve: 'community',
+      room: 'info', webtoon: 'info', cofacilities: 'info', support: 'info'
+    };
+    function gotoPanel(tabId, panelId) {
+      closeModal();
+      switchTab(tabId, panelId);
+      // 목록이 바로 보이도록 해당 패널 위치로 이동
+      const panel = document.getElementById('panel-' + tabId + '-' + panelId);
+      if (!panel) return;
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        const top = panel.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, Math.max(0, Math.round(top) - 64));
+      }, 60);
+    }
+    function gotoBoard(key) {
+      const tab = BOARD_TAB[key] || 'community';
+      if (BOARD_META[key]) renderBoard(key);
+      gotoPanel(tab, key);
+    }
+    function gotoGallery() {
+      renderGallery();
+      gotoPanel('info', 'gallery');
+    }
+
     /* ---------- post modal ---------- */
     function openPost(key, id) {
       const p = (DATA.posts[key] || []).find(x => x.id === id);
@@ -2134,7 +2173,7 @@
           p.files.map(f => '<li>' + esc(f.name) + '</li>').join('') + '</ul></div>';
       }
       html += '<div class="post-actions">' +
-        '<button type="button" class="btn-line" onclick="closeModal()">목록으로</button>' +
+        '<button type="button" class="btn-line" onclick="gotoBoard(\'' + key + '\')">목록으로</button>' +
         '</div>';
       document.getElementById('modalBody').innerHTML = html;
       showModal();
@@ -2148,12 +2187,43 @@
       document.getElementById('modalBody').innerHTML =
         '<div class="post-head"><h2>' + d.title + '</h2></div>' +
         '<div class="post-body">' + d.paras.map(t => '<p>' + esc(t) + '</p>').join('') + '</div>' +
-        '<div class="post-actions"><button type="button" class="btn-line" onclick="closeModal()">목록으로</button></div>';
+        '<div class="post-actions"><button type="button" class="btn-line" onclick="closeModal()">닫기</button></div>';
       showModal();
+    }
+
+    /* 화면이 좁거나 브라우저에서 확대·축소해도 모달이 화면 오른쪽으로 잘리지 않도록
+       실제 보이는 영역(visualViewport)에 맞춰 폭과 위치를 맞춥니다. */
+    function fitToViewport() {
+      const vv = window.visualViewport;
+      const vw = vv ? Math.round(vv.width) : window.innerWidth;
+      const cx = vv ? (vv.offsetLeft + vv.width / 2) : (window.innerWidth / 2);
+      const left = vv ? vv.offsetLeft : 0;
+      const panel = document.querySelector('.modal-panel');
+      if (panel) {
+        panel.style.setProperty('--modal-w', Math.min(880, vw) + 'px');
+        panel.style.left = cx + 'px';
+      }
+      const lb = document.getElementById('lightbox');
+      if (lb) {
+        lb.style.left = left + 'px';
+        lb.style.right = 'auto';
+        lb.style.width = vw + 'px';
+      }
+    }
+    const anyLayerOpen = () =>
+      document.getElementById('modal').classList.contains('open') ||
+      document.getElementById('lightbox').classList.contains('open');
+    window.addEventListener('resize', () => { if (anyLayerOpen()) fitToViewport(); });
+    window.addEventListener('orientationchange', () => { if (anyLayerOpen()) fitToViewport(); });
+    if (window.visualViewport) {
+      const onVV = () => { if (anyLayerOpen()) fitToViewport(); };
+      window.visualViewport.addEventListener('resize', onVV);
+      window.visualViewport.addEventListener('scroll', onVV);
     }
 
     function showModal() {
       const m = document.getElementById('modal');
+      fitToViewport();
       m.classList.add('open');
       m.setAttribute('aria-hidden', 'false');
       document.getElementById('modalBody').scrollTop = 0;
@@ -2161,9 +2231,10 @@
     }
     function closeModal() {
       const m = document.getElementById('modal');
+      if (!m.classList.contains('open')) return;
       m.classList.remove('open');
       m.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
+      if (!document.getElementById('lightbox').classList.contains('open')) document.body.style.overflow = '';
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
@@ -2247,7 +2318,7 @@
         html += '<p class="gempty">이 게시물에는 사진이 없습니다.</p>';
       }
       html += '<div class="post-actions">' +
-        '<button type="button" class="btn-line" onclick="closeModal()">목록으로</button></div>';
+        '<button type="button" class="btn-line" onclick="gotoGallery()">목록으로</button></div>';
       document.getElementById('modalCrumb').textContent = '활동갤러리 · ' + fmtDate(g.date);
       document.getElementById('modalBody').innerHTML = html;
       showModal();
@@ -2260,6 +2331,7 @@
       if (!g || !(g.photos || []).length) return;
       LB = { photos: g.photos, idx: idx || 0, title: g.title };
       document.getElementById('lbTitle').textContent = g.title;
+      fitToViewport();
       document.getElementById('lightbox').classList.add('open');
       document.getElementById('lightbox').setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
@@ -2282,7 +2354,7 @@
       document.getElementById('lightbox').classList.remove('open');
       document.getElementById('lightbox').setAttribute('aria-hidden', 'true');
       document.getElementById('lbImg').src = '';
-      document.body.style.overflow = '';
+      if (!document.getElementById('modal').classList.contains('open')) document.body.style.overflow = '';
     }
     document.addEventListener('keydown', e => {
       if (!document.getElementById('lightbox').classList.contains('open')) return;
