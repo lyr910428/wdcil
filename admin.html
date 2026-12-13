@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<title>홈페이지 관리자 · 우리동구장애인자립생활센터</title>
+<style>
+  :root {
+    --primary: #ea580c;
+    --primary-dark: #c2410c;
+    --primary-soft: #fff7ed;
+    --line: #e5e7eb;
+    --text: #111111;
+    --muted: #6b7280;
+    --ok: #15803d;
+    --err: #b91c1c;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #ffffff; color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--primary-dark); }
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; font-size: 18px; font-weight: 800;
+  }
+  .brand b { display: block; font-size: 16px; letter-spacing: -.01em; }
+  .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+  .pill {
+    font-size: 12.5px; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); background: #fafafa;
+    white-space: nowrap;
+  }
+  .pill.ok { color: var(--ok); border-color: #bbf7d0; background: #f0fdf4; }
+  .pill.err { color: var(--err); border-color: #fecaca; background: #fef2f2; }
+  .pill.busy { color: var(--primary-dark); border-color: #fed7aa; background: var(--primary-soft); }
+  main { max-width: 960px; margin: 0 auto; padding: 18px 14px 60px; }
+  .card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.03);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.01em; }
+  .lead { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row.between { justify-content: space-between; }
+  .row.right { justify-content: flex-end; margin-top: 10px; }
+  .field-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .field-row .inp { flex: 1 1 320px; }
+  .inp {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: inherit; color: var(--text); background: #fff;
+  }
+  .inp:focus { outline: 2px solid #fdba74; border-color: var(--primary); }
+  .inp.sm { max-width: 220px; padding: 8px 10px; font-size: 14px; }
+  .inp.search { max-width: none; flex: 1 1 220px; padding: 8px 12px; font-size: 14px; }
+  .inp.file { padding: 8px; background: #fafafa; font-size: 13.5px; }
+  select.inp { appearance: auto; }
+  .btn {
+    border: 1px solid var(--line);
+    background: #fff; color: var(--text);
+    padding: 9px 14px; border-radius: 10px;
+    font: inherit; font-weight: 700; font-size: 14px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #fafafa; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-dark); }
+  .btn.ghost { color: var(--muted); }
+  .btn.danger { color: var(--err); border-color: #fecaca; }
+  .btn.danger:hover { background: #fef2f2; }
+  .btn.sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .fl { display: block; font-size: 13px; font-weight: 700; color: #374151; margin: 10px 0 0; }
+  .fl .inp { margin-top: 5px; font-weight: 400; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13.5px; }
+  details.help { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  details.help summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--primary-dark); }
+  details.help ol { margin: 8px 0; padding-left: 20px; font-size: 13.5px; color: #374151; }
+  details.help li { margin-bottom: 4px; }
+  .mini { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+  .status { margin: 10px 0 0; font-size: 13px; color: var(--muted); min-height: 18px; }
+  .status.err { color: var(--err); }
+  .status.ok { color: var(--ok); }
+  .tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin: 6px 0 12px;
+  }
+  .tab {
+    border: 1px solid var(--line); background: #fff; color: var(--text);
+    padding: 10px 15px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 14px;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .list { margin-top: 12px; }
+  .item {
+    display: flex; gap: 10px; align-items: flex-start; justify-content: space-between;
+    padding: 10px 2px; border-top: 1px solid var(--line);
+  }
+  .item:first-child { border-top: none; }
+  .item-main { min-width: 0; flex: 1; }
+  .item-title { font-weight: 700; font-size: 14.5px; word-break: break-word; }
+  .item-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .item.deleted .item-title { color: var(--muted); text-decoration: line-through; }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 800;
+    padding: 2px 7px; border-radius: 6px; margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .badge.new { background: var(--primary-soft); color: var(--primary-dark); }
+  .badge.edit { background: #eff6ff; color: #1d4ed8; }
+  .badge.del { background: #fef2f2; color: var(--err); }
+  .item.thumb-row { align-items: center; }
+  .thumb-sm {
+    width: 58px; height: 58px; border-radius: 8px; object-fit: cover;
+    background: var(--primary-soft); flex-shrink: 0;
+    display: grid; place-items: center; font-size: 11px; color: var(--muted);
+    overflow: hidden;
+  }
+  .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .thumbs .ph {
+    position: relative; width: 88px; height: 88px; border-radius: 10px;
+    overflow: hidden; border: 1px solid var(--line); background: #fafafa;
+  }
+  .thumbs .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumbs .ph .x {
+    position: absolute; top: 3px; right: 3px;
+    width: 20px; height: 20px; border-radius: 50%;
+    border: none; background: rgba(17,17,17,.72); color: #fff;
+    font-size: 12px; line-height: 1; cursor: pointer;
+  }
+  .thumbs .ph.off img { opacity: .3; }
+  .thumbs .ph .lab {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: rgba(17,17,17,.62); color: #fff;
+    font-size: 10px; text-align: center; padding: 1px 0;
+  }
+  .empty { padding: 18px 0; color: var(--muted); font-size: 13.5px; }
+  .sched-form { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: end; margin-top: 6px; }
+  .sched-form .wide { grid-column: 1 / -1; }
+  .sched-form .fl { margin: 0; }
+  .sched-form button { justify-self: start; }
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
+    background: #111; color: #fff; padding: 12px 18px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; max-width: min(92vw, 520px);
+    opacity: 0; pointer-events: none; transition: .22s ease; z-index: 60;
+    text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.24);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.err { background: #7f1d1d; }
+  .toast.ok { background: #14532d; }
+  .note-line { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+  @media (max-width: 700px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .sched-form { grid-template-columns: 1fr; }
+    .inp.sm { max-width: none; }
+    .item-actions .btn { padding: 6px 8px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark">관</span>
+    <div>
+      <b>홈페이지 관리자</b>
+      <small>우리동구장애인자립생활센터</small>
+    </div>
+  </div>
+  <div class="row" style="gap:10px;">
+    <a href="./" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;">홈페이지 보기 ↗</a>
+    <span class="pill" id="connPill">연결 안 됨</span>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="connCard">
+    <h2>GitHub 연결</h2>
+    <p class="lead">처음 한 번만 연결하면 이 브라우저에서 글·사진을 올릴 때마다 센터 홈페이지에 반영됩니다. (저장 후 약 1~2분 뒤 게시)</p>
+    <div class="field-row">
+      <input type="password" id="tokenInput" class="inp" autocomplete="off" spellcheck="false"
+             placeholder="GitHub Personal Access Token (ghp_... / github_pat_...)" />
+      <button type="button" class="btn primary" id="connectBtn">연결 테스트</button>
+    </div>
+    <p class="status" id="connMsg"></p>
+    <details class="help">
+      <summary>토큰 발급 방법 (3분)</summary>
+      <ol>
+        <li>github.com 로그인 → 오른쪽 위 프로필 사진 → <b>Settings</b></li>
+        <li>왼쪽 맨 아래 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b></li>
+        <li>Expiration(만료일)은 <b>No expiration</b> 또는 1년, 권한(Scopes)은 <b>repo</b> 하나만 체크하고 맨 아래 <b>Generate token</b></li>
+        <li>만들어진 <b>ghp_...</b> 토큰을 복사해 위 칸에 붙여넣고 <b>연결 테스트</b>를 누르면 끝</li>
+      </ol>
+      <p class="mini">Fine-grained token을 쓰신다면 Repository access에서 <b>lyr910428/wdcil</b>을 고르고, Permissions → <b>Contents: Read and write</b>만 켜 주세요.</p>
+      <p class="mini">토큰은 이 브라우저(localStorage)에만 저장되고 다른 곳으로 보내지 않습니다. 공용 컴퓨터에서는 사용 후 <b>연결 해제</b>를 눌러 주세요.</p>
+    </details>
+  </section>
+
+  <section class="card" id="connOkCard" hidden>
+    <div class="row between">
+      <div>
+        <b>lyr910428/wdcil</b> · main 브랜치에 저장
+        <p class="note-line" id="connInfo"></p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn sm" id="refreshBtn">새로고침</button>
+        <button type="button" class="btn sm ghost" id="logoutBtn">연결 해제</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="workArea" hidden>
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="posts">게시글 관리</button>
+      <button type="button" class="tab" data-tab="gallery">활동갤러리 관리</button>
+      <button type="button" class="tab" data-tab="sched">이달의 소식(일정) 관리</button>
+    </nav>
+
+    <!-- 게시글 -->
+    <section class="pane active" id="pane-posts">
+      <div class="card">
+        <div class="row between">
+          <h2>게시글 목록</h2>
+          <select id="boardSel" class="inp sm"></select>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <input id="postSearch" class="inp search" placeholder="제목 검색" />
+          <button type="button" class="btn sm" id="newPostBtn">+ 새 글 쓰기</button>
+        </div>
+        <div class="note-line" id="postCount"></div>
+        <div id="postList" class="list"></div>
+        <div class="row right"><button type="button" class="btn sm" id="postMore" hidden>더 보기</button></div>
+      </div>
+
+      <div class="card" id="postFormCard">
+        <h2 id="postFormTitle">새 글 쓰기</h2>
+        <form id="postForm" autocomplete="off">
+          <div class="grid2">
+            <label class="fl">분류<select id="pf_cat" class="inp"></select></label>
+            <label class="fl">날짜<input type="date" id="pf_date" class="inp" /></label>
+            <label class="fl">제목<input id="pf_title" class="inp" placeholder="제목을 입력하세요" /></label>
+            <label class="fl">작성자<input id="pf_author" class="inp" /></label>
+          </div>
+          <label class="chk" id="pf_pinWrap"><input type="checkbox" id="pf_pin" /> 공지로 고정 (목록 맨 위)</label>
+          <label class="fl">본문
+            <textarea id="pf_body" class="inp" rows="9" placeholder="본문을 입력하세요. 빈 줄로 문단을 나눌 수 있습니다."></textarea>
+          </label>
+          <label class="fl">사진 첨부 (선택)
+            <input type="file" id="pf_photos" class="inp file" accept="image/*" multiple />
+          </label>
+          <div id="pf_thumbs" class="thumbs"></div>
+          <div class="row right">
+            <button type="submit" class="btn primary" id="pf_save">저장하고 반영하기</button>
+            <button type="button" class="btn" id="pf_cancel" hidden>수정 취소</button>
+          </div>
+          <p class="status" id="pf_status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- 갤러리 -->
+    <section class="pane" id="pane-gallery">
+      <div class="card">
+        <div class="row between">
+          <h2>활동갤러리 목록</h2>
+          <button type="button" class="btn sm" id="newGalBtn">+ 새 갤러리 글</button>
+        </div>
+        <input id="galSearch" class="inp search" placeholder="제목 검색" style="margin-top:10px;" />
+        <div class="note-line" id="galCount"></div>
+        <div id="galList" class="list"></div>
+        <div class="row right"><button type="button" class="btn sm" id="galMore" hidden>더 보기</button></div>
+      </div>
+
+      <div class="card" id="galFormCard">
+        <h2 id="galFormTitle">새 갤러리 글 쓰기</h2>
+        <form id="galForm" autocomplete="off">
+          <div class="grid2">
+            <label class="fl">제목<input id="gf_title" class="inp" placeholder="예: 11월 프로그램 활동사진" /></label>
+            <label class="fl">날짜<input type="date" id="gf_date" class="inp" /></label>
+          </div>
+          <label class="fl">설명
+            <textarea id="gf_text" class="inp" rows="4" placeholder="사진 설명을 적어 주세요. 빈 줄로 문단을 나눌 수 있습니다."></textarea>
+          </label>
+          <label class="fl">사진 선택 (여러 장 한 번에)
+            <input type="file" id="gf_photos" class="inp file" accept="image/*" multiple />
+          </label>
+          <p class="mini">긴 변 1000px JPEG로 자동 압축되어 올라갑니다. JPG·PNG 파일을 권장합니다.</p>
+          <div id="gf_existing" class="thumbs"></div>
+          <div id="gf_thumbs" class="thumbs"></div>
+          <div class="row right">
+            <button type="submit" class="btn primary" id="gf_save">저장하고 반영하기</button>
+            <button type="button" class="btn" id="gf_cancel" hidden>수정 취소</button>
+          </div>
+          <p class="status" id="gf_status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- 일정 -->
+    <section class="pane" id="pane-sched">
+      <div class="card">
+        <h2>이달의 소식(일정) 관리</h2>
+        <p class="lead">등록한 일정은 홈페이지 정보마을 → 이달의소식 달력과 일정목록에 표시됩니다.</p>
+        <form id="schForm" class="sched-form" autocomplete="off">
+          <label class="fl">날짜<input type="date" id="sf_date" class="inp" /></label>
+          <label class="fl">제목<input id="sf_title" class="inp" placeholder="예: 송년회" /></label>
+          <label class="fl wide">내용 (선택)<textarea id="sf_memo" class="inp" rows="2" placeholder="시간·장소 등을 적어 주세요"></textarea></label>
+          <button type="submit" class="btn primary" id="sf_add">일정 추가</button>
+        </form>
+        <div id="schList" class="list"></div>
+      </div>
+    </section>
+
+    <p class="mini" style="margin:6px 2px 0;">
+      이 페이지는 검색에 나오지 않도록 설정되어 있습니다. 주소(/admin.html)를 아는 사람은 접속할 수 있으니
+      토큰은 이 기기에만 보관하시고, 작업이 끝나면 <b>연결 해제</b>를 눌러도 됩니다(다시 연결은 30초).
+    </p>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ 설정 ============ */
+  const CFG = {
+    owner: 'lyr910428',
+    repo: 'wdcil',
+    branch: 'main',
+    api: 'https://api.github.com',
+    updatesPath: 'data/updates.json'
+  };
+  const LS_KEY = 'wdcil.admin.token';
+  const BOARDS = [
+    { key: 'notice', label: '공지사항', cats: ['공지', '기타공지', '자립지원', '활동지원'], pin: true },
+    { key: 'news', label: '복지뉴스', cats: [] },
+    { key: 'fbd', label: '자유게시판', cats: [] },
+    { key: 'room', label: '자료실', cats: [] },
+    { key: 'webtoon', label: '우리웹툰', cats: [] },
+    { key: 'board', label: '회원쉼터', cats: [] },
+    { key: 'solve', label: '고충처리함', cats: [] },
+    { key: 'cofacilities', label: '편의시설', cats: [] },
+    { key: 'support', label: '자원봉사안내', cats: [] }
+  ];
+  const DEFAULT_AUTHOR = '우리동구장애인자립생활센터';
+
+  const STATE = {
+    token: '',
+    updates: null,
+    updatesSha: null,
+    base: null,
+    baseError: '',
+    busy: false,
+    board: 'notice',
+    postQuery: '',
+    postLimit: 40,
+    galQuery: '',
+    galLimit: 30,
+    editing: { post: null, gallery: null, postPhotos: [], galPhotos: [], galKeep: [] }
+  };
+
+  /* ============ 작은 도구들 ============ */
+  const $ = id => document.getElementById(id);
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function toast(msg, kind) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.className = 'toast'; }, kind === 'err' ? 6000 : 4200);
+  }
+  function paragraphsToHtml(text) {
+    const t = String(text == null ? '' : text).trim();
+    if (!t) return '';
+    return t.split(/\n{2,}/).map(p => '<p>' + esc(p).replace(/\n/g, '<br />') + '</p>').join('');
+  }
+  function b64encodeUtf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+  function b64decodeUtf8(b64) {
+    const clean = String(b64 || '').replace(/\s/g, '');
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  function abToB64(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  /* ============ GitHub API ============ */
+  async function gh(path, opts) {
+    opts = opts || {};
+    const headers = {
+      'Authorization': 'Bearer ' + STATE.token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    const res = await fetch(CFG.api + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    if (!res.ok) {
+      const msg = (data && data.message) ? data.message : ('HTTP ' + res.status);
+      const err = new Error(msg);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+  function contentsUrl(path) {
+    return '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + encodeURI(path);
+  }
+  async function getTextFile(path) {
+    const data = await gh(contentsUrl(path) + '?ref=' + CFG.branch);
+    return { sha: data.sha, text: b64decodeUtf8(data.content || '') };
+  }
+  async function putTextFile(path, text, message, sha) {
+    const body = { message: message, content: b64encodeUtf8(text), branch: CFG.branch };
+    if (sha) body.sha = sha;
+    return gh(contentsUrl(path), { method: 'PUT', body: JSON.stringify(body) });
+  }
+  async function putBinaryFile(path, b64, message) {
+    const body = { message: message, content: b64, branch: CFG.branch };
+    return gh(contentsUrl(path), { method: 'PUT', body: JSON.stringify(body) });
+  }
+
+  /* ============ 연결 ============ */
+  function setPill(kind, text) {
+    const p = $('connPill');
+    p.className = 'pill' + (kind ? ' ' + kind : '');
+    p.textContent = text;
+  }
+  function connErrorText(e) {
+    if (e && e.status === 401) return '토큰이 올바르지 않거나 만료되었습니다. 새 토큰을 만들어 다시 연결해 주세요.';
+    if (e && e.status === 404) return '저장소(lyr910428/wdcil)에 접근할 수 없습니다. 토큰 권한(repo 또는 Contents: Read and write)과 저장소 선택을 확인해 주세요.';
+    if (e && e.status === 403) return '권한이 부족합니다. 토큰 권한을 확인해 주세요. (' + (e.message || '') + ')';
+    return '연결하지 못했습니다: ' + ((e && e.message) || e);
+  }
+  async function connect() {
+    const input = $('tokenInput');
+    const token = input.value.trim();
+    const msg = $('connMsg');
+    if (!token) {
+      msg.className = 'status err';
+      msg.textContent = '토큰을 먼저 붙여넣어 주세요.';
+      return;
+    }
+    STATE.token = token;
+    $('connectBtn').disabled = true;
+    msg.className = 'status';
+    msg.textContent = '연결 확인 중…';
+    setPill('busy', '확인 중');
+    try {
+      const repo = await gh('/repos/' + CFG.owner + '/' + CFG.repo);
+      if (repo && repo.permissions && repo.permissions.push === false) {
+        throw new Error('이 토큰에는 쓰기 권한이 없습니다. repo(또는 Contents: Read and write) 권한을 켜 주세요.');
+      }
+      localStorage.setItem(LS_KEY, token);
+      input.value = '';
+      msg.className = 'status ok';
+      msg.textContent = '연결되었습니다.';
+      setPill('ok', '연결됨');
+      $('connCard').hidden = true;
+      $('connOkCard').hidden = false;
+      $('workArea').hidden = false;
+      $('connInfo').textContent = repo.full_name + (repo.private ? ' (비공개)' : '') + ' · ' + CFG.branch;
+      await loadAll();
+    } catch (e) {
+      STATE.token = '';
+      setPill('err', '연결 실패');
+      msg.className = 'status err';
+      msg.textContent = connErrorText(e);
+    } finally {
+      $('connectBtn').disabled = false;
+    }
+  }
+  function disconnect() {
+    if (!confirm('이 브라우저에서 토큰을 지우고 연결을 해제할까요? 토큰은 GitHub 설정에서 언제든 다시 볼 수 있습니다.')) return;
+    localStorage.removeItem(LS_KEY);
+    STATE.token = '';
+    $('connCard').hidden = false;
+    $('connOkCard').hidden = true;
+    $('workArea').hidden = true;
+    setPill('', '연결 안 됨');
+    $('connMsg').className = 'status';
+    $('connMsg').textContent = '';
+  }
+
+  /* ============ 기존 데이터 · 저장 파일 ============ */
+  function emptyUpdates() {
+    return {
+      version: 1, seq: 0, updatedAt: null,
+      posts: [], deletedPostKeys: [], editedPosts: {},
+      gallery: [], deletedGalleryIds: [], editedGallery: {}, schedules: []
+    };
+  }
+  function normalizeUpdates(u) {
+    const d = emptyUpdates();
+    if (!u || typeof u !== 'object') return d;
+    const arr = v => Array.isArray(v) ? v : [];
+    const obj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+    return {
+      version: u.version || 1,
+      seq: Number(u.seq) || 0,
+      updatedAt: u.updatedAt || null,
+      posts: arr(u.posts),
+      deletedPostKeys: arr(u.deletedPostKeys).map(String),
+      editedPosts: obj(u.editedPosts),
+      gallery: arr(u.gallery),
+      deletedGalleryIds: arr(u.deletedGalleryIds).map(String),
+      editedGallery: obj(u.editedGallery),
+      schedules: arr(u.schedules)
+    };
+  }
+  async function loadUpdates(silent) {
+    try {
+      const f = await getTextFile(CFG.updatesPath);
+      STATE.updates = normalizeUpdates(JSON.parse(f.text));
+      STATE.updatesSha = f.sha;
+    } catch (e) {
+      if (e && e.status === 404) {
+        STATE.updates = emptyUpdates();
+        STATE.updatesSha = null;
+        if (!silent) toast('저장 파일이 없어 새로 만듭니다. 첫 저장 때 자동으로 생깁니다.', 'ok');
+      } else {
+        throw e;
+      }
+    }
+  }
+  function extractBase(html) {
+    let m = html.match(/<script[^>]*id="site-data"[^>]*>([\s\S]*?)<\/script>/);
+    if (m) return JSON.parse(m[1]);
+    const i = html.indexOf('const DATA = ');
+    if (i >= 0) {
+      const from = i + 'const DATA = '.length;
+      const end = html.indexOf(';\n', from);
+      return JSON.parse(html.slice(from, end));
+    }
+    throw new Error('기존 게시글 데이터를 찾지 못했습니다.');
+  }
+  async function loadBase() {
+    try {
+      const res = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const html = await res.text();
+      STATE.base = extractBase(html);
+      STATE.baseError = '';
+    } catch (e) {
+      STATE.base = null;
+      STATE.baseError = String((e && e.message) || e);
+    }
+  }
+  async function loadAll() {
+    setPill('busy', '불러오는 중');
+    try {
+      await Promise.all([loadUpdates(true), loadBase()]);
+      if (!STATE.base) {
+        toast('기존 글 목록을 불러오지 못했습니다. 새 글 등록은 그대로 쓸 수 있습니다. (' + STATE.baseError + ')', 'err');
+      } else {
+        const ds = STATE.updates.deletedPostKeys.length;
+        toast('불러왔습니다 · 새 글 ' + STATE.updates.posts.length + '개 · 숨긴 글 ' + ds + '개 · 일정 ' + STATE.updates.schedules.length + '개', 'ok');
+        setPill('ok', '연결됨');
+      }
+      STATE.postLimit = 40;
+      STATE.galLimit = 30;
+      renderBoardSelect();
+      renderPosts();
+      renderGalleryList();
+      renderSchedules();
+    } catch (e) {
+      setPill('err', '연결 실패');
+      toast(connErrorText(e), 'err');
+    }
+  }
+
+  /* ============ 병합(홈페이지와 같은 규칙) ============ */
+  const postKey = (board, id) => board + ':' + id;
+  const deletedPostSet = () => new Set(STATE.updates.deletedPostKeys.map(String));
+  const deletedGalSet = () => new Set(STATE.updates.deletedGalleryIds.map(String));
+
+  function mergedPosts(board) {
+    const del = deletedPostSet();
+    const edits = STATE.updates.editedPosts;
+    const out = [];
+    STATE.updates.posts
+      .filter(p => p && p.board === board)
+      .slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || ((b.seq || 0) - (a.seq || 0)))
+      .forEach(p => out.push({ p: p, isNew: true, key: postKey(board, p.id) }));
+    const baseList = (STATE.base && STATE.base.posts && STATE.base.posts[board]) || [];
+    baseList.slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .forEach(p => out.push({ p: p, isNew: false, key: postKey(board, p.id) }));
+    return out.map(row => {
+      const e = edits[row.key];
+      const p = Object.assign({}, row.p);
+      if (e) {
+        ['title', 'cat', 'author', 'date'].forEach(f => { if (e[f] != null) p[f] = e[f]; });
+        if (typeof e.body === 'string') { p.body = e.body; p.bodyHtml = ''; }
+        if (e.is_notice != null) p.is_notice = !!e.is_notice;
+      }
+      return { post: p, isNew: row.isNew, key: row.key, deleted: del.has(row.key), edited: !!e };
+    });
+  }
+  function mergedGallery() {
+    const del = deletedGalSet();
+    const edits = STATE.updates.editedGallery;
+    const out = [];
+    STATE.updates.gallery
+      .filter(g => g && g.id != null)
+      .slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || ((b.seq || 0) - (a.seq || 0)))
+      .forEach(g => out.push({ g: g, isNew: true }));
+    ((STATE.base && STATE.base.gallery) || []).slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .forEach(g => out.push({ g: g, isNew: false }));
+    return out.map(row => {
+      const e = edits[String(row.g.id)];
+      const g = Object.assign({}, row.g);
+      if (e) {
+        ['title', 'date', 'thumb'].forEach(f => { if (e[f] != null) g[f] = e[f]; });
+        if (e.text != null) g.text = Array.isArray(e.text) ? e.text : String(e.text).split(/\n{2,}/);
+        if (Array.isArray(e.photos)) g.photos = e.photos;
+      }
+      g.photos = Array.isArray(g.photos) ? g.photos : [];
+      return { gal: g, isNew: row.isNew, deleted: del.has(String(g.id)), edited: !!e };
+    });
+  }
+
+  /* ============ 게시판 선택 ============ */
+  function boardMeta(key) {
+    return BOARDS.find(b => b.key === key) || BOARDS[0];
+  }
+  function renderBoardSelect() {
+    const sel = $('boardSel');
+    sel.innerHTML = BOARDS.map(b => '<option value="' + b.key + '">' + esc(b.label) + '</option>').join('');
+    sel.value = STATE.board;
+  }
+  function renderCatSelect(post) {
+    const meta = boardMeta(STATE.board);
+    const cats = meta.cats.length ? meta.cats.slice() : [''];
+    if (post && post.cat && cats.indexOf(post.cat) < 0) cats.push(post.cat);
+    const sel = $('pf_cat');
+    sel.innerHTML = cats.map(c => '<option value="' + esc(c) + '">' + esc(c || '분류 없음') + '</option>').join('');
+    sel.value = (post && post.cat && cats.indexOf(post.cat) >= 0) ? post.cat : cats[0];
+  }
+
+  /* ============ 게시글 목록 ============ */
+  function renderPosts() {
+    const host = $('postList');
+    const all = mergedPosts(STATE.board).filter(r => {
+      const q = STATE.postQuery.trim().toLowerCase();
+      if (!q) return true;
+      return String(r.post.title || '').toLowerCase().indexOf(q) >= 0;
+    });
+    const visible = all.slice(0, STATE.postLimit);
+    $('postCount').textContent = boardMeta(STATE.board).label + ' · 전체 ' + all.length + '건'
+      + (all.length > visible.length ? ' (최근 ' + visible.length + '건 표시)' : '')
+      + (!STATE.base ? ' · 기존 글 목록을 불러오지 못했습니다' : '');
+    if (!visible.length) {
+      host.innerHTML = '<div class="empty">글이 없습니다. “+ 새 글 쓰기”로 첫 글을 올려 보세요.</div>';
+      $('postMore').hidden = true;
+      return;
+    }
+    host.innerHTML = visible.map(r => {
+      const p = r.post;
+      const badges = [];
+      if (r.isNew) badges.push('<span class="badge new">새 글</span>');
+      if (r.edited) badges.push('<span class="badge edit">수정됨</span>');
+      if (r.deleted) badges.push('<span class="badge del">숨김</span>');
+      const meta = [p.date || '', p.cat || '', p.author || ''].filter(Boolean).join(' · ');
+      return '<div class="item' + (r.deleted ? ' deleted' : '') + '">' +
+        '<div class="item-main">' +
+          '<div class="item-title">' + badges.join('') + esc(p.title || '(제목 없음)') + '</div>' +
+          '<div class="item-meta">' + esc(meta) + '</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button type="button" class="btn sm" data-act="post-edit" data-key="' + esc(r.key) + '">수정</button>' +
+          (r.deleted
+            ? '<button type="button" class="btn sm" data-act="post-restore" data-key="' + esc(r.key) + '">복구</button>'
+            : '<button type="button" class="btn sm danger" data-act="post-del" data-key="' + esc(r.key) + '">삭제</button>') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    $('postMore').hidden = all.length <= visible.length;
+  }
+
+  function findPostRow(key) {
+    return mergedPosts(STATE.board).find(r => r.key === key) || null;
+  }
+  // 기존 글 본문에는 [[IMG:주소]] 같은 원본 표식이 섞여 있어 화면에는 글자만 보여 줍니다.
+  function readableBody(p) {
+    return String((p && p.body) || '').replace(/\[\[IMG:[^\]]*\]\]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function startPostEdit(key) {
+    const row = key ? findPostRow(key) : null;
+    STATE.editing.post = row ? row.key : null;
+    STATE.editing.postPhotos = [];
+    STATE.editing.postOrig = row ? {
+      body: row.post.body || '',
+      bodyHtml: row.post.bodyHtml || '',
+      displayBody: readableBody(row.post)
+    } : null;
+    $('postFormTitle').textContent = row ? '글 수정' : '새 글 쓰기';
+    $('pf_title').value = row ? (row.post.title || '') : '';
+    $('pf_author').value = row ? (row.post.author || DEFAULT_AUTHOR) : DEFAULT_AUTHOR;
+    $('pf_date').value = row ? String(row.post.date || '').slice(0, 10) : todayStr();
+    $('pf_body').value = row ? STATE.editing.postOrig.displayBody : '';
+    $('pf_pin').checked = row ? !!row.post.is_notice : false;
+    $('pf_pinWrap').hidden = !boardMeta(STATE.board).pin;
+    renderCatSelect(row ? row.post : null);
+    $('pf_photos').value = '';
+    $('pf_thumbs').innerHTML = '';
+    $('pf_cancel').hidden = !row;
+    $('pf_status').textContent = '';
+    $('pf_status').className = 'status';
+    if (row) {
+      $('postFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function collectPostPhotos() {
+    const input = $('pf_photos');
+    const files = Array.prototype.slice.call(input.files || []);
+    STATE.editing.postPhotos = files;
+    $('pf_thumbs').innerHTML = files.map((f, i) =>
+      '<div class="ph"><img src="' + URL.createObjectURL(f) + '" alt="" /><span class="lab">' + esc(f.name.slice(-12)) + '</span></div>'
+    ).join('');
+  }
+
+  async function savePost(ev) {
+    ev.preventDefault();
+    if (STATE.busy) return;
+    const title = $('pf_title').value.trim();
+    if (!title) { toast('제목을 입력해 주세요.', 'err'); $('pf_title').focus(); return; }
+    const bodyText = $('pf_body').value;
+    const cat = $('pf_cat').value;
+    const author = $('pf_author').value.trim() || DEFAULT_AUTHOR;
+    const date = $('pf_date').value || todayStr();
+    const pin = $('pf_pin').checked;
+    const files = STATE.editing.postPhotos || [];
+    const status = $('pf_status');
+
+    setBusy(true);
+    try {
+      const photos = [];
+      for (let i = 0; i < files.length; i++) {
+        status.className = 'status';
+        status.textContent = '사진 올리는 중… (' + (i + 1) + '/' + files.length + ')';
+        photos.push(await uploadImage(files[i]));
+      }
+      // 제목만 고쳤을 때는 원래 본문(사진 포함)을 그대로 둡니다.
+      const orig = STATE.editing.postOrig;
+      const bodyChanged = !orig || bodyText !== orig.displayBody;
+      const body = bodyChanged ? bodyText : orig.body;
+      let bodyHtml = bodyChanged
+        ? paragraphsToHtml(bodyText)
+        : (orig.bodyHtml || paragraphsToHtml(orig.body));
+      if (photos.length) {
+        bodyHtml += photos.map(p => '<p><img src="' + esc(p) + '" alt="" loading="lazy"></p>').join('');
+      }
+      const key = STATE.editing.post;
+      if (key) {
+        STATE.updates.editedPosts[key] = {
+          title: title, cat: cat, author: author, date: date,
+          body: body, bodyHtml: bodyHtml, is_notice: pin
+        };
+      } else {
+        STATE.updates.seq = (STATE.updates.seq || 0) + 1;
+        const id = 900000 + STATE.updates.seq;
+        STATE.updates.posts.push({
+          board: STATE.board, id: id, seq: STATE.updates.seq,
+          title: title, cat: cat, author: author, date: date,
+          is_notice: pin, body: body, bodyHtml: bodyHtml,
+          photos: photos, hit: null, createdAt: new Date().toISOString()
+        });
+      }
+      status.className = 'status';
+      status.textContent = '홈페이지에 반영하는 중…';
+      await publish((key ? '관리자: 게시글 수정 - ' : '관리자: 게시글 추가 - ') + title.slice(0, 40));
+      toast('반영 요청 완료! 약 1~2분 뒤 홈페이지에 표시됩니다.', 'ok');
+      startPostEdit(null);
+      status.className = 'status ok';
+      status.textContent = '반영 요청 완료! 약 1~2분 뒤 홈페이지에 표시됩니다.';
+      renderPosts();
+    } catch (e) {
+      status.className = 'status err';
+      status.textContent = '저장하지 못했습니다: ' + ((e && e.message) || e);
+      toast('저장하지 못했습니다: ' + ((e && e.message) || e), 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function togglePostDelete(key, restore) {
+    const row = findPostRow(key);
+    if (!row) return;
+    if (!restore) {
+      if (!confirm('“' + (row.post.title || '') + '”\n\n이 글을 홈페이지에서 숨길까요?\n원본은 지워지지 않고 [복구]로 되돌릴 수 있습니다.')) return;
+    }
+    const set = new Set(STATE.updates.deletedPostKeys.map(String));
+    if (restore) set.delete(String(key)); else set.add(String(key));
+    STATE.updates.deletedPostKeys = Array.from(set);
+    setBusy(true);
+    try {
+      await publish((restore ? '관리자: 게시글 복구 - ' : '관리자: 게시글 숨김 - ') + String(row.post.title || '').slice(0, 40));
+      toast(restore ? '복구했습니다. 약 1~2분 뒤 홈페이지에 반영됩니다.' : '숨김 처리했습니다. 약 1~2분 뒤 홈페이지에 반영됩니다.', 'ok');
+      renderPosts();
+    } catch (e) {
+      toast('저장하지 못했습니다: ' + ((e && e.message) || e), 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* ============ 사진 압축·업로드 ============ */
+  function compressImage(file, maxSide, quality) {
+    maxSide = maxSide || 1000;
+    quality = quality || 0.82;
+    return new Promise((resolve, reject) => {
+      if (!/^image\//.test(file.type)) { reject(new Error('이미지 파일이 아닙니다: ' + file.name)); return; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+          const w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+          const h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(function (blob) {
+            if (!blob) { reject(new Error('이미지를 변환하지 못했습니다: ' + file.name)); return; }
+            resolve(blob);
+          }, 'image/jpeg', quality);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(e);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('이미지를 읽지 못했습니다(JPG·PNG로 올려 주세요): ' + file.name));
+      };
+      img.src = url;
+    });
+  }
+  function uploadPath() {
+    const d = new Date();
+    const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    return 'assets/uploads/' + ym + '/' + stamp + '.jpg';
+  }
+  async function uploadImage(file) {
+    const blob = await compressImage(file);
+    const path = uploadPath();
+    const buf = await blob.arrayBuffer();
+    await putBinaryFile(path, abToB64(buf), '관리자: 사진 업로드 ' + path.split('/').pop());
+    return path;
+  }
+
+  /* ============ 저장 ============ */
+  async function publish(message) {
+    if (!STATE.updates) STATE.updates = emptyUpdates();
+    STATE.updates.updatedAt = new Date().toISOString();
+    const text = JSON.stringify(STATE.updates, null, 2) + '\n';
+    let res;
+    try {
+      res = await putTextFile(CFG.updatesPath, text, message, STATE.updatesSha);
+    } catch (e) {
+      if (e && (e.status === 409 || e.status === 422)) {
+        const f = await getTextFile(CFG.updatesPath);
+        STATE.updatesSha = f.sha;
+        res = await putTextFile(CFG.updatesPath, text, message, STATE.updatesSha);
+      } else {
+        throw e;
+      }
+    }
+    if (res && res.content && res.content.sha) STATE.updatesSha = res.content.sha;
+    if (res && res.commit && res.commit.sha) {
+      $('connInfo').textContent = CFG.owner + '/' + CFG.repo + ' · ' + CFG.branch +
+        ' · 최근 저장 ' + new Date().toLocaleString('ko-KR') + ' (' + res.commit.sha.slice(0, 7) + ')';
+    }
+  }
+  function setBusy(on) {
+    STATE.busy = on;
+    ['pf_save', 'gf_save', 'sf_add', 'connectBtn'].forEach(id => { const b = $(id); if (b) b.disabled = on; });
+    if (on) setPill('busy', '저장 중');
+    else if (STATE.token) setPill('ok', '연결됨');
+  }
+
+  /* ============ 갤러리 ============ */
+  function renderGalleryList() {
+    const host = $('galList');
+    const all = mergedGallery().filter(r => {
+      const q = STATE.galQuery.trim().toLowerCase();
+      if (!q) return true;
+      return String(r.gal.title || '').toLowerCase().indexOf(q) >= 0;
+    });
+    const visible = all.slice(0, STATE.galLimit);
+    $('galCount').textContent = '전체 ' + all.length + '건'
+      + (all.length > visible.length ? ' (최근 ' + visible.length + '건 표시)' : '')
+      + (!STATE.base ? ' · 기존 갤러리를 불러오지 못했습니다' : '');
+    if (!visible.length) {
+      host.innerHTML = '<div class="empty">갤러리 글이 없습니다.</div>';
+      $('galMore').hidden = true;
+      return;
+    }
+    host.innerHTML = visible.map(r => {
+      const g = r.gal;
+      const badges = [];
+      if (r.isNew) badges.push('<span class="badge new">새 글</span>');
+      if (r.edited) badges.push('<span class="badge edit">수정됨</span>');
+      if (r.deleted) badges.push('<span class="badge del">숨김</span>');
+      const thumb = g.photos && g.photos.length ? g.photos[0] : g.thumb;
+      const thumbHtml = thumb
+        ? '<div class="thumb-sm"><img src="' + esc(thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>'
+        : '<div class="thumb-sm">사진 없음</div>';
+      return '<div class="item thumb-row' + (r.deleted ? ' deleted' : '') + '">' +
+        thumbHtml +
+        '<div class="item-main">' +
+          '<div class="item-title">' + badges.join('') + esc(g.title || '(제목 없음)') + '</div>' +
+          '<div class="item-meta">' + esc(String(g.date || '').slice(0, 10)) + ' · 사진 ' + (g.photos || []).length + '장</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button type="button" class="btn sm" data-act="gal-edit" data-id="' + esc(g.id) + '">수정</button>' +
+          (r.deleted
+            ? '<button type="button" class="btn sm" data-act="gal-restore" data-id="' + esc(g.id) + '">복구</button>'
+            : '<button type="button" class="btn sm danger" data-act="gal-del" data-id="' + esc(g.id) + '">삭제</button>') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    $('galMore').hidden = all.length <= visible.length;
+  }
+  function findGalRow(id) {
+    return mergedGallery().find(r => String(r.gal.id) === String(id)) || null;
+  }
+  function renderExistingPhotos() {
+    const host = $('gf_existing');
+    const keep = STATE.editing.galKeep;
+    if (!keep.length) { host.innerHTML = ''; return; }
+    host.innerHTML = keep.map((p, i) =>
+      '<div class="ph' + (p.removed ? ' off' : '') + '">' +
+        '<img src="' + esc(p.path) + '" alt="" />' +
+        '<button type="button" class="x" data-act="gal-photo-toggle" data-idx="' + i + '" title="' + (p.removed ? '되돌리기' : '이 사진 빼기') + '">' + (p.removed ? '+' : '×') + '</button>' +
+      '</div>'
+    ).join('');
+  }
+  function startGalleryEdit(id) {
+    const row = id ? findGalRow(id) : null;
+    STATE.editing.gallery = row ? String(row.gal.id) : null;
+    STATE.editing.galPhotos = [];
+    STATE.editing.galKeep = row ? (row.gal.photos || []).map(p => ({ path: p, removed: false })) : [];
+    $('galFormTitle').textContent = row ? '갤러리 글 수정' : '새 갤러리 글 쓰기';
+    $('gf_title').value = row ? (row.gal.title || '') : '';
+    $('gf_date').value = row ? String(row.gal.date || '').slice(0, 10) : todayStr();
+    $('gf_text').value = row ? (row.gal.text || []).join('\n\n') : '';
+    $('gf_photos').value = '';
+    $('gf_thumbs').innerHTML = '';
+    renderExistingPhotos();
+    $('gf_cancel').hidden = !row;
+    $('gf_status').textContent = '';
+    $('gf_status').className = 'status';
+    if (row) $('galFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function collectGalleryPhotos() {
+    const input = $('gf_photos');
+    const files = Array.prototype.slice.call(input.files || []);
+    STATE.editing.galPhotos = files;
+    $('gf_thumbs').innerHTML = files.map(f =>
+      '<div class="ph"><img src="' + URL.createObjectURL(f) + '" alt="" /><span class="lab">' + esc(f.name.slice(-12)) + '</span></div>'
+    ).join('');
+  }
+  async function saveGallery(ev) {
+    ev.preventDefault();
+    if (STATE.busy) return;
+    const title = $('gf_title').value.trim();
+    if (!title) { toast('제목을 입력해 주세요.', 'err'); $('gf_title').focus(); return; }
+    const date = $('gf_date').value || todayStr();
+    const textArr = $('gf_text').value.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+    const files = STATE.editing.galPhotos || [];
+    const kept = (STATE.editing.galKeep || []).filter(p => !p.removed).map(p => p.path);
+    const status = $('gf_status');
+    const editingId = STATE.editing.gallery;
+    if (!editingId && !files.length) {
+      toast('사진을 한 장 이상 선택해 주세요.', 'err');
+      return;
+    }
+    setBusy(true);
+    try {
+      const uploaded = [];
+      for (let i = 0; i < files.length; i++) {
+        status.className = 'status';
+        status.textContent = '사진 올리는 중… (' + (i + 1) + '/' + files.length + ')';
+        uploaded.push(await uploadImage(files[i]));
+      }
+      const photos = kept.concat(uploaded);
+      if (editingId) {
+        const row = findGalRow(editingId);
+        const prev = row ? row.gal : {};
+        const e = { title: title, date: date, text: textArr, photos: photos };
+        if (photos.length) e.thumb = photos[0];
+        STATE.updates.editedGallery[String(editingId)] = e;
+        if (prev && prev.hit != null) { /* 조회수는 그대로 둡니다 */ }
+      } else {
+        STATE.updates.seq = (STATE.updates.seq || 0) + 1;
+        const id = 900000 + STATE.updates.seq;
+        STATE.updates.gallery.push({
+          id: id, seq: STATE.updates.seq, title: title, date: date,
+          text: textArr, photos: photos, thumb: photos[0] || '', hit: 0,
+          createdAt: new Date().toISOString()
+        });
+      }
+      status.className = 'status';
+      status.textContent = '홈페이지에 반영하는 중…';
+      await publish((editingId ? '관리자: 갤러리 수정 - ' : '관리자: 갤러리 추가 - ') + title.slice(0, 40));
+      toast('반영 요청 완료! 약 1~2분 뒤 홈페이지에 표시됩니다.', 'ok');
+      startGalleryEdit(null);
+      status.className = 'status ok';
+      status.textContent = '반영 요청 완료! 약 1~2분 뒤 홈페이지에 표시됩니다.';
+      renderGalleryList();
+    } catch (e) {
+      status.className = 'status err';
+      status.textContent = '저장하지 못했습니다: ' + ((e && e.message) || e);
+      toast('저장하지 못했습니다: ' + ((e && e.message) || e), 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function toggleGalleryDelete(id, restore) {
+    const row = findGalRow(id);
+    if (!row) return;
+    if (!restore && !confirm('“' + (row.gal.title || '') + '”\n\n이 갤러리 글을 홈페이지에서 숨길까요?\n[복구]로 되돌릴 수 있습니다. (사진 파일은 지워지지 않습니다)')) return;
+    const set = new Set(STATE.updates.deletedGalleryIds.map(String));
+    if (restore) set.delete(String(id)); else set.add(String(id));
+    STATE.updates.deletedGalleryIds = Array.from(set);
+    setBusy(true);
+    try {
+      await publish((restore ? '관리자: 갤러리 복구 - ' : '관리자: 갤러리 숨김 - ') + String(row.gal.title || '').slice(0, 40));
+      toast(restore ? '복구했습니다.' : '숨김 처리했습니다.', 'ok');
+      renderGalleryList();
+    } catch (e) {
+      toast('저장하지 못했습니다: ' + ((e && e.message) || e), 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* ============ 일정 ============ */
+  function renderSchedules() {
+    const host = $('schList');
+    const list = (STATE.updates.schedules || []).slice()
+      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+    if (!list.length) {
+      host.innerHTML = '<div class="empty">등록된 일정이 없습니다.</div>';
+      return;
+    }
+    host.innerHTML = list.map(s =>
+      '<div class="item">' +
+        '<div class="item-main">' +
+          '<div class="item-title">' + esc(String(s.date || '')) + ' · ' + esc(s.title || '') + '</div>' +
+          (s.memo ? '<div class="item-meta">' + esc(s.memo) + '</div>' : '') +
+        '</div>' +
+        '<div class="item-actions"><button type="button" class="btn sm danger" data-act="sch-del" data-id="' + esc(s.id) + '">삭제</button></div>' +
+      '</div>'
+    ).join('');
+  }
+  async function addSchedule(ev) {
+    ev.preventDefault();
+    if (STATE.busy) return;
+    const date = $('sf_date').value;
+    const title = $('sf_title').value.trim();
+    const memo = $('sf_memo').value.trim();
+    if (!date) { toast('날짜를 골라 주세요.', 'err'); return; }
+    if (!title) { toast('일정 제목을 입력해 주세요.', 'err'); return; }
+    STATE.updates.schedules = STATE.updates.schedules || [];
+    STATE.updates.schedules.push({ id: Date.now(), date: date, title: title, memo: memo });
+    setBusy(true);
+    try {
+      await publish('관리자: 일정 추가 - ' + date + ' ' + title.slice(0, 30));
+      toast('일정을 추가했습니다. 약 1~2분 뒤 홈페이지에 반영됩니다.', 'ok');
+      $('sf_title').value = '';
+      $('sf_memo').value = '';
+      renderSchedules();
+    } catch (e) {
+      toast('저장하지 못했습니다: ' + ((e && e.message) || e), 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function deleteSchedule(id) {
+    const s = (STATE.updates.schedules || []).find(x => String(x.id) === String(id));
+    if (!s) return;
+    if (!confirm('“' + s.date + ' ' + (s.title || '') + '” 일정을 삭제할까요?')) return;
+    STATE.updates.schedules = STATE.updates.schedules.filter(x => String(x.id) !== String(id));
+    setBusy(true);
+    try {
+      await publish('관리자: 일정 삭제 - ' + s.date + ' ' + String(s.title || '').slice(0, 30));
+      toast('일정을 삭제했습니다.', 'ok');
+      renderSchedules();
+    } catch (e) {
+      toast('저장하지 못했습니다: ' + ((e && e.message) || e), 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* ============ 이벤트 연결 ============ */
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function bind() {
+    $('connectBtn').addEventListener('click', connect);
+    $('tokenInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); connect(); } });
+    $('logoutBtn').addEventListener('click', disconnect);
+    $('refreshBtn').addEventListener('click', () => loadAll());
+
+    document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    $('boardSel').addEventListener('change', e => {
+      STATE.board = e.target.value;
+      STATE.postLimit = 40;
+      STATE.postQuery = '';
+      $('postSearch').value = '';
+      STATE.editing.post = null;
+      startPostEdit(null);
+      renderPosts();
+    });
+    $('postSearch').addEventListener('input', e => {
+      STATE.postQuery = e.target.value;
+      STATE.postLimit = 40;
+      renderPosts();
+    });
+    $('postMore').addEventListener('click', () => { STATE.postLimit += 40; renderPosts(); });
+    $('newPostBtn').addEventListener('click', () => { STATE.editing.post = null; startPostEdit(null); $('pf_title').focus(); $('postFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('pf_photos').addEventListener('change', collectPostPhotos);
+    $('postForm').addEventListener('submit', savePost);
+    $('pf_cancel').addEventListener('click', () => { startPostEdit(null); renderPosts(); });
+
+    $('postList').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act]');
+      if (!b) return;
+      const key = b.dataset.key;
+      if (b.dataset.act === 'post-edit') startPostEdit(key);
+      else if (b.dataset.act === 'post-del') togglePostDelete(key, false);
+      else if (b.dataset.act === 'post-restore') togglePostDelete(key, true);
+    });
+
+    $('galSearch').addEventListener('input', e => { STATE.galQuery = e.target.value; STATE.galLimit = 30; renderGalleryList(); });
+    $('galMore').addEventListener('click', () => { STATE.galLimit += 30; renderGalleryList(); });
+    $('newGalBtn').addEventListener('click', () => { startGalleryEdit(null); $('gf_title').focus(); $('galFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('gf_photos').addEventListener('change', collectGalleryPhotos);
+    $('galForm').addEventListener('submit', saveGallery);
+    $('gf_cancel').addEventListener('click', () => { startGalleryEdit(null); renderGalleryList(); });
+    $('galList').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act]');
+      if (!b) return;
+      const id = b.dataset.id;
+      if (b.dataset.act === 'gal-edit') startGalleryEdit(id);
+      else if (b.dataset.act === 'gal-del') toggleGalleryDelete(id, false);
+      else if (b.dataset.act === 'gal-restore') toggleGalleryDelete(id, true);
+    });
+    $('gf_existing').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act="gal-photo-toggle"]');
+      if (!b) return;
+      const i = Number(b.dataset.idx);
+      const p = STATE.editing.galKeep[i];
+      if (!p) return;
+      p.removed = !p.removed;
+      renderExistingPhotos();
+    });
+
+    $('schForm').addEventListener('submit', addSchedule);
+    $('schList').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act="sch-del"]');
+      if (!b) return;
+      deleteSchedule(b.dataset.id);
+    });
+
+    // 시작
+    $('sf_date').value = todayStr();
+    STATE.board = 'notice';
+    renderBoardSelect();
+    startPostEdit(null);
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) {
+      STATE.token = saved;
+      setPill('busy', '연결 확인 중');
+      $('connMsg').textContent = '저장된 토큰으로 연결을 확인하는 중…';
+      (async function auto() {
+        try {
+          const repo = await gh('/repos/' + CFG.owner + '/' + CFG.repo);
+          $('connMsg').textContent = '';
+          setPill('ok', '연결됨');
+          $('connCard').hidden = true;
+          $('connOkCard').hidden = false;
+          $('workArea').hidden = false;
+          $('connInfo').textContent = repo.full_name + (repo.private ? ' (비공개)' : '') + ' · ' + CFG.branch;
+          await loadAll();
+        } catch (e) {
+          setPill('err', '연결 실패');
+          $('connMsg').className = 'status err';
+          $('connMsg').textContent = '저장된 토큰으로 연결하지 못했습니다. 새 토큰으로 다시 연결해 주세요. (' + connErrorText(e) + ')';
+        }
+      })();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', bind);
+})();
+</script>
+</body>
+</html>

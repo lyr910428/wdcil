@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "seq": 0,
+  "updatedAt": null,
+  "posts": [],
+  "deletedPostKeys": [],
+  "editedPosts": {},
+  "gallery": [],
+  "deletedGalleryIds": [],
+  "editedGallery": {},
+  "schedules": []
+}
