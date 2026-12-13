@@ -63,6 +63,9 @@
   }
   .card h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.01em; }
   .lead { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+  .steps { margin: 0 0 14px; padding-left: 20px; font-size: 13.5px; color: #374151; }
+  .steps li { margin-bottom: 3px; }
+  .steps b { color: var(--primary-dark); }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .row.between { justify-content: space-between; }
   .row.right { justify-content: flex-end; margin-top: 10px; }
@@ -179,6 +182,16 @@
   .toast.err { background: #7f1d1d; }
   .toast.ok { background: #14532d; }
   .note-line { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+  @media (max-width: 560px) {
+    .top { padding: 10px 12px; gap: 8px; }
+    .brand { gap: 8px; min-width: 0; }
+    .brand .mark { width: 32px; height: 32px; font-size: 16px; border-radius: 8px; }
+    .brand b { font-size: 15px; white-space: nowrap; }
+    .brand small { display: none; }
+    .brand > div { min-width: 0; }
+    .pill { padding: 5px 10px; font-size: 12px; }
+    .top a { display: none; }
+  }
   @media (max-width: 700px) {
     .grid2 { grid-template-columns: 1fr; }
     .sched-form { grid-template-columns: 1fr; }
@@ -206,7 +219,12 @@
 <main>
   <section class="card" id="connCard">
     <h2>GitHub 연결</h2>
-    <p class="lead">처음 한 번만 연결하면 이 브라우저에서 글·사진을 올릴 때마다 센터 홈페이지에 반영됩니다. (저장 후 약 1~2분 뒤 게시)</p>
+    <ol class="steps">
+      <li>아래 칸에 GitHub 토큰을 붙여넣고 <b>연결 테스트</b>를 누릅니다 (처음 한 번만).</li>
+      <li><b>게시글 · 활동갤러리 · 이달의 소식</b> 탭에서 쓰고 <b>저장하고 반영하기</b>를 누릅니다.</li>
+      <li>약 1~2분 뒤 홈페이지에 그대로 올라갑니다.</li>
+    </ol>
+    <p class="lead">토큰은 이 브라우저에만 저장됩니다. 다른 기기에서는 한 번만 다시 연결하면 같은 방식으로 쓸 수 있습니다.</p>
     <div class="field-row">
       <input type="password" id="tokenInput" class="inp" autocomplete="off" spellcheck="false"
              placeholder="GitHub Personal Access Token (ghp_... / github_pat_...)" />
