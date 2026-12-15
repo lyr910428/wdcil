@@ -181,6 +181,48 @@
   .toast.err { background: #7f1d1d; }
   .toast.ok { background: #14532d; }
   .note-line { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+
+  /* ===== 로그인 게이트 ===== */
+  html:not(.authed) > body > .top,
+  html:not(.authed) > body > main { display: none !important; }
+  html.authed > body > #loginGate { display: none !important; }
+  #loginGate {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 26px 16px calc(26px + env(safe-area-inset-bottom, 0px));
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #ffedd5 0%, rgba(255,237,213,0) 72%),
+      #ffffff;
+  }
+  .login-card {
+    width: 100%; max-width: 384px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 22px 20px;
+    box-shadow: 0 18px 44px rgba(17,17,17,.10), 0 2px 6px rgba(17,17,17,.04);
+  }
+  .login-brand { display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; }
+  .login-brand img {
+    width: 64px; height: 64px; object-fit: contain; display: block;
+    border-radius: 12px; background: var(--primary-soft); padding: 6px;
+  }
+  .login-brand b { display: block; font-size: 16px; letter-spacing: -.01em; }
+  .login-brand small { display: block; font-size: 12.5px; color: var(--muted); }
+  .login-card h1 { margin: 20px 0 4px; font-size: 17px; text-align: center; letter-spacing: -.01em; }
+  .login-card > .lead { text-align: center; margin-bottom: 14px; }
+  .login-card .inp { font-size: 16px; }
+  .login-card .btn.primary { width: 100%; margin-top: 18px; padding: 12px 14px; font-size: 15px; }
+  .login-card .status { text-align: center; margin-top: 10px; }
+  .login-foot { margin: 16px 0 0; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .login-back { display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  .signout.btn.sm { padding: 6px 11px; font-size: 13px; }
+  @media (max-width: 560px) {
+    #loginGate { padding: 20px 14px calc(20px + env(safe-area-inset-bottom, 0px)); align-items: flex-start; padding-top: 34px; }
+    .login-card { padding: 22px 18px 18px; border-radius: 14px; }
+    .login-brand img { width: 58px; height: 58px; }
+    .signout.btn.sm { padding: 5px 9px; font-size: 12px; }
+  }
   @media (max-width: 560px) {
     .top { padding: 10px 12px; gap: 8px; }
     .brand { gap: 8px; min-width: 0; }
@@ -198,8 +240,48 @@
     .item-actions .btn { padding: 6px 8px; font-size: 12.5px; }
   }
 </style>
+<script>
+  /* 로그인 확인 값: salt + ':' + 아이디 + ':' + 비밀번호 의 SHA-256 (평문은 두지 않습니다) */
+  window.WDCIL_AUTH = {
+    id: 'admin',
+    salt: 'wdcil-center-2026',
+    hash: 'b184bcf645f92e2fd1dfe02ca2b972f030a57cc5fa12d15f9a2451f210f0850f',
+    key: 'wdcil.admin.auth'
+  };
+  try {
+    if (sessionStorage.getItem(window.WDCIL_AUTH.key) === window.WDCIL_AUTH.hash) {
+      document.documentElement.classList.add('authed');
+    }
+  } catch (e) { /* 저장소를 막아 둔 브라우저는 잠금 화면부터 시작 */ }
+</script>
 </head>
 <body>
+
+<div id="loginGate">
+  <form class="login-card" id="loginForm" autocomplete="off" novalidate>
+    <div class="login-brand">
+      <img src="./assets/logo.jpg" alt="우리동구장애인자립생활센터" width="64" height="64" />
+      <div>
+        <b>우리동구장애인자립생활센터</b>
+        <small>홈페이지 관리자</small>
+      </div>
+    </div>
+    <h1>관리자 로그인</h1>
+    <p class="lead">아이디와 비밀번호를 입력해 주세요.</p>
+    <label class="fl">아이디
+      <input id="loginId" class="inp" type="text" name="username" inputmode="text"
+             autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디" />
+    </label>
+    <label class="fl">비밀번호
+      <input id="loginPw" class="inp" type="password" name="password"
+             autocomplete="current-password" placeholder="비밀번호" />
+    </label>
+    <button type="submit" class="btn primary" id="loginBtn">로그인</button>
+    <p class="status" id="loginMsg" role="alert" aria-live="polite"></p>
+    <p class="login-foot">관리자만 이용할 수 있는 페이지입니다.<br />작업이 끝나면 오른쪽 위 <b>로그아웃</b>을 눌러 주세요.</p>
+    <div style="text-align:center;"><a class="login-back" href="./">← 홈페이지로</a></div>
+  </form>
+</div>
 
 <header class="top">
   <div class="brand">
@@ -211,6 +293,7 @@
   </div>
   <div class="row" style="gap:10px;">
     <a href="./" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;">홈페이지 보기 ↗</a>
+    <button type="button" class="btn sm ghost signout" id="signOutBtn">로그아웃</button>
     <span class="pill" id="connPill">연결 안 됨</span>
   </div>
 </header>
@@ -380,6 +463,85 @@
     updatesPath: 'data/updates.json'
   };
   const LS_KEY = 'wdcil.admin.token';
+
+  /* ============ 로그인 게이트 ============ */
+  const AUTH = window.WDCIL_AUTH || { id: 'admin', salt: '', hash: '', key: 'wdcil.admin.auth' };
+  const AUTH_HASH = String(AUTH.hash || '');
+
+  function isAuthed() {
+    if (!AUTH_HASH) return false;
+    try { return sessionStorage.getItem(AUTH.key) === AUTH_HASH; }
+    catch (e) { return false; }
+  }
+  function setGate(authed) {
+    document.documentElement.classList.toggle('authed', !!authed);
+  }
+  async function sha256Hex(text) {
+    const bytes = new TextEncoder().encode(text);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.prototype.map.call(new Uint8Array(digest), function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+  }
+  async function tryLogin(ev) {
+    if (ev) ev.preventDefault();
+    const idEl = $('loginId'), pwEl = $('loginPw'), msg = $('loginMsg'), btn = $('loginBtn');
+    const id = idEl.value.trim();
+    const pw = pwEl.value;
+    msg.className = 'status';
+    msg.textContent = '';
+    if (!id || !pw) {
+      msg.className = 'status err';
+      msg.textContent = '아이디와 비밀번호를 모두 입력해 주세요.';
+      (id ? pwEl : idEl).focus();
+      return;
+    }
+    if (!window.crypto || !crypto.subtle) {
+      msg.className = 'status err';
+      msg.textContent = '이 브라우저에서는 로그인할 수 없습니다. https 주소(또는 localhost)로 접속해 주세요.';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    try {
+      const h = await sha256Hex(AUTH.salt + ':' + id + ':' + pw);
+      if (h === AUTH_HASH) {
+        try { sessionStorage.setItem(AUTH.key, AUTH_HASH); } catch (e) { /* 저장 못 하면 이번 화면에서만 열림 */ }
+        idEl.value = '';
+        pwEl.value = '';
+        unlock();
+        toast('로그인했습니다.', 'ok');
+      } else {
+        msg.className = 'status err';
+        msg.textContent = '아이디 또는 비밀번호가 맞지 않습니다.';
+        pwEl.value = '';
+        pwEl.focus();
+      }
+    } catch (e) {
+      msg.className = 'status err';
+      msg.textContent = '로그인 처리 중 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '로그인';
+    }
+  }
+  function unlock() {
+    $('loginMsg').className = 'status';
+    $('loginMsg').textContent = '';
+    setGate(true);
+    window.scrollTo(0, 0);
+    startAfterLogin();
+  }
+  function lock() {
+    try { sessionStorage.removeItem(AUTH.key); } catch (e) { /* 무시 */ }
+    setGate(false);
+    $('loginMsg').className = 'status';
+    $('loginMsg').textContent = '';
+    $('loginId').value = '';
+    $('loginPw').value = '';
+    window.scrollTo(0, 0);
+    setTimeout(function () { try { $('loginId').focus(); } catch (e) {} }, 40);
+  }
   const BOARDS = [
     { key: 'notice', label: '공지사항', cats: ['공지', '기타공지', '자립지원', '활동지원'], pin: true },
     { key: 'news', label: '복지뉴스', cats: [] },
@@ -400,6 +562,7 @@
     base: null,
     baseError: '',
     busy: false,
+    booted: false,
     board: 'notice',
     postQuery: '',
     postLimit: 40,
@@ -1193,6 +1356,11 @@
   }
 
   function bind() {
+    $('loginForm').addEventListener('submit', tryLogin);
+    $('signOutBtn').addEventListener('click', function () {
+      lock();
+      toast('로그아웃했습니다.', 'ok');
+    });
     $('connectBtn').addEventListener('click', connect);
     $('tokenInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); connect(); } });
     $('logoutBtn').addEventListener('click', disconnect);
@@ -1265,28 +1433,42 @@
     STATE.board = 'notice';
     renderBoardSelect();
     startPostEdit(null);
-    const saved = localStorage.getItem(LS_KEY);
-    if (saved) {
-      STATE.token = saved;
-      setPill('busy', '연결 확인 중');
-      $('connMsg').textContent = '저장된 토큰으로 연결을 확인하는 중…';
-      (async function auto() {
-        try {
-          const repo = await gh('/repos/' + CFG.owner + '/' + CFG.repo);
-          $('connMsg').textContent = '';
-          setPill('ok', '연결됨');
-          $('connCard').hidden = true;
-          $('connOkCard').hidden = false;
-          $('workArea').hidden = false;
-          $('connInfo').textContent = repo.full_name + (repo.private ? ' (비공개)' : '') + ' · ' + CFG.branch;
-          await loadAll();
-        } catch (e) {
-          setPill('err', '연결 실패');
-          $('connMsg').className = 'status err';
-          $('connMsg').textContent = '저장된 토큰으로 연결하지 못했습니다. 새 토큰으로 다시 연결해 주세요. (' + connErrorText(e) + ')';
-        }
-      })();
+
+    const authed = isAuthed();
+    setGate(authed);
+    if (authed) {
+      startAfterLogin();
+    } else {
+      setTimeout(function () { try { $('loginId').focus(); } catch (e) {} }, 80);
     }
+  }
+
+  /* 로그인한 뒤에 한 번만 실행되는 초기 연결 */
+  function startAfterLogin() {
+    if (STATE.booted) return;
+    STATE.booted = true;
+    let saved = '';
+    try { saved = localStorage.getItem(LS_KEY) || ''; } catch (e) { saved = ''; }
+    if (!saved) return;
+    STATE.token = saved;
+    setPill('busy', '연결 확인 중');
+    $('connMsg').textContent = '저장된 토큰으로 연결을 확인하는 중…';
+    (async function auto() {
+      try {
+        const repo = await gh('/repos/' + CFG.owner + '/' + CFG.repo);
+        $('connMsg').textContent = '';
+        setPill('ok', '연결됨');
+        $('connCard').hidden = true;
+        $('connOkCard').hidden = false;
+        $('workArea').hidden = false;
+        $('connInfo').textContent = repo.full_name + (repo.private ? ' (비공개)' : '') + ' · ' + CFG.branch;
+        await loadAll();
+      } catch (e) {
+        setPill('err', '연결 실패');
+        $('connMsg').className = 'status err';
+        $('connMsg').textContent = '저장된 토큰으로 연결하지 못했습니다. 새 토큰으로 다시 연결해 주세요. (' + connErrorText(e) + ')';
+      }
+    })();
   }
 
   document.addEventListener('DOMContentLoaded', bind);
