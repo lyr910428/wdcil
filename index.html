@@ -2181,13 +2181,550 @@
       .auth-body { padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
       .auth-form { gap: 11px; }
     }
+
+    /* ================= 간편모드: 시각장애인·저시력 사용자 지원 ================= */
+    .sr-only {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-links {
+      position: absolute;
+      left: 8px;
+      top: -240px;
+      z-index: 2000;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .skip-links:focus-within { top: 8px; }
+    .skip-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 16px;
+      background: #111111;
+      color: #ffffff;
+      border: 3px solid #ffff00;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.4;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .skip-link:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+
+    /* 상단 유틸리티 바 '간편모드' 토글 */
+    .topbar-easy {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 5px 12px;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      background: #ffff00;
+      color: #111111;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .topbar-easy:hover,
+    .topbar-easy:focus-visible { background: #ffffff; color: var(--primary-dark); }
+    .topbar-easy[aria-pressed="true"] { background: #111111; color: #ffff00; border-color: #ffff00; }
+
+    /* 간편모드 전용 상단 제어 바 */
+    .easybar {
+      background: #111111;
+      color: #ffffff;
+      border-bottom: 4px solid #ffff00;
+      padding: 10px 16px 12px;
+    }
+    .easybar[hidden] { display: none; }
+    .easybar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .easybar-badge {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffff00;
+      margin-right: 2px;
+    }
+    .easybar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .easybar-label { font-size: 14px; font-weight: 700; color: #ffffff; }
+    .easybar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 16px;
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #111111;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .easybar-btn:hover { background: #ffe08a; }
+    .easybar-btn[aria-pressed="true"] { background: #ffff00; border-color: #ffff00; color: #111111; }
+    .easybar-btn:focus-visible { outline: 4px solid #ffff00; outline-offset: 2px; }
+    .easybar-off { background: #111111; color: #ffff00; border-color: #ffff00; }
+    .easybar-off:hover { background: #333300; }
+    .easybar-note {
+      flex-basis: 100%;
+      margin: 2px 0 0;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #ffff00;
+      min-height: 0;
+    }
+    .easybar-note:empty { display: none; }
+    @media (max-width: 640px) {
+      html.easy-mode .nav-btn { font-size: 16px; padding: 10px 8px; }
+      html.easy-mode .header-inner { padding: 12px 12px; gap: 10px; }
+      .easybar { padding: 8px 10px 10px; }
+      .easybar-inner {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .easybar-badge { grid-column: 1 / -1; font-size: 14px; }
+      .easybar-group { grid-column: 1 / -1; gap: 6px; }
+      .easybar-label { display: none; }
+      .easybar-btn { width: 100%; padding: 8px 6px; font-size: 15px; }
+      .easybar-font { width: auto; flex: 1 1 0; min-width: 0; }
+      .easybar-off { grid-column: 1 / -1; }
+      .easybar-note { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; }
+    }
+
+    /* 간편모드에서 늘 보이는 '끄기' 버튼 (모바일에서 위로 올라가지 않아도 되게) */
+    .easy-exit {
+      display: none;
+      position: fixed;
+      left: 12px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      z-index: 95;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 2px solid #ffff00;
+      border-radius: 12px;
+      background: #111111;
+      color: #ffff00;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .easy-exit:focus-visible { outline: 3px solid #ffff00; outline-offset: 2px; }
+
+    /* ---- 간편모드 본문: 글자 크기 (본문과 게시물 창만 브라우저 확대처럼 키운다) ---- */
+    html.easy-mode { --easy-zoom: 1.2; }
+    html.easy-mode.easy-font-large { --easy-zoom: 1.4; }
+    html.easy-mode.easy-font-xlarge { --easy-zoom: 1.6; }
+    html.easy-mode main,
+    html.easy-mode .modal-scroll,
+    html.easy-mode .smap-body,
+    html.easy-mode .auth-body { zoom: var(--easy-zoom); }
+
+    /* ---- 간편모드 본문: 한 줄로 읽히는 배치 · 선명한 테두리 · 넉넉한 줄간격 ---- */
+    html.easy-mode header { position: static; box-shadow: none; }
+    html.easy-mode .header-inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 14px 16px;
+    }
+    html.easy-mode .brand { justify-content: flex-start; min-height: 44px; font-size: 21px; }
+    html.easy-mode .brand small { display: none; }
+    html.easy-mode nav {
+      flex-wrap: wrap;
+      overflow: visible;
+      gap: 8px;
+      padding-bottom: 0;
+    }
+    html.easy-mode .nav-btn {
+      flex: 1 1 auto;
+      min-height: 48px;
+      padding: 12px 16px;
+      font-size: 17px;
+      border: 2px solid #9a3412;
+      border-radius: 12px;
+      white-space: normal;
+      text-align: center;
+    }
+    html.easy-mode .nav-btn:hover { background: var(--surface-alt); }
+    html.easy-mode .nav-btn.active,
+    html.easy-mode .nav-btn.active:hover { background: var(--primary); color: #ffffff; border-color: #7c2d12; }
+    html.easy-mode { --text-muted: #374151; }
+    html.easy-mode main { max-width: 940px; padding: 18px 14px calc(96px + env(safe-area-inset-bottom)); }
+    html.easy-mode .page-section.active { animation: none; }
+
+    html.easy-mode .hero {
+      padding: 22px 18px;
+      border: 2px solid #9a3412;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: none;
+      color: #111111;
+    }
+    html.easy-mode .hero::after { display: none; }
+    html.easy-mode .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    html.easy-mode .hero h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.4; color: #111111; }
+    html.easy-mode .hero p { font-size: 17px; line-height: 1.85; color: #333333; }
+    html.easy-mode .hero-badge {
+      background: #c2410c;
+      box-shadow: none;
+      font-size: 15px;
+      padding: 7px 14px;
+    }
+    html.easy-mode .hero-media {
+      aspect-ratio: auto;
+      padding: 0;
+      border: 2px solid #9a3412;
+      border-radius: 12px;
+      box-shadow: none;
+      background: #ffffff;
+    }
+    html.easy-mode .hero-media img { border-radius: 0; height: auto; }
+    html.easy-mode .hero-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+    html.easy-mode .hero-actions-secondary { flex-direction: column; align-items: stretch; gap: 10px; }
+    html.easy-mode .hero .btn-primary,
+    html.easy-mode .hero .btn-outline,
+    html.easy-mode .btn-solid,
+    html.easy-mode .btn-line {
+      min-height: 48px;
+      justify-content: center;
+      font-size: 17px;
+      padding: 12px 16px;
+    }
+    html.easy-mode .hero .btn-outline { background: #ffffff; color: #c2410c; border: 2px solid #c2410c; }
+
+    /* 다단 그리드 → 한 줄(1열) */
+    html.easy-mode .quick-grid,
+    html.easy-mode .home-split,
+    html.easy-mode .gallery-grid,
+    html.easy-mode .gphotos,
+    html.easy-mode .smap-grid,
+    html.easy-mode .biz-rates {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 16px;
+    }
+    html.easy-mode .quick-card { padding: 18px 16px; min-height: 48px; }
+    html.easy-mode .quick-card:hover { transform: none; border-color: #9a3412; }
+    html.easy-mode .quick-card h3 { font-size: 20px; }
+    html.easy-mode .quick-card p { font-size: 16px; line-height: 1.8; }
+    html.easy-mode .quick-tag { font-size: 13px; }
+
+    html.easy-mode .card {
+      border: 2px solid #9a3412;
+      box-shadow: none;
+      padding: 18px 16px;
+    }
+    html.easy-mode .card-head { flex-wrap: wrap; gap: 10px; }
+    html.easy-mode .card-head h2,
+    html.easy-mode .card-head h3 { font-size: 21px; line-height: 1.5; }
+    html.easy-mode .more-link { min-height: 44px; font-size: 16px; display: inline-flex; align-items: center; }
+    html.easy-mode .notice-item { min-height: 48px; padding: 14px 0; gap: 10px; }
+    html.easy-mode .notice-title { font-size: 17px; line-height: 1.75; }
+    html.easy-mode .notice-date { font-size: 14px; }
+    html.easy-mode .kv-row { padding: 12px 0; line-height: 1.85; }
+    html.easy-mode .kv-label { font-size: 15px; }
+
+    html.easy-mode .subtabs {
+      flex-wrap: wrap;
+      overflow: visible;
+      gap: 8px;
+    }
+    html.easy-mode .subtab-btn {
+      flex: 1 1 40%;
+      min-height: 48px;
+      font-size: 17px;
+      padding: 12px 14px;
+      border-width: 2px;
+      white-space: normal;
+      text-align: center;
+    }
+    html.easy-mode .crumb { font-size: 14px; }
+    html.easy-mode .sec-title { font-size: 19px; }
+
+    html.easy-mode .table-wrap { border: 2px solid #9a3412; }
+    html.easy-mode .biz-table th,
+    html.easy-mode .biz-table td,
+    html.easy-mode .prog-table th,
+    html.easy-mode .prog-table td { line-height: 1.8; }
+
+    html.easy-mode .post-row { padding: 14px 12px; gap: 10px; align-items: flex-start; }
+    html.easy-mode .post-title { font-size: 17px; line-height: 1.7; }
+    html.easy-mode .post-meta { font-size: 14px; }
+    html.easy-mode .board-toolbar { flex-wrap: wrap; gap: 10px; }
+    html.easy-mode .search-input { min-height: 48px; font-size: 16px; }
+    html.easy-mode .chip { min-height: 44px; font-size: 15px; padding: 10px 14px; }
+    html.easy-mode .page-btn { min-width: 48px; min-height: 48px; font-size: 17px; }
+
+    html.easy-mode .gcard { border: 2px solid #9a3412; }
+    html.easy-mode .gcard:hover .thumb img { transform: none; }
+    html.easy-mode .gcard .cap { padding: 12px 12px 14px; }
+    html.easy-mode .gcard .cap .t { font-size: 17px; line-height: 1.7; }
+
+    html.easy-mode .cal-cell { min-height: 56px; }
+    html.easy-mode .cal-evlist li { padding: 12px 0; }
+
+    html.easy-mode .smap-link,
+    html.easy-mode .smap-head { min-height: 48px; font-size: 17px; }
+    html.easy-mode .smap-home { min-height: 56px; }
+    html.easy-mode .smap-group { border-width: 2px; }
+    html.easy-mode .modal-x,
+    html.easy-mode .smap-x,
+    html.easy-mode .auth-x { min-width: 48px; min-height: 48px; font-size: 16px; }
+    html.easy-mode .post-body { font-size: 17px; line-height: 1.85; }
+    html.easy-mode .post-head h2 { font-size: 23px; line-height: 1.5; }
+
+    html.easy-mode .sns-btn,
+    html.easy-mode .footer-links button,
+    html.easy-mode .footer-links a { min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; }
+    html.easy-mode .partners { gap: 10px; }
+    html.easy-mode .partner-chip { font-size: 15px; padding: 8px 12px; }
+    html.easy-mode .to-top { width: 56px; height: 56px; font-size: 24px; border: 2px solid #9a3412; }
+    html.easy-mode .easy-exit { display: inline-flex; }
+
+    /* 줄간격 */
+    html.easy-mode body { line-height: 1.85; }
+    html.easy-mode p,
+    html.easy-mode li,
+    html.easy-mode td,
+    html.easy-mode th,
+    html.easy-mode dd,
+    html.easy-mode .post-body,
+    html.easy-mode .gtext,
+    html.easy-mode .notice-title,
+    html.easy-mode .biz-table td,
+    html.easy-mode .prog-table td { line-height: 1.85 !important; }
+
+    /* 굵고 뚜렷한 포커스 링 */
+    html.easy-mode :focus-visible { outline: 3px solid #111111 !important; outline-offset: 3px !important; }
+    html.easy-mode .easybar :focus-visible,
+    html.easy-mode .skip-link:focus-visible,
+    html.easy-mode.easy-hc :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 3px !important; }
+
+    /* 장식 줄이기 */
+    html.easy-mode .gcard,
+    html.easy-mode .quick-card,
+    html.easy-mode .card,
+    html.easy-mode .smap-group,
+    html.easy-mode .note,
+    html.easy-mode .biz-purpose,
+    html.easy-mode .biz-callout,
+    html.easy-mode .biz-contact,
+    html.easy-mode .table-wrap,
+    html.easy-mode .modal-panel,
+    html.easy-mode .smap-panel,
+    html.easy-mode .auth-panel { box-shadow: none !important; background-image: none !important; }
+    html.easy-mode .biz-table tbody tr:nth-child(even) td,
+    html.easy-mode .biz-table tbody tr:hover td { background: transparent; }
+
+    /* ---- 고대비: 검정 바탕 + 노랑·흰 글씨 ---- */
+    html.easy-hc {
+      --bg: #000000;
+      --surface: #000000;
+      --surface-alt: #1a1a00;
+      --text: #ffffff;
+      --text-muted: #ffff00;
+      --primary: #ffff00;
+      --primary-dark: #ffff00;
+      --primary-soft: #333300;
+      --accent: #ffff00;
+      --accent-soft: #333300;
+      --border: #ffff00;
+      --shadow: none;
+    }
+    html.easy-hc,
+    html.easy-hc body,
+    html.easy-hc header,
+    html.easy-hc main,
+    html.easy-hc footer,
+    html.easy-hc .page-section { background: #000000 !important; color: #ffffff !important; }
+    html.easy-hc .topbar { background: #000000 !important; border-bottom: 2px solid #ffff00; color: #ffff00 !important; }
+    html.easy-hc header { border-bottom: 2px solid #ffff00; }
+    html.easy-hc footer { border-top: 2px solid #ffff00; }
+
+    html.easy-hc h1, html.easy-hc h2, html.easy-hc h3, html.easy-hc h4,
+    html.easy-hc p, html.easy-hc li, html.easy-hc td, html.easy-hc th,
+    html.easy-hc div, html.easy-hc span, html.easy-hc strong, html.easy-hc b,
+    html.easy-hc small, html.easy-hc em, html.easy-hc time, html.easy-hc figcaption,
+    html.easy-hc dd, html.easy-hc dt, html.easy-hc label, html.easy-hc .greeting-box { color: #ffffff !important; }
+
+    html.easy-hc .card,
+    html.easy-hc .quick-card,
+    html.easy-hc .gcard,
+    html.easy-hc .smap-group,
+    html.easy-hc .note,
+    html.easy-hc .biz-purpose,
+    html.easy-hc .biz-callout,
+    html.easy-hc .biz-contact,
+    html.easy-hc .biz-rate,
+    html.easy-hc .table-wrap,
+    html.easy-hc .biz-wrap,
+    html.easy-hc .modal-panel,
+    html.easy-hc .smap-panel,
+    html.easy-hc .auth-panel,
+    html.easy-hc .hero,
+    html.easy-hc .greeting-box,
+    html.easy-hc .biz-table tbody tr {
+      background: #000000 !important;
+      background-image: none !important;
+      border: 2px solid #ffff00 !important;
+      box-shadow: none !important;
+      color: #ffffff !important;
+    }
+    html.easy-hc .hero::after { display: none; }
+    html.easy-hc .hero h1,
+    html.easy-hc .hero p { color: #ffffff !important; }
+    html.easy-hc .hero-badge { background: #ffff00 !important; color: #000000 !important; }
+
+    html.easy-hc th,
+    html.easy-hc .biz-table thead th { background: #333300 !important; color: #ffff00 !important; border-color: #ffff00 !important; }
+    html.easy-hc .biz-table td,
+    html.easy-hc .prog-table td,
+    html.easy-hc .post-body td,
+    html.easy-hc .post-body th { background: #000000 !important; color: #ffffff !important; border-color: #ffff00 !important; }
+    html.easy-hc .biz-table tbody tr:nth-child(even) td,
+    html.easy-hc .biz-table tbody tr:hover td { background: #000000 !important; }
+    html.easy-hc .biz-table td.c-way > span,
+    html.easy-hc .prog-table td.c-period > span { background: #000000 !important; color: #ffff00 !important; border: 1px solid #ffff00 !important; }
+    html.easy-hc .biz-table td[data-label]::before,
+    html.easy-hc .prog-table td.c-target > span::before,
+    html.easy-hc .prog-table td.c-period > span::before { background: #333300 !important; color: #ffff00 !important; }
+
+    html.easy-hc a,
+    html.easy-hc a *,
+    html.easy-hc .more-link,
+    html.easy-hc .board-count b,
+    html.easy-hc .quick-tag,
+    html.easy-hc .notice-date,
+    html.easy-hc .post-meta,
+    html.easy-hc .footer-links a,
+    html.easy-hc .biz-contact a,
+    html.easy-hc .kv-label,
+    html.easy-hc .smap-arrow,
+    html.easy-hc .cat-badge,
+    html.easy-hc .partner-chip,
+    html.easy-hc .prog-tag { color: #ffff00 !important; }
+
+    html.easy-hc .cat-badge,
+    html.easy-hc .partner-chip,
+    html.easy-hc .prog-tag,
+    html.easy-hc .badge-hot { background: #333300 !important; color: #ffff00 !important; border: 1px solid #ffff00 !important; }
+
+    html.easy-hc .topbar-sitemap,
+    html.easy-hc .topbar-auth-btn,
+    html.easy-hc .topbar-auth-btn.topbar-signup,
+    html.easy-hc .topbar-admin,
+    html.easy-hc .btn-outline,
+    html.easy-hc .btn-line,
+    html.easy-hc .nav-btn,
+    html.easy-hc .subtab-btn,
+    html.easy-hc .page-btn,
+    html.easy-hc .chip,
+    html.easy-hc .smap-link,
+    html.easy-hc .smap-head,
+    html.easy-hc .auth-tab,
+    html.easy-hc .easybar-btn,
+    html.easy-hc .modal-x,
+    html.easy-hc .smap-x,
+    html.easy-hc .auth-x,
+    html.easy-hc .footer-links button,
+    html.easy-hc .sns-btn,
+    html.easy-hc .to-top,
+    html.easy-hc .easy-exit {
+      background: #000000 !important;
+      color: #ffff00 !important;
+      border: 2px solid #ffff00 !important;
+      box-shadow: none !important;
+    }
+    html.easy-hc .btn-primary,
+    html.easy-hc .btn-solid,
+    html.easy-hc .nav-btn.active,
+    html.easy-hc .subtab-btn.active,
+    html.easy-hc .page-btn.active,
+    html.easy-hc .chip.active,
+    html.easy-hc .auth-submit,
+    html.easy-hc .easybar-btn[aria-pressed="true"],
+    html.easy-hc .easybar-off,
+    html.easy-hc .topbar-easy {
+      background: #ffff00 !important;
+      color: #000000 !important;
+      border-color: #ffff00 !important;
+    }
+    html.easy-hc .topbar-easy[aria-pressed="true"] { background: #000000 !important; color: #ffff00 !important; }
+    html.easy-hc .hero .btn-outline { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }
+    html.easy-hc .cal-cell.hol,
+    html.easy-hc .cal-cell.has-ev { background: #333300 !important; }
+    html.easy-hc .cal-cell.today { outline: 2px solid #ffff00; }
+    html.easy-hc .post-row:hover,
+    html.easy-hc .quick-card:hover,
+    html.easy-hc .gcard:hover { background: #1a1a00 !important; border-color: #ffff00 !important; }
+    html.easy-hc .easybar { border-bottom: 4px solid #ffff00; }
+
   </style>
 </head>
 <body>
+  <script>
+    (function () {
+      try {
+        var o = JSON.parse(localStorage.getItem('wdil-easy-mode-v1') || 'null');
+        if (o && o.on) {
+          var r = document.documentElement;
+          r.classList.add('easy-mode');
+          var f = ['normal', 'large', 'xlarge'].indexOf(o.font) >= 0 ? o.font : 'normal';
+          r.classList.add('easy-font-' + f);
+          if (o.hc) r.classList.add('easy-hc');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <div class="skip-links" role="navigation" aria-label="건너뛰기 링크">
+    <a class="skip-link" href="#mainContent">본문 바로가기</a>
+    <button type="button" class="skip-link" id="skipEasyBtn" onclick="toggleEasyMode()">간편모드 켜기</button>
+  </div>
+  <div class="sr-only" id="easyStatus" role="status" aria-live="polite" aria-atomic="true"></div>
   <div class="topbar">
     <div class="topbar-inner">
       <div>우리동구장애인자립생활센터 · 평일 09:00 ~ 18:00 (토·일·공휴일 휴무)</div>
       <div class="topbar-contact">
+        <button type="button" class="topbar-easy" id="easyToggle" aria-pressed="false" aria-controls="easyBar" onclick="toggleEasyMode()"><span aria-hidden="true">👁</span> 간편모드</button>
         <button type="button" class="topbar-sitemap" onclick="openSitemap()" aria-haspopup="dialog" aria-controls="sitemap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>사이트맵</button>
         <div class="topbar-auth" id="topbarAuth">
           <button type="button" class="topbar-auth-btn" onclick="openAuth('login')">로그인</button>
@@ -2195,6 +2732,22 @@
         </div>
         <a href="./admin.html" class="topbar-admin" title="관리자 페이지" aria-label="관리자 페이지 열기">admin</a>
       </div>
+    </div>
+  </div>
+
+  <div class="easybar" id="easyBar" role="region" aria-label="간편모드 설정" hidden>
+    <div class="easybar-inner">
+      <span class="easybar-badge">👁 간편모드</span>
+      <div class="easybar-group" role="group" aria-label="글자 크기">
+        <span class="easybar-label">글자 크기</span>
+        <button type="button" class="easybar-btn easybar-font" data-size="normal" aria-pressed="true" onclick="setEasyFont('normal')">보통</button>
+        <button type="button" class="easybar-btn easybar-font" data-size="large" aria-pressed="false" onclick="setEasyFont('large')">크게</button>
+        <button type="button" class="easybar-btn easybar-font" data-size="xlarge" aria-pressed="false" onclick="setEasyFont('xlarge')">매우 크게</button>
+      </div>
+      <button type="button" class="easybar-btn" id="easyHcBtn" aria-pressed="false" onclick="toggleEasyContrast()">고대비</button>
+      <button type="button" class="easybar-btn" id="easySpeakBtn" aria-pressed="false" onclick="toggleEasySpeak()">🔊 화면 읽어주기</button>
+      <button type="button" class="easybar-btn easybar-off" onclick="setEasyMode(false)">간편모드 끄기</button>
+      <span class="easybar-note" id="easyNote"></span>
     </div>
   </div>
 
@@ -2220,9 +2773,9 @@
     </div>
   </header>
 
-  <main>
+  <main id="mainContent" tabindex="-1">
     <!-- ================= HOME ================= -->
-    <section id="tab-home" class="page-section active">
+    <section id="tab-home" class="page-section active" aria-label="홈">
       <div class="hero">
         <div class="hero-inner">
           <div class="hero-copy">
@@ -2341,7 +2894,7 @@
     </section>
 
     <!-- ================= INTRO ================= -->
-    <section id="tab-intro" class="page-section">
+    <section id="tab-intro" class="page-section" aria-label="센터소개">
       <div class="subtabs">
         <button type="button" class="subtab-btn active" data-group="intro" data-panel="greeting">인사말</button>
         <button type="button" class="subtab-btn" data-group="intro" data-panel="history">연혁</button>
@@ -2350,7 +2903,7 @@
 
       <div id="panel-intro-greeting" class="subpanel active">
         <div class="card">
-          <div class="crumb">센터소개 · <b>인사말</b></div>
+          <div class="crumb" role="heading" aria-level="2">센터소개 · <b>인사말</b></div>
           <div class="card-head"><h2>우리동구에 오신 것을 환영합니다.</h2></div>
           <div class="greeting-box">
             봄꽃의 향연이 골짜기마다 화사하고, 파도의 선율은 서로를 보듬는 행복이 어우러지는 곳!
@@ -2365,7 +2918,7 @@
 
       <div id="panel-intro-history" class="subpanel">
         <div class="card">
-          <div class="crumb">센터소개 · <b>연혁</b></div>
+          <div class="crumb" role="heading" aria-level="2">센터소개 · <b>연혁</b></div>
           <div class="card-head"><h2>센터 연혁</h2></div>
           <p class="sec-desc">우리동구가 걸어온 발자취입니다.</p>
           <div class="timeline">
@@ -2388,7 +2941,7 @@
 
       <div id="panel-intro-way" class="subpanel">
         <div class="card">
-          <div class="crumb">센터소개 · <b>오시는길</b></div>
+          <div class="crumb" role="heading" aria-level="2">센터소개 · <b>오시는길</b></div>
           <div class="card-head"><h2>오시는 길</h2></div>
           <p class="sec-desc">찾아오시는 길을 자세히 알려드립니다.</p>
           <div class="table-wrap">
@@ -2405,7 +2958,7 @@
             <a class="btn-solid" href="https://map.kakao.com/?q=%EC%9A%B8%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%8F%99%EA%B5%AC%20%EC%A7%84%EC%84%B11%EA%B8%B8%203" target="_blank" rel="noopener">🗺️ 카카오맵에서 보기</a>
             <a class="btn-line" href="tel:052-251-5209">📞 전화 걸기</a>
           </div>
-          <div class="sec-title" style="margin-top:22px;">대중교통 이용시</div>
+          <div class="sec-title" role="heading" aria-level="3" style="margin-top:22px;">대중교통 이용시</div>
           <div class="table-wrap">
             <table class="table-plain">
               <tbody>
@@ -2419,7 +2972,7 @@
     </section>
 
     <!-- ================= BUSINESS ================= -->
-    <section id="tab-business" class="page-section">
+    <section id="tab-business" class="page-section" aria-label="사업안내">
       <div class="subtabs">
         <button type="button" class="subtab-btn active" data-group="business" data-panel="il">자립지원</button>
         <button type="button" class="subtab-btn" data-group="business" data-panel="act">활동지원</button>
@@ -2428,7 +2981,7 @@
 
       <div id="panel-business-il" class="subpanel active">
         <div class="card">
-          <div class="crumb">사업안내 · <b>자립지원</b></div>
+          <div class="crumb" role="heading" aria-level="2">사업안내 · <b>자립지원</b></div>
           <div class="card-head"><h2>자립지원 사업</h2></div>
 
           <p class="biz-lead">소통하며 함께 변화하는 우리동구의 행복 공간</p>
@@ -2622,7 +3175,7 @@
 
       <div id="panel-business-act" class="subpanel">
         <div class="card">
-          <div class="crumb">사업안내 · <b>활동지원</b></div>
+          <div class="crumb" role="heading" aria-level="2">사업안내 · <b>활동지원</b></div>
           <div class="card-head"><h2>장애인활동지원 사업</h2></div>
 
           <p class="biz-lead">신체적·정신적 장애 등의 사유로 혼자서 일상생활과 사회생활을 하기 어려운 모든 장애인에게 활동지원급여를 제공함으로써 자립생활과 사회참여를 지원하고, 그 가족의 부담을 줄여 장애인의 삶의 질 증진을 목적으로 합니다.</p>
@@ -2966,7 +3519,7 @@
 
       <div id="panel-business-donate" class="subpanel">
         <div class="card">
-          <div class="crumb">사업안내 · <b>후원안내</b></div>
+          <div class="crumb" role="heading" aria-level="2">사업안내 · <b>후원안내</b></div>
           <div class="card-head"><h2>후원안내</h2></div>
 
           <p class="biz-lead">함께 성장하며 한걸음씩 앞으로 나아가는 우리동구</p>
@@ -3042,7 +3595,7 @@
     </section>
 
     <!-- ================= PROGRAM ================= -->
-    <section id="tab-program" class="page-section">
+    <section id="tab-program" class="page-section" aria-label="프로그램안내">
       <div class="subtabs">
         <button type="button" class="subtab-btn active" data-group="program" data-panel="list">프로그램안내</button>
         <button type="button" class="subtab-btn" data-group="program" data-panel="selfhelp">자조모임</button>
@@ -3050,7 +3603,7 @@
 
       <div id="panel-program-list" class="subpanel active">
         <div class="card">
-          <div class="crumb">프로그램안내 · <b>프로그램안내</b></div>
+          <div class="crumb" role="heading" aria-level="2">프로그램안내 · <b>프로그램안내</b></div>
           <div class="card-head"><h2>프로그램 안내</h2></div>
 
           <p class="biz-lead">함께 성장하며 한걸음씩 앞으로 나아가는 우리동구의 프로그램</p>
@@ -3136,7 +3689,7 @@
 
       <div id="panel-program-selfhelp" class="subpanel">
         <div class="card">
-          <div class="crumb">프로그램안내 · <b>자조모임</b></div>
+          <div class="crumb" role="heading" aria-level="2">프로그램안내 · <b>자조모임</b></div>
           <div class="card-head"><h2>자조모임 안내</h2></div>
 
           <p class="biz-lead">비슷한 관심과 경험을 가진 당사자들이 모여 서로 지지하고 함께 활동하는 모임입니다.</p>
@@ -3196,7 +3749,7 @@
     </section>
 
     <!-- ================= COMMUNITY ================= -->
-    <section id="tab-community" class="page-section">
+    <section id="tab-community" class="page-section" aria-label="커뮤니티">
       <div class="subtabs">
         <button type="button" class="subtab-btn active" data-group="community" data-panel="notice">공지사항</button>
         <button type="button" class="subtab-btn" data-group="community" data-panel="news">복지뉴스</button>
@@ -3207,7 +3760,7 @@
 
       <div id="panel-community-notice" class="subpanel active">
         <div class="card">
-          <div class="crumb">커뮤니티 · <b>공지사항</b></div>
+          <div class="crumb" role="heading" aria-level="2">커뮤니티 · <b>공지사항</b></div>
           <div class="card-head"><h2>공지사항</h2></div>
           <div id="board-notice"></div>
         </div>
@@ -3215,7 +3768,7 @@
 
       <div id="panel-community-news" class="subpanel">
         <div class="card">
-          <div class="crumb">커뮤니티 · <b>복지뉴스</b></div>
+          <div class="crumb" role="heading" aria-level="2">커뮤니티 · <b>복지뉴스</b></div>
           <div class="card-head"><h2>복지뉴스</h2></div>
           <div id="board-news"></div>
         </div>
@@ -3223,7 +3776,7 @@
 
       <div id="panel-community-board" class="subpanel">
         <div class="card">
-          <div class="crumb">커뮤니티 · <b>회원쉼터</b></div>
+          <div class="crumb" role="heading" aria-level="2">커뮤니티 · <b>회원쉼터</b></div>
           <div class="card-head"><h2>회원쉼터</h2></div>
           <div id="board-board"></div>
         </div>
@@ -3231,7 +3784,7 @@
 
       <div id="panel-community-fbd" class="subpanel">
         <div class="card">
-          <div class="crumb">커뮤니티 · <b>자유게시판</b></div>
+          <div class="crumb" role="heading" aria-level="2">커뮤니티 · <b>자유게시판</b></div>
           <div class="card-head"><h2>자유게시판</h2></div>
           <div id="board-fbd"></div>
         </div>
@@ -3239,7 +3792,7 @@
 
       <div id="panel-community-solve" class="subpanel">
         <div class="card">
-          <div class="crumb">커뮤니티 · <b>고충처리함</b></div>
+          <div class="crumb" role="heading" aria-level="2">커뮤니티 · <b>고충처리함</b></div>
           <div class="card-head"><h2>고충처리함</h2></div>
           <div id="board-solve"></div>
         </div>
@@ -3247,7 +3800,7 @@
     </section>
 
     <!-- ================= INFO ================= -->
-    <section id="tab-info" class="page-section">
+    <section id="tab-info" class="page-section" aria-label="정보마을">
       <div class="subtabs">
         <button type="button" class="subtab-btn active" data-group="info" data-panel="sch">이달의소식</button>
         <button type="button" class="subtab-btn" data-group="info" data-panel="room">자료실</button>
@@ -3259,7 +3812,7 @@
 
       <div id="panel-info-sch" class="subpanel active">
         <div class="card">
-          <div class="crumb">정보마을 · <b>이달의소식</b></div>
+          <div class="crumb" role="heading" aria-level="2">정보마을 · <b>이달의소식</b></div>
           <div class="card-head"><h2>이달의소식</h2></div>
           <p class="sec-desc">우리동구장애인자립생활센터의 이달의 소식을 알려드립니다.</p>
           <div class="cal-head">
@@ -3279,7 +3832,7 @@
 
       <div id="panel-info-room" class="subpanel">
         <div class="card">
-          <div class="crumb">정보마을 · <b>자료실</b></div>
+          <div class="crumb" role="heading" aria-level="2">정보마을 · <b>자료실</b></div>
           <div class="card-head"><h2>자료실</h2></div>
           <div id="board-room"></div>
         </div>
@@ -3287,7 +3840,7 @@
 
       <div id="panel-info-webtoon" class="subpanel">
         <div class="card">
-          <div class="crumb">정보마을 · <b>우리웹툰</b></div>
+          <div class="crumb" role="heading" aria-level="2">정보마을 · <b>우리웹툰</b></div>
           <div class="card-head"><h2>우리웹툰</h2></div>
           <p class="sec-desc">문화미디어교육 "Let's go 팟빵"에서 제작한 라디오 드라마를 웹툰으로 만나보세요.</p>
           <div id="board-webtoon"></div>
@@ -3296,7 +3849,7 @@
 
       <div id="panel-info-cofacilities" class="subpanel">
         <div class="card">
-          <div class="crumb">정보마을 · <b>편의시설</b></div>
+          <div class="crumb" role="heading" aria-level="2">정보마을 · <b>편의시설</b></div>
           <div class="card-head"><h2>편의시설</h2></div>
           <div id="board-cofacilities"></div>
         </div>
@@ -3304,7 +3857,7 @@
 
       <div id="panel-info-gallery" class="subpanel">
         <div class="card">
-          <div class="crumb">정보마을 · <b>활동갤러리</b></div>
+          <div class="crumb" role="heading" aria-level="2">정보마을 · <b>활동갤러리</b></div>
           <div class="card-head"><h2>활동갤러리</h2></div>
           <p class="sec-desc">우리의 삶이 세상을 위한 소중한 선물 — 프로그램 활동사진을 모았습니다.</p>
           <div id="gallery-board"></div>
@@ -3313,7 +3866,7 @@
 
       <div id="panel-info-support" class="subpanel">
         <div class="card">
-          <div class="crumb">정보마을 · <b>자원봉사안내</b></div>
+          <div class="crumb" role="heading" aria-level="2">정보마을 · <b>자원봉사안내</b></div>
           <div class="card-head"><h2>자원봉사안내</h2></div>
           <div id="board-support"></div>
         </div>
@@ -3321,9 +3874,9 @@
     </section>
 
     <!-- ================= LOCATION ================= -->
-    <section id="tab-location" class="page-section">
+    <section id="tab-location" class="page-section" aria-label="오시는길">
       <div class="card">
-        <div class="crumb"><b>오시는길</b></div>
+        <div class="crumb" role="heading" aria-level="2"><b>오시는길</b></div>
         <div class="card-head"><h2>오시는 길</h2></div>
         <div class="kv-list">
           <div class="kv-row"><span class="kv-label">주소</span><span>(44042) 울산광역시 동구 진성1길 3, 1층</span></div>
@@ -3375,6 +3928,8 @@
       </div>
     </footer>
   </main>
+
+  <button type="button" class="easy-exit" id="easyExit" onclick="setEasyMode(false)">간편모드 끄기</button>
 
   <button type="button" class="to-top" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="맨 위로">↑</button>
 
@@ -3628,8 +4183,12 @@
 
     /* ---------- tabs ---------- */
     function switchTab(tabId, subPanelId) {
+      stopEasySpeech(false);
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabId);
+        const on = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', on);
+        if (on) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
       document.querySelectorAll('.page-section').forEach(sec => {
         sec.classList.toggle('active', sec.id === 'tab-' + tabId);
@@ -3642,6 +4201,7 @@
     }
 
     function setSub(btn) {
+      stopEasySpeech(false);
       const group = btn.dataset.group;
       const panel = btn.dataset.panel;
       document.querySelectorAll('.subtab-btn[data-group="' + group + '"]').forEach(b => {
@@ -4661,7 +5221,227 @@
       if (e.key === 'Escape' && m && m.classList.contains('open')) closeAuth();
     });
 
+
+    /* ---------- 간편모드 (시각장애인·저시력 사용자) ---------- */
+    const EASY_KEY = 'wdil-easy-mode-v1';
+    const EASY_FONTS = { normal: '보통', large: '크게', xlarge: '매우 크게' };
+    const EASY_RATES = { normal: '1.2배', large: '1.4배', xlarge: '1.6배' };
+    const EASY = { on: false, font: 'normal', hc: false, speaking: false };
+
+    function easyReadPrefs() {
+      const out = { on: false, font: 'normal', hc: false };
+      try {
+        const raw = localStorage.getItem(EASY_KEY);
+        if (!raw) return out;
+        const o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          out.on = !!o.on;
+          if (Object.prototype.hasOwnProperty.call(EASY_FONTS, o.font)) out.font = o.font;
+          out.hc = !!o.hc;
+        }
+      } catch (e) {}
+      return out;
+    }
+    function easySavePrefs() {
+      try {
+        localStorage.setItem(EASY_KEY, JSON.stringify({ on: EASY.on, font: EASY.font, hc: EASY.hc }));
+      } catch (e) {}
+    }
+    function easyAnnounce(msg, shortMsg) {
+      const live = document.getElementById('easyStatus');
+      if (live) {
+        live.textContent = '';
+        window.setTimeout(() => { live.textContent = msg; }, 20);
+      }
+      const note = document.getElementById('easyNote');
+      if (note) note.textContent = shortMsg || msg;
+    }
+    function updateEasySpeakBtn() {
+      const b = document.getElementById('easySpeakBtn');
+      if (!b) return;
+      b.setAttribute('aria-pressed', EASY.speaking ? 'true' : 'false');
+      b.textContent = EASY.speaking ? '⏹ 읽기 중지' : '🔊 화면 읽어주기';
+    }
+    function applyEasyVisuals() {
+      const root = document.documentElement;
+      root.classList.toggle('easy-mode', EASY.on);
+      root.classList.remove('easy-font-normal', 'easy-font-large', 'easy-font-xlarge');
+      root.classList.add('easy-font-' + EASY.font);
+      root.classList.toggle('easy-hc', EASY.on && EASY.hc);
+
+      const bar = document.getElementById('easyBar');
+      if (bar) bar.hidden = !EASY.on;
+
+      const tg = document.getElementById('easyToggle');
+      if (tg) {
+        tg.setAttribute('aria-pressed', EASY.on ? 'true' : 'false');
+        tg.title = EASY.on ? '간편모드 끄기 (큰 글씨·고대비·화면 읽어주기)' : '간편모드 켜기 (큰 글씨·고대비·화면 읽어주기)';
+      }
+      document.querySelectorAll('.easybar-font').forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.size === EASY.font ? 'true' : 'false');
+      });
+      const hcBtn = document.getElementById('easyHcBtn');
+      if (hcBtn) hcBtn.setAttribute('aria-pressed', EASY.hc ? 'true' : 'false');
+      const skipBtn = document.getElementById('skipEasyBtn');
+      if (skipBtn) skipBtn.textContent = EASY.on ? '간편모드 끄기' : '간편모드 켜기';
+      updateEasySpeakBtn();
+    }
+    function setEasyMode(on) {
+      EASY.on = !!on;
+      if (!EASY.on) stopEasySpeech(false);
+      applyEasyVisuals();
+      easySavePrefs();
+      if (EASY.on) {
+        easyAnnounce('간편모드가 켜졌습니다. 위쪽 간편모드 설정에서 글자 크기, 고대비, 화면 읽어주기를 바꿀 수 있습니다.', '간편모드 켜짐');
+        const first = document.querySelector('#easyBar .easybar-font');
+        if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+      } else {
+        easyAnnounce('간편모드가 꺼졌습니다.');
+        const tg = document.getElementById('easyToggle');
+        if (tg) { try { tg.focus({ preventScroll: true }); } catch (e) { tg.focus(); } }
+      }
+    }
+    function toggleEasyMode() { setEasyMode(!EASY.on); }
+    function setEasyFont(size) {
+      if (!Object.prototype.hasOwnProperty.call(EASY_FONTS, size)) return;
+      EASY.font = size;
+      applyEasyVisuals();
+      easySavePrefs();
+      easyAnnounce('글자 크기를 ' + EASY_FONTS[size] + '(' + EASY_RATES[size] + ')로 바꿨습니다.', '글자 크기: ' + EASY_FONTS[size]);
+    }
+    function toggleEasyContrast() {
+      EASY.hc = !EASY.hc;
+      applyEasyVisuals();
+      easySavePrefs();
+      easyAnnounce(EASY.hc
+        ? '고대비를 켰습니다. 검정 바탕에 노랑·흰 글씨로 표시합니다.'
+        : '고대비를 껐습니다. 흰 바탕 검정 글씨로 표시합니다.', EASY.hc ? '고대비 켜짐' : '고대비 꺼짐');
+    }
+    function easySpeechSupported() {
+      return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+    }
+    function easyPickVoice() {
+      try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => /^ko([-_]KR)?$/i.test(v.lang)) || voices.find(v => /^ko/i.test(v.lang)) || null;
+      } catch (e) { return null; }
+    }
+    function easyNodeVisible(node) {
+      const el = node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
+      if (!el || !el.getClientRects || !el.getClientRects().length) return false;
+      const cs = window.getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden';
+    }
+    function easySpeechParts() {
+      const parts = [];
+      const navBtn = document.querySelector('.nav-btn.active');
+      if (navBtn) parts.push(navBtn.textContent.replace(/\s+/g, ' ').trim() + ' 화면');
+      const sec = document.querySelector('.page-section.active');
+      if (!sec) return parts;
+      const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|SVG)$/i.test(p.tagName)) return NodeFilter.FILTER_REJECT;
+          if (p.closest && p.closest('[aria-hidden="true"], [hidden]')) return NodeFilter.FILTER_REJECT;
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          if (!easyNodeVisible(p)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      let node;
+      while ((node = walker.nextNode())) {
+        const t = node.nodeValue.replace(/\s+/g, ' ').trim();
+        if (t) parts.push(t);
+      }
+      return parts;
+    }
+    function easyChunks(lines) {
+      const out = [];
+      lines.forEach(line => {
+        let text = String(line).replace(/\s+/g, ' ').trim();
+        while (text.length > 160) {
+          let cut = text.lastIndexOf(' ', 160);
+          if (cut < 60) cut = 160;
+          out.push(text.slice(0, cut).trim());
+          text = text.slice(cut).trim();
+        }
+        if (text) out.push(text);
+      });
+      return out;
+    }
+    function stopEasySpeech(announceIt) {
+      EASY.speaking = false;
+      try { if (easySpeechSupported()) window.speechSynthesis.cancel(); } catch (e) {}
+      updateEasySpeakBtn();
+      if (announceIt) easyAnnounce('화면 읽어주기를 멈췄습니다.', '읽기 멈춤');
+    }
+    function startEasySpeech() {
+      if (!easySpeechSupported()) {
+        easyAnnounce('이 브라우저에서는 화면 읽어주기를 지원하지 않습니다. 기기의 화면 낭독 기능(안드로이드 토크백, 아이폰 보이스오버)을 사용해 주세요.');
+        return;
+      }
+      const chunks = easyChunks(easySpeechParts());
+      if (!chunks.length) {
+        easyAnnounce('읽을 내용이 없습니다.');
+        return;
+      }
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      EASY.speaking = true;
+      updateEasySpeakBtn();
+      easyAnnounce('화면 읽어주기를 시작합니다. ' + chunks.length + '개 문장을 읽습니다.', '읽는 중 · ' + chunks.length + '문장');
+      const voice = easyPickVoice();
+      chunks.forEach((text, i) => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR';
+        if (voice) u.voice = voice;
+        u.rate = 1;
+        u.pitch = 1;
+        u.onend = () => {
+          if (i === chunks.length - 1) {
+            EASY.speaking = false;
+            updateEasySpeakBtn();
+            easyAnnounce('화면 읽어주기를 마쳤습니다.', '읽기 마침');
+          }
+        };
+        u.onerror = () => {
+          EASY.speaking = false;
+          updateEasySpeakBtn();
+          easyAnnounce('화면 읽어주기를 끝냈습니다.', '읽기 끝');
+        };
+        try { window.speechSynthesis.speak(u); } catch (e) {
+          EASY.speaking = false;
+          updateEasySpeakBtn();
+        }
+      });
+    }
+    function toggleEasySpeak() {
+      if (EASY.speaking) stopEasySpeech(true);
+      else startEasySpeech();
+    }
+    function initEasyMode() {
+      const prefs = easyReadPrefs();
+      EASY.on = prefs.on;
+      EASY.font = prefs.font;
+      EASY.hc = prefs.hc;
+      applyEasyVisuals();
+      document.querySelectorAll('.easybar-font').forEach(b => {
+        const size = b.dataset.size;
+        b.setAttribute('aria-label', '글자 크기 ' + EASY_FONTS[size] + ' ' + EASY_RATES[size]);
+      });
+      if (easySpeechSupported()) {
+        try { window.speechSynthesis.getVoices(); } catch (e) {}
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.classList.contains('active')) b.setAttribute('aria-current', 'page');
+      });
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && EASY.speaking) stopEasySpeech(true);
+    });
+
     /* ---------- boot ---------- */
+    initEasyMode();
     renderAuthState();
     renderHome();
     Object.keys(BOARD_META).forEach(k => renderBoard(k));
