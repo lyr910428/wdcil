@@ -1972,6 +1972,7 @@
         top: 50%;
         bottom: auto;
         transform: translate(-50%, -50%);
+        width: min(520px, 100%);
         max-height: 88vh;
         border-radius: 20px;
       }
@@ -2052,6 +2053,60 @@
       line-height: 1.4;
     }
     .auth-field input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+    .auth-field input[type="tel"],
+    .auth-field input[type="email"],
+    .auth-field input[type="date"] {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      line-height: 1.4;
+    }
+    .auth-field input[type="date"] { min-height: 42px; }
+    .auth-field input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
+    .auth-field input[aria-invalid="true"] { border-color: #dc2626; }
+    .auth-field > .auth-lbl { font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .auth-seg { display: flex; gap: 8px; }
+    .auth-seg .seg { position: relative; flex: 1 1 0; min-width: 0; margin: 0; }
+    .auth-seg .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .auth-seg .seg span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .auth-seg .seg input:checked + span { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .auth-seg .seg input:focus-visible + span { outline: 2px solid var(--primary-soft); outline-offset: 1px; }
+    .auth-seg.invalid .seg span { border-color: #dc2626; }
+    .auth-addr-row { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 8px; }
+    .auth-hint { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--text-muted); }
+    .auth-agree-block[data-err] .auth-check { color: #b91c1c; }
+    .auth-field[data-err]::after,
+    .auth-agree-block[data-err]::after {
+      content: attr(data-err);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #b91c1c;
+    }
+    @media (max-width: 420px) {
+      .auth-addr-row { grid-template-columns: 100px minmax(0, 1fr); }
+    }
     .auth-check {
       display: flex;
       align-items: flex-start;
@@ -2106,6 +2161,7 @@
       .auth-x { padding: 6px 10px; font-size: 12.5px; }
       .auth-tabs { padding: 8px 14px 0; }
       .auth-body { padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
+      .auth-form { gap: 11px; }
     }
   </style>
 </head>
@@ -3436,7 +3492,7 @@
           </form>
         </div>
         <div id="authPaneSignup" role="tabpanel" aria-labelledby="authTabSignup" hidden>
-          <form class="auth-form" id="signupForm" onsubmit="return submitSignup(event)">
+          <form class="auth-form" id="signupForm" novalidate onsubmit="return submitSignup(event)">
             <div class="auth-field">
               <label for="suId">아이디 <span class="req">*</span></label>
               <input type="text" id="suId" name="suId" autocomplete="username" placeholder="영문·숫자·밑줄(_) 4~16자" required />
@@ -3450,17 +3506,44 @@
               <input type="password" id="suPw2" name="suPw2" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력" required />
             </div>
             <div class="auth-field">
-              <label for="suName">이름(닉네임) <span class="req">*</span></label>
-              <input type="text" id="suName" name="suName" autocomplete="nickname" placeholder="게시판에 표시될 이름" required />
+              <label for="suName">이름 <span class="req">*</span></label>
+              <input type="text" id="suName" name="suName" autocomplete="name" maxlength="20" placeholder="실명 또는 게시판에 표시될 이름" required />
             </div>
             <div class="auth-field">
-              <label for="suContact">이메일 또는 연락처 <span class="opt">(선택)</span></label>
-              <input type="text" id="suContact" name="suContact" autocomplete="email" placeholder="예: wdil@example.com" />
+              <div class="auth-lbl" id="suGenderLbl">성별 <span class="req">*</span></div>
+              <div class="auth-seg" id="suGenderSeg" role="radiogroup" aria-labelledby="suGenderLbl">
+                <label class="seg"><input type="radio" name="suGender" id="suGenderM" value="male" required /><span>남성</span></label>
+                <label class="seg"><input type="radio" name="suGender" id="suGenderF" value="female" required /><span>여성</span></label>
+              </div>
             </div>
-            <label class="auth-check" for="suAgree">
-              <input type="checkbox" id="suAgree" name="suAgree" />
-              <span><b>이용약관</b>과 <b>개인정보 수집·이용</b>에 동의합니다. <span class="req" style="font-weight:800;">(필수)</span></span>
-            </label>
+            <div class="auth-field">
+              <label for="suBirth">생년월일 <span class="req">*</span></label>
+              <input type="date" id="suBirth" name="suBirth" autocomplete="bday" min="1900-01-01" required />
+            </div>
+            <div class="auth-field">
+              <label for="suPhone">연락처 <span class="req">*</span></label>
+              <input type="tel" id="suPhone" name="suPhone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="010-1234-5678" required />
+              <p class="auth-hint">숫자만 입력하셔도 하이픈(-)이 자동으로 들어갑니다.</p>
+            </div>
+            <div class="auth-field">
+              <label for="suAddrBase">주소 <span class="req">*</span></label>
+              <div class="auth-addr-row">
+                <input type="text" id="suPostcode" name="suPostcode" inputmode="numeric" maxlength="5" placeholder="우편번호" aria-label="우편번호(선택)" />
+                <input type="text" id="suAddrBase" name="suAddrBase" autocomplete="address-line1" placeholder="기본주소 (예: 울산 동구 화정동)" required />
+              </div>
+              <input type="text" id="suAddrDetail" name="suAddrDetail" autocomplete="address-line2" placeholder="상세주소(선택) — 동·호수 등" aria-label="상세주소(선택)" />
+              <p class="auth-hint">우편번호와 상세주소는 선택 사항입니다. 기본주소만 입력하셔도 됩니다.</p>
+            </div>
+            <div class="auth-field">
+              <label for="suEmail">이메일 <span class="opt">(선택)</span></label>
+              <input type="email" id="suEmail" name="suEmail" autocomplete="email" placeholder="예: wdil@example.com" />
+            </div>
+            <div class="auth-agree-block" id="suAgreeBlock">
+              <label class="auth-check" for="suAgree">
+                <input type="checkbox" id="suAgree" name="suAgree" required />
+                <span><b>이용약관</b>과 <b>개인정보 수집·이용</b>에 동의합니다. <span class="req" style="font-weight:800;">(필수)</span></span>
+              </label>
+            </div>
             <p class="auth-msg" id="signupMsg" role="status" aria-live="polite"></p>
             <button type="submit" class="auth-submit">회원가입</button>
             <p class="auth-alt">이미 회원이신가요? <button type="button" class="auth-link" onclick="setAuthTab('login')">로그인</button></p>
@@ -4313,31 +4396,133 @@
       return false;
     }
 
+    const SIGNUP_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+
+    function signupValue(id) {
+      const el = document.getElementById(id);
+      return el ? String(el.value == null ? '' : el.value).trim() : '';
+    }
+    function digitsOf(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+    function formatPhone(v) {
+      const d = digitsOf(v).slice(0, 11);
+      if (d.length < 4) return d;
+      if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      if (d.length === 10) {
+        return d.indexOf('02') === 0
+          ? d.slice(0, 2) + '-' + d.slice(2, 6) + '-' + d.slice(6)
+          : d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+      }
+      if (d.length === 9) {
+        return d.indexOf('02') === 0
+          ? d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5)
+          : d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5);
+      }
+      return d;
+    }
+    function todayIso() {
+      const n = new Date();
+      const mm = String(n.getMonth() + 1).padStart(2, '0');
+      const dd = String(n.getDate()).padStart(2, '0');
+      return n.getFullYear() + '-' + mm + '-' + dd;
+    }
+
+    function clearSignupErrors() {
+      const form = document.getElementById('signupForm');
+      if (form) {
+        form.querySelectorAll('[data-err]').forEach(el => el.removeAttribute('data-err'));
+        form.querySelectorAll('[aria-invalid="true"]').forEach(el => el.removeAttribute('aria-invalid'));
+      }
+      const seg = document.getElementById('suGenderSeg');
+      if (seg) seg.classList.remove('invalid');
+      authMsg('signupMsg', '');
+    }
+
     function submitSignup(ev) {
       if (ev) ev.preventDefault();
-      const id = (document.getElementById('suId').value || '').trim();
+      const form = document.getElementById('signupForm');
+      if (!form) return false;
+      clearSignupErrors();
+
+      const id = signupValue('suId');
       const pw = document.getElementById('suPw').value || '';
       const pw2 = document.getElementById('suPw2').value || '';
-      const name = (document.getElementById('suName').value || '').trim();
-      const contact = (document.getElementById('suContact').value || '').trim();
+      const name = signupValue('suName');
+      const genderEl = form.querySelector('input[name="suGender"]:checked');
+      const gender = genderEl ? genderEl.value : '';
+      const birth = signupValue('suBirth');
+      const phoneDigits = digitsOf(signupValue('suPhone'));
+      const phone = formatPhone(phoneDigits);
+      const postcode = digitsOf(signupValue('suPostcode')).slice(0, 5);
+      const addrBase = signupValue('suAddrBase');
+      const addrDetail = signupValue('suAddrDetail');
+      const email = signupValue('suEmail');
       const agreeEl = document.getElementById('suAgree');
       const agree = !!(agreeEl && agreeEl.checked);
+
+      let firstBad = null;
+      function flag(el, msg) {
+        if (el) {
+          el.setAttribute('aria-invalid', 'true');
+          const field = el.closest ? el.closest('.auth-field') : null;
+          if (field) field.setAttribute('data-err', msg);
+          if (!firstBad) firstBad = el;
+        }
+      }
+
       if (!/^[A-Za-z0-9_]{4,16}$/.test(id)) {
-        authMsg('signupMsg', '아이디는 영문·숫자·밑줄(_) 4~16자로 입력해 주세요.');
+        flag(document.getElementById('suId'), '아이디는 영문·숫자·밑줄(_) 4~16자로 입력해 주세요.');
+      }
+      if (pw.length < 6) flag(document.getElementById('suPw'), '비밀번호는 6자 이상으로 입력해 주세요.');
+      if (!pw2) flag(document.getElementById('suPw2'), '비밀번호를 한 번 더 입력해 주세요.');
+      else if (pw2 !== pw) flag(document.getElementById('suPw2'), '비밀번호 확인이 일치하지 않습니다.');
+      if (!name) flag(document.getElementById('suName'), '이름을 입력해 주세요.');
+      else if (name.length > 20) flag(document.getElementById('suName'), '이름은 20자 이내로 입력해 주세요.');
+      if (!gender) {
+        const seg = document.getElementById('suGenderSeg');
+        if (seg) {
+          seg.classList.add('invalid');
+          const segField = seg.closest('.auth-field');
+          if (segField) segField.setAttribute('data-err', '성별을 선택해 주세요.');
+          if (!firstBad) firstBad = document.getElementById('suGenderM');
+        }
+      }
+      if (!birth) flag(document.getElementById('suBirth'), '생년월일을 선택해 주세요.');
+      else if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth < '1900-01-01' || birth > todayIso()) {
+        flag(document.getElementById('suBirth'), '생년월일을 정확히 입력해 주세요.');
+      }
+      if (!phoneDigits) flag(document.getElementById('suPhone'), '연락처를 입력해 주세요.');
+      else if (!/^0\d{8,10}$/.test(phoneDigits)) flag(document.getElementById('suPhone'), '연락처를 정확히 입력해 주세요. 예: 010-1234-5678');
+      if (postcode && postcode.length !== 5) flag(document.getElementById('suPostcode'), '우편번호는 숫자 5자리로 입력해 주세요.');
+      if (!addrBase) flag(document.getElementById('suAddrBase'), '주소를 입력해 주세요. (기본주소)');
+      if (email && !SIGNUP_EMAIL_RE.test(email)) flag(document.getElementById('suEmail'), '이메일 형식이 올바르지 않습니다. 예: wdil@example.com');
+      if (!agree) {
+        const block = document.getElementById('suAgreeBlock');
+        if (block) block.setAttribute('data-err', '이용약관과 개인정보 수집·이용에 동의해 주세요.');
+        if (!firstBad) firstBad = agreeEl;
+      }
+
+      if (firstBad) {
+        authMsg('signupMsg', '입력하지 않았거나 형식이 맞지 않는 항목이 있습니다. 빨갛게 표시된 곳을 확인해 주세요.');
+        try { firstBad.focus({ preventScroll: true }); } catch (e) { try { firstBad.focus(); } catch (e2) { /* noop */ } }
+        const target = firstBad.closest ? (firstBad.closest('.auth-field') || firstBad.closest('.auth-agree-block')) : null;
+        if (target && target.scrollIntoView) {
+          try { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { target.scrollIntoView(); }
+        }
         return false;
       }
-      if (pw.length < 6) { authMsg('signupMsg', '비밀번호는 6자 이상으로 입력해 주세요.'); return false; }
-      if (pw !== pw2) { authMsg('signupMsg', '비밀번호 확인이 일치하지 않습니다.'); return false; }
-      if (!name) { authMsg('signupMsg', '이름(닉네임)을 입력해 주세요.'); return false; }
-      if (name.length > 20) { authMsg('signupMsg', '이름(닉네임)은 20자 이내로 입력해 주세요.'); return false; }
-      if (!agree) { authMsg('signupMsg', '이용약관과 개인정보 수집·이용에 동의해 주세요.'); return false; }
+
       const key = id.toLowerCase();
       const users = readUsers();
       if (users[key]) { authMsg('signupMsg', '이미 사용 중인 아이디입니다. 다른 아이디를 입력해 주세요.'); return false; }
       users[key] = {
         id: id,
         name: name,
-        contact: contact,
+        gender: gender,
+        birth: birth,
+        phone: phone,
+        email: email,
+        address: { postcode: postcode, base: addrBase, detail: addrDetail },
+        contact: email || phone,
         hash: sha256Hex('wdil:' + key + ':' + pw),
         created: new Date().toISOString()
       };
@@ -4346,12 +4531,47 @@
         return false;
       }
       writeSession({ id: id, name: name, at: new Date().toISOString() });
-      document.getElementById('signupForm').reset();
-      authMsg('signupMsg', '');
+      form.reset();
+      clearSignupErrors();
       renderAuthState();
       closeAuth();
       return false;
     }
+
+    /* 회원가입 입력 보조: 연락처 자동 하이픈, 우편번호 숫자만, 오류 표시 해제 */
+    (function initSignupFields() {
+      const form = document.getElementById('signupForm');
+      const phone = document.getElementById('suPhone');
+      const postcode = document.getElementById('suPostcode');
+      const birth = document.getElementById('suBirth');
+      if (birth) birth.max = todayIso();
+      if (phone) {
+        phone.addEventListener('input', () => {
+          const atEnd = phone.selectionStart === phone.value.length;
+          const next = formatPhone(phone.value);
+          if (next !== phone.value) {
+            phone.value = next;
+            if (atEnd) { try { phone.setSelectionRange(next.length, next.length); } catch (e) { /* noop */ } }
+          }
+        });
+      }
+      if (postcode) {
+        postcode.addEventListener('input', () => {
+          const d = digitsOf(postcode.value).slice(0, 5);
+          if (d !== postcode.value) postcode.value = d;
+        });
+      }
+      if (!form) return;
+      const clearOne = target => {
+        const host = target.closest ? (target.closest('.auth-field') || target.closest('.auth-agree-block')) : null;
+        if (host) host.removeAttribute('data-err');
+        if (target.removeAttribute) target.removeAttribute('aria-invalid');
+        const seg = document.getElementById('suGenderSeg');
+        if (seg && target.name === 'suGender') seg.classList.remove('invalid');
+      };
+      form.addEventListener('input', e => { if (e.target) clearOne(e.target); });
+      form.addEventListener('change', e => { if (e.target) clearOne(e.target); });
+    })();
 
     function logoutAuth() {
       writeSession(null);
