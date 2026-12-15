@@ -212,7 +212,16 @@
   .login-card h1 { margin: 20px 0 4px; font-size: 17px; text-align: center; letter-spacing: -.01em; }
   .login-card > .lead { text-align: center; margin-bottom: 14px; }
   .login-card .inp { font-size: 16px; }
-  .login-card .btn.primary { width: 100%; margin-top: 18px; padding: 12px 14px; font-size: 15px; }
+  .save-row {
+    display: flex; align-items: center; gap: 8px;
+    margin: 13px 0 0; font-size: 13.5px; font-weight: 600; color: #374151;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+  }
+  .save-row input[type="checkbox"] {
+    flex: none; width: 17px; height: 17px; margin: 0;
+    accent-color: var(--primary); cursor: pointer;
+  }
+  .login-card .btn.primary { width: 100%; margin-top: 14px; padding: 12px 14px; font-size: 15px; }
   .login-card .status { text-align: center; margin-top: 10px; }
   .login-foot { margin: 16px 0 0; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
   .login-back { display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
@@ -275,6 +284,10 @@
     <label class="fl">비밀번호
       <input id="loginPw" class="inp" type="password" name="password"
              autocomplete="current-password" placeholder="비밀번호" />
+    </label>
+    <label class="save-row" for="saveId">
+      <input type="checkbox" id="saveId" name="saveId" />
+      <span>아이디 저장</span>
     </label>
     <button type="submit" class="btn primary" id="loginBtn">로그인</button>
     <p class="status" id="loginMsg" role="alert" aria-live="polite"></p>
@@ -463,6 +476,7 @@
     updatesPath: 'data/updates.json'
   };
   const LS_KEY = 'wdcil.admin.token';
+  const SAVED_ID_KEY = 'wdcil.admin.savedId';
 
   /* ============ 로그인 게이트 ============ */
   const AUTH = window.WDCIL_AUTH || { id: 'admin', salt: '', hash: '', key: 'wdcil.admin.auth' };
@@ -475,6 +489,31 @@
   }
   function setGate(authed) {
     document.documentElement.classList.toggle('authed', !!authed);
+  }
+  /* ===== 아이디 저장 ===== */
+  function getSavedId() {
+    try { return localStorage.getItem(SAVED_ID_KEY) || ''; } catch (e) { return ''; }
+  }
+  function setSavedId(id) {
+    try {
+      if (id) localStorage.setItem(SAVED_ID_KEY, id);
+      else localStorage.removeItem(SAVED_ID_KEY);
+    } catch (e) { /* 저장소를 막아 둔 브라우저는 이번 화면에서만 */ }
+  }
+  /* 로그인 화면이 뜰 때 저장된 아이디를 채우고 체크 상태로 맞춥니다(비밀번호는 비움). */
+  function fillSavedId() {
+    const idEl = $('loginId'), chk = $('saveId');
+    if (!idEl || !chk) return false;
+    const saved = getSavedId();
+    idEl.value = saved;
+    chk.checked = !!saved;
+    return !!saved;
+  }
+  function focusLoginStart() {
+    const hasSaved = fillSavedId();
+    setTimeout(function () {
+      try { (hasSaved ? $('loginPw') : $('loginId')).focus(); } catch (e) { /* 무시 */ }
+    }, 60);
   }
   async function sha256Hex(text) {
     const bytes = new TextEncoder().encode(text);
@@ -507,6 +546,7 @@
       const h = await sha256Hex(AUTH.salt + ':' + id + ':' + pw);
       if (h === AUTH_HASH) {
         try { sessionStorage.setItem(AUTH.key, AUTH_HASH); } catch (e) { /* 저장 못 하면 이번 화면에서만 열림 */ }
+        setSavedId($('saveId').checked ? id : '');
         idEl.value = '';
         pwEl.value = '';
         unlock();
@@ -537,10 +577,9 @@
     setGate(false);
     $('loginMsg').className = 'status';
     $('loginMsg').textContent = '';
-    $('loginId').value = '';
     $('loginPw').value = '';
     window.scrollTo(0, 0);
-    setTimeout(function () { try { $('loginId').focus(); } catch (e) {} }, 40);
+    focusLoginStart();
   }
   const BOARDS = [
     { key: 'notice', label: '공지사항', cats: ['공지', '기타공지', '자립지원', '활동지원'], pin: true },
@@ -1357,6 +1396,10 @@
 
   function bind() {
     $('loginForm').addEventListener('submit', tryLogin);
+    $('saveId').addEventListener('change', function (e) {
+      /* 체크를 풀면 저장된 아이디를 바로 지웁니다. */
+      if (!e.target.checked) setSavedId('');
+    });
     $('signOutBtn').addEventListener('click', function () {
       lock();
       toast('로그아웃했습니다.', 'ok');
@@ -1439,7 +1482,7 @@
     if (authed) {
       startAfterLogin();
     } else {
-      setTimeout(function () { try { $('loginId').focus(); } catch (e) {} }, 80);
+      focusLoginStart();
     }
   }
 
