@@ -171,47 +171,99 @@
 
     /* Hero */
     .hero {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #ffffff;
-      border-radius: 20px;
-      padding: 36px 28px;
       position: relative;
       overflow: hidden;
-      box-shadow: var(--shadow);
+      border-radius: 22px;
+      padding: 34px 34px 34px 36px;
+      background:
+        radial-gradient(75% 110% at 88% 8%, rgba(255, 214, 173, 0.85) 0%, rgba(255, 214, 173, 0) 65%),
+        linear-gradient(122deg, #fffaf4 0%, #fff3e6 48%, #ffe8d3 100%);
+      border: 1px solid #ffe2c6;
+      color: #2a1a0f;
+      box-shadow: 0 14px 34px rgba(180, 83, 9, 0.13);
       margin-bottom: 22px;
     }
     .hero::after {
       content: "";
       position: absolute;
-      right: -40px;
-      top: -40px;
-      width: 220px;
-      height: 220px;
+      left: -70px;
+      bottom: -110px;
+      width: 280px;
+      height: 280px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%);
       pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      align-items: center;
+      gap: 32px;
     }
     .hero-badge {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 4px 12px;
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      padding: 5px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
     }
     .hero h1 {
       margin: 0 0 10px;
       font-family: "Do Hyeon", Pretendard, sans-serif;
-      font-size: clamp(24px, 4vw, 36px);
-      line-height: 1.25;
+      font-size: clamp(24px, 3.1vw, 35px);
+      line-height: 1.26;
       font-weight: 700;
+      color: #241309;
+      letter-spacing: -0.01em;
     }
     .hero p {
       margin: 0 0 20px;
       font-size: 15px;
-      opacity: 0.94;
+      color: #6b4a33;
       max-width: 640px;
+    }
+    .hero .btn-primary {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.28);
+    }
+    .hero .btn-primary:hover { filter: brightness(1.04); }
+    .hero .btn-outline {
+      background: #ffffff;
+      color: #c2410c;
+      border: 1px solid #f6c9a9;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.08);
+    }
+    .hero .btn-outline:hover { background: #fff7ed; }
+    .hero-media {
+      align-self: stretch;
+      width: 100%;
+      min-width: 0;
+      padding: 6px;
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 0 18px 32px rgba(146, 64, 14, 0.22);
+      aspect-ratio: 16 / 10;
+    }
+    .hero-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+      border-radius: 15px;
+    }
+    .hero .hero-actions-secondary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     .hero-actions {
       display: flex;
@@ -1164,6 +1216,12 @@
     }
     .to-top.show { display: block; }
 
+    @media (max-width: 1040px) {
+      .hero { padding: 28px 24px; }
+      .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .hero-media { align-self: auto; aspect-ratio: 16 / 9; }
+    }
+
     @media (max-width: 560px) {
       .brand { gap: 8px; font-size: 16.5px; }
       .brand-logo { width: 38px; height: 38px; }
@@ -1171,7 +1229,13 @@
       .topbar { font-size: 11.5px; }
       .topbar-mail { gap: 6px; }
       .topbar-admin { padding: 1px 8px; font-size: 11px; }
-      .hero { padding: 26px 20px; }
+      .hero { padding: 22px 18px; border-radius: 18px; }
+      .hero-inner { gap: 16px; }
+      .hero h1 { font-size: 23px; }
+      .hero p { font-size: 14px; margin-bottom: 16px; }
+      .hero-actions, .hero .hero-actions-secondary { gap: 8px; }
+      .hero .btn-primary, .hero .btn-outline { padding: 9px 14px; font-size: 13px; }
+      .hero-media { aspect-ratio: 3 / 2; }
       .kv-row { grid-template-columns: 86px 1fr; }
       .post-row .num { display: none; }
     }
@@ -1217,13 +1281,22 @@
     <!-- ================= HOME ================= -->
     <section id="tab-home" class="page-section active">
       <div class="hero">
-        <span class="hero-badge">우리의 주인공은 나 자신입니다</span>
-        <h1>꿈과 희망이 있는<br />우리동구장애인자립생활센터!</h1>
-        <p>장애인이 자신의 삶에서 선택권과 결정권을 가지고, 지역사회 안에서 주체적으로 살아갈 수 있도록 함께합니다.</p>
-        <div class="hero-actions">
-          <a class="btn-primary" href="tel:052-251-5209">📞 상담·문의 052-251-5209</a>
-          <button type="button" class="btn-outline" onclick="switchTab('business','il')">사업안내 보기 →</button>
-          <button type="button" class="btn-outline" onclick="switchTab('location')">오시는길 →</button>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <span class="hero-badge">우리의 주인공은 나 자신입니다</span>
+            <h1>꿈과 희망이 있는<br />우리동구장애인자립생활센터!</h1>
+            <p>장애인이 자신의 삶에서 선택권과 결정권을 가지고, 지역사회 안에서 주체적으로 살아갈 수 있도록 함께합니다.</p>
+            <div class="hero-actions">
+              <a class="btn-primary" href="tel:052-251-5209">📞 상담·문의 052-251-5209</a>
+              <div class="hero-actions-secondary">
+                <button type="button" class="btn-outline" onclick="switchTab('business','il')">사업안내 보기 →</button>
+                <button type="button" class="btn-outline" onclick="switchTab('location')">오시는길 →</button>
+              </div>
+            </div>
+          </div>
+          <div class="hero-media">
+            <img src="./assets/hero-banner.jpg" alt="휠체어를 탄 이용자와 활동지원사들이 밝게 웃으며 이야기를 나누는 모습" width="1200" height="675" decoding="async" />
+          </div>
         </div>
       </div>
 
