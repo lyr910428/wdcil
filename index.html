@@ -59,6 +59,10 @@
       align-items: center;
       flex-wrap: wrap;
     }
+    .topbar-contact > a,
+    .topbar-fax { white-space: nowrap; }
+    .topbar-fax { display: inline-block; }
+    .topbar-fax-label { font-weight: 700; letter-spacing: 0.02em; }
     .topbar-admin {
       display: inline-block;
       padding: 2px 9px;
@@ -1875,9 +1879,10 @@
       .smap-link { font-size: 12.5px; padding: 6px; }
       .smap-home small { display: none; }
       .topbar { padding-left: 12px; padding-right: 12px; }
-      .topbar-contact { gap: 6px; }
+      .topbar-contact { gap: 6px; row-gap: 4px; }
       .topbar-sitemap { padding: 1px 7px; font-size: 11px; gap: 3px; }
       .topbar-sitemap svg { width: 11px; height: 11px; }
+      .topbar-fax-label { display: none; }
     }
 
     @media (max-width: 1040px) {
@@ -1911,6 +1916,7 @@
       <div class="topbar-contact">
         <button type="button" class="topbar-sitemap" onclick="openSitemap()" aria-haspopup="dialog" aria-controls="sitemap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>사이트맵</button>
         <a href="tel:052-251-5209">📞 052-251-5209</a>
+        <span class="topbar-fax" title="팩스 052-251-5208">📠 <span class="topbar-fax-label">FAX&nbsp;</span>052-251-5208</span>
         <a href="./admin.html" class="topbar-admin" title="관리자 페이지" aria-label="관리자 페이지 열기">admin</a>
       </div>
     </div>
