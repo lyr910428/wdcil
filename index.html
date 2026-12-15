@@ -1788,9 +1788,11 @@
       white-space: nowrap;
     }
     .smap-body {
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 16px 18px calc(26px + env(safe-area-inset-bottom));
+      padding: 16px 18px 14px;
       -webkit-overflow-scrolling: touch;
     }
     .smap-home {
@@ -1854,12 +1856,14 @@
     }
     .smap-link:hover, .smap-link:focus-visible { background: var(--surface-alt); color: var(--primary-dark); }
     .smap-foot {
+      flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
       gap: 4px 10px;
-      margin-top: 14px;
-      padding-top: 12px;
+      padding: 9px 18px calc(9px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 0 0 20px 20px;
     }
     .smap-foot .smap-link { width: auto; font-size: 12.5px; padding: 6px 9px; }
     .smap-foot .smap-admin { color: var(--primary-dark); font-weight: 800; }
@@ -1868,7 +1872,8 @@
       .smap-bar { padding: 12px 14px 10px; border-radius: 16px 16px 0 0; }
       .smap-bar h2 { font-size: 17px; }
       .smap-x { padding: 6px 10px; font-size: 12.5px; }
-      .smap-body { padding: 12px 14px calc(22px + env(safe-area-inset-bottom)); }
+      .smap-body { padding: 12px 14px 12px; }
+      .smap-foot { padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); border-radius: 0; }
       .smap-home { padding: 10px 12px; }
       .smap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .smap-group { padding: 8px 6px 6px; }
@@ -3194,11 +3199,11 @@
           </div>
         </div>
         </div>
-        <div class="smap-foot">
-          <button type="button" class="smap-link" onclick="closeSitemap(); openDoc('privacy')">개인정보처리방침</button>
-          <button type="button" class="smap-link" onclick="closeSitemap(); openDoc('provision')">이용약관</button>
-          <a class="smap-link smap-admin" href="./admin.html" target="_blank" rel="noopener">관리자 페이지 ↗</a>
-        </div>
+      </div>
+      <div class="smap-foot">
+        <button type="button" class="smap-link" onclick="closeSitemap(); openDoc('privacy')">개인정보처리방침</button>
+        <button type="button" class="smap-link" onclick="closeSitemap(); openDoc('provision')">이용약관</button>
+        <a class="smap-link smap-admin" href="./admin.html" target="_blank" rel="noopener">관리자 페이지 ↗</a>
       </div>
     </div>
   </div>
