@@ -2518,7 +2518,7 @@
     html.easy-mode .partners { gap: 10px; }
     html.easy-mode .partner-chip { font-size: 15px; padding: 8px 12px; }
     html.easy-mode .to-top { width: 56px; height: 56px; font-size: 24px; border: 2px solid #9a3412; }
-    html.easy-mode .easy-exit { display: inline-flex; }
+    html.easy-mode .easy-exit.is-visible { display: inline-flex; }
 
     /* 줄간격 */
     html.easy-mode body { line-height: 1.85; }
@@ -5285,6 +5285,14 @@
       const skipBtn = document.getElementById('skipEasyBtn');
       if (skipBtn) skipBtn.textContent = EASY.on ? '간편모드 끄기' : '간편모드 켜기';
       updateEasySpeakBtn();
+      easyUpdateExit();
+    }
+    function easyUpdateExit() {
+      const bar = document.getElementById('easyBar');
+      const btn = document.getElementById('easyExit');
+      if (!bar || !btn) return;
+      const show = EASY.on && bar.getBoundingClientRect().bottom < 0;
+      btn.classList.toggle('is-visible', show);
     }
     function setEasyMode(on) {
       EASY.on = !!on;
@@ -5439,6 +5447,8 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && EASY.speaking) stopEasySpeech(true);
     });
+    window.addEventListener('scroll', easyUpdateExit, { passive: true });
+    window.addEventListener('resize', easyUpdateExit);
 
     /* ---------- boot ---------- */
     initEasyMode();
