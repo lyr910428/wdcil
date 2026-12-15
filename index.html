@@ -2054,8 +2054,7 @@
     }
     .auth-field input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
     .auth-field input[type="tel"],
-    .auth-field input[type="email"],
-    .auth-field input[type="date"] {
+    .auth-field input[type="email"] {
       width: 100%;
       min-width: 0;
       padding: 10px 12px;
@@ -2067,8 +2066,27 @@
       font-family: inherit;
       line-height: 1.4;
     }
-    .auth-field input[type="date"] { min-height: 42px; }
-    .auth-field input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
+    .auth-birth { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; }
+    .auth-birth select {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      line-height: 1.4;
+      text-align: center;
+      text-align-last: center;
+    }
+    .auth-birth select:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+    .auth-birth.invalid select { border-color: #dc2626; }
+    @media (max-width: 380px) {
+      .auth-birth { gap: 4px; }
+      .auth-birth select { padding: 9px 3px; font-size: 12.5px; }
+    }
     .auth-field input[aria-invalid="true"] { border-color: #dc2626; }
     .auth-field > .auth-lbl { font-size: 12.5px; font-weight: 800; color: var(--text); }
     .auth-seg { display: flex; gap: 8px; }
@@ -3498,8 +3516,8 @@
               <input type="text" id="suId" name="suId" autocomplete="username" placeholder="영문·숫자·밑줄(_) 4~16자" required />
             </div>
             <div class="auth-field">
-              <label for="suPw">비밀번호 <span class="req">*</span></label>
-              <input type="password" id="suPw" name="suPw" autocomplete="new-password" placeholder="6자 이상" required />
+              <label for="suPw">비밀번호 <span class="req">*</span> <span class="opt">(8자 이상)</span></label>
+              <input type="password" id="suPw" name="suPw" autocomplete="new-password" placeholder="8자 이상 입력" required />
             </div>
             <div class="auth-field">
               <label for="suPw2">비밀번호 확인 <span class="req">*</span></label>
@@ -3517,8 +3535,13 @@
               </div>
             </div>
             <div class="auth-field">
-              <label for="suBirth">생년월일 <span class="req">*</span></label>
-              <input type="date" id="suBirth" name="suBirth" autocomplete="bday" min="1900-01-01" required />
+              <div class="auth-lbl" id="suBirthLbl">생년월일 <span class="req">*</span></div>
+              <div class="auth-birth" id="suBirthGroup" role="group" aria-labelledby="suBirthLbl">
+                <select id="suBirthYear" name="suBirthYear" aria-label="생년월일 연도" autocomplete="bday-year"><option value="">연도</option></select>
+                <select id="suBirthMonth" name="suBirthMonth" aria-label="생년월일 월"><option value="">월</option></select>
+                <select id="suBirthDay" name="suBirthDay" aria-label="생년월일 일"><option value="">일</option></select>
+              </div>
+              <input type="hidden" id="suBirth" name="suBirth" value="" />
             </div>
             <div class="auth-field">
               <label for="suPhone">연락처 <span class="req">*</span></label>
@@ -4472,7 +4495,7 @@
       if (!/^[A-Za-z0-9_]{4,16}$/.test(id)) {
         flag(document.getElementById('suId'), '아이디는 영문·숫자·밑줄(_) 4~16자로 입력해 주세요.');
       }
-      if (pw.length < 6) flag(document.getElementById('suPw'), '비밀번호는 6자 이상으로 입력해 주세요.');
+      if (pw.length < 8) flag(document.getElementById('suPw'), '비밀번호는 8자 이상 입력해 주세요.');
       if (!pw2) flag(document.getElementById('suPw2'), '비밀번호를 한 번 더 입력해 주세요.');
       else if (pw2 !== pw) flag(document.getElementById('suPw2'), '비밀번호 확인이 일치하지 않습니다.');
       if (!name) flag(document.getElementById('suName'), '이름을 입력해 주세요.');
@@ -4486,9 +4509,13 @@
           if (!firstBad) firstBad = document.getElementById('suGenderM');
         }
       }
-      if (!birth) flag(document.getElementById('suBirth'), '생년월일을 선택해 주세요.');
-      else if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth < '1900-01-01' || birth > todayIso()) {
-        flag(document.getElementById('suBirth'), '생년월일을 정확히 입력해 주세요.');
+      const birthGroup = document.getElementById('suBirthGroup');
+      if (!birth) {
+        flag(document.getElementById('suBirthYear'), '생년월일의 연도·월·일을 모두 선택해 주세요.');
+        if (birthGroup) birthGroup.classList.add('invalid');
+      } else if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth < '1900-01-01' || birth > todayIso()) {
+        flag(document.getElementById('suBirthYear'), '생년월일을 정확히 선택해 주세요.');
+        if (birthGroup) birthGroup.classList.add('invalid');
       }
       if (!phoneDigits) flag(document.getElementById('suPhone'), '연락처를 입력해 주세요.');
       else if (!/^0\d{8,10}$/.test(phoneDigits)) flag(document.getElementById('suPhone'), '연락처를 정확히 입력해 주세요. 예: 010-1234-5678');
@@ -4543,8 +4570,6 @@
       const form = document.getElementById('signupForm');
       const phone = document.getElementById('suPhone');
       const postcode = document.getElementById('suPostcode');
-      const birth = document.getElementById('suBirth');
-      if (birth) birth.max = todayIso();
       if (phone) {
         phone.addEventListener('input', () => {
           const atEnd = phone.selectionStart === phone.value.length;
@@ -4568,9 +4593,62 @@
         if (target.removeAttribute) target.removeAttribute('aria-invalid');
         const seg = document.getElementById('suGenderSeg');
         if (seg && target.name === 'suGender') seg.classList.remove('invalid');
+        const birthGrp = document.getElementById('suBirthGroup');
+        if (birthGrp && String(target.id || '').indexOf('suBirth') === 0) birthGrp.classList.remove('invalid');
       };
       form.addEventListener('input', e => { if (e.target) clearOne(e.target); });
       form.addEventListener('change', e => { if (e.target) clearOne(e.target); });
+    })();
+
+    /* ---------- 생년월일: 연·월·일 선택 (연도 올해~1920, 월 1~12월, 일은 말일·윤년 반영) ---------- */
+    const BIRTH_MIN_YEAR = 1920;
+    function birthMonthDays(year, month) {
+      const y = parseInt(year, 10);
+      const m = parseInt(month, 10);
+      if (!y || !m) return 31;
+      return new Date(y, m, 0).getDate();
+    }
+    function birthPad2(n) { return String(n).padStart(2, '0'); }
+    function syncBirthValue() {
+      const hidden = document.getElementById('suBirth');
+      const yearEl = document.getElementById('suBirthYear');
+      const monthEl = document.getElementById('suBirthMonth');
+      const dayEl = document.getElementById('suBirthDay');
+      if (!hidden) return;
+      const y = yearEl ? yearEl.value : '';
+      const m = monthEl ? monthEl.value : '';
+      const d = dayEl ? dayEl.value : '';
+      hidden.value = (y && m && d) ? y + '-' + birthPad2(parseInt(m, 10)) + '-' + birthPad2(parseInt(d, 10)) : '';
+    }
+    function fillBirthDays() {
+      const yearEl = document.getElementById('suBirthYear');
+      const monthEl = document.getElementById('suBirthMonth');
+      const dayEl = document.getElementById('suBirthDay');
+      if (!dayEl) return;
+      const max = birthMonthDays(yearEl && yearEl.value, monthEl && monthEl.value);
+      const prev = parseInt(dayEl.value, 10) || 0;
+      let html = '<option value="">일</option>';
+      for (let d = 1; d <= max; d++) html += '<option value="' + d + '">' + d + '일</option>';
+      dayEl.innerHTML = html;
+      dayEl.value = (prev && prev <= max) ? String(prev) : '';
+      syncBirthValue();
+    }
+    (function initBirthSelects() {
+      const yearEl = document.getElementById('suBirthYear');
+      const monthEl = document.getElementById('suBirthMonth');
+      const dayEl = document.getElementById('suBirthDay');
+      if (!yearEl || !monthEl || !dayEl) return;
+      const thisYear = new Date().getFullYear();
+      let html = '<option value="">연도</option>';
+      for (let y = thisYear; y >= BIRTH_MIN_YEAR; y--) html += '<option value="' + y + '">' + y + '년</option>';
+      yearEl.innerHTML = html;
+      html = '<option value="">월</option>';
+      for (let m = 1; m <= 12; m++) html += '<option value="' + m + '">' + m + '월</option>';
+      monthEl.innerHTML = html;
+      fillBirthDays();
+      yearEl.addEventListener('change', () => { fillBirthDays(); syncBirthValue(); });
+      monthEl.addEventListener('change', () => { fillBirthDays(); syncBirthValue(); });
+      dayEl.addEventListener('change', syncBirthValue);
     })();
 
     function logoutAuth() {
