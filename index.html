@@ -3979,7 +3979,7 @@
         <button type="button" class="modal-x" onclick="closeModal()">닫기 ✕</button>
       </div>
       <div class="modal-tts" id="modalTts" role="group" aria-label="게시물 낭독" hidden>
-        <button type="button" class="modal-tts-btn" id="modalTtsReplay" aria-pressed="false" onclick="modalReplaySpeech()">🔊 다시 읽어주기</button>
+        <button type="button" class="modal-tts-btn" id="modalTtsReplay" aria-pressed="false" onclick="modalReplaySpeech()">🔊 본문 읽어주기</button>
         <button type="button" class="modal-tts-btn modal-tts-stop" id="modalTtsStop" onclick="modalStopSpeech()">⏹ 읽기 중지</button>
         <span class="modal-tts-status" id="modalTtsStatus" aria-hidden="true"></span>
       </div>
@@ -4504,9 +4504,13 @@
       m.setAttribute('aria-hidden', 'false');
       document.getElementById('modalBody').scrollTop = 0;
       document.body.style.overflow = 'hidden';
+      // 간편모드: 게시물을 열었다고 바로 읽지 않습니다.
+      // 모달 상단의 '🔊 본문 읽어주기'를 눌렀을 때만 읽으므로, 열린 시점에는 읽던 낭독만 멈춥니다.
+      if (easySpeechSupported()) stopEasySpeech(false);
+      MODAL_TTS.used = false;
+      MODAL_TTS.total = 0;
+      MODAL_TTS.idx = -1;
       updateModalTtsUI();
-      // 간편모드: 게시물 상세가 열리면 제목·정보·본문을 자동으로 읽어 줍니다 (일반 모드는 해당 없음)
-      if (EASY.on) startPostSpeech('open');
     }
     function closeModal() {
       const m = document.getElementById('modal');
@@ -5275,7 +5279,67 @@
     const EASY_KEY = 'wdil-easy-mode-v1';
     const EASY_FONTS = { normal: '보통', large: '크게', xlarge: '매우 크게' };
     const EASY_RATES = { normal: '1.2배', large: '1.4배', xlarge: '1.6배' };
-    const EASY = { on: false, font: 'normal', hc: false, speaking: false };
+    const EASY = { on: false, font: 'normal', hc: false, speaking: false, ttsTimer: 0, ttsPending: false, ttsToken: 0 };
+
+    /* 낭독 준비 — 버튼 안내 음성이 끝날 때까지 0.7초 기다렸다가 읽기를 시작합니다.
+       대기 중에 중지·모달 닫기·탭 이동·다른 게시물 열기가 생기면 예약을 취소해 소리가 겹치지 않습니다.
+       대기·낭독 중에는 페이지 안의 상태 알림 영역(aria-live)을 먼저 꺼서
+       TalkBack·VoiceOver가 끼어들어 낭독과 겹치는 일을 막습니다. */
+    const EASY_TTS_DELAY = 700;
+    const EASY_LIVE_IDS = ['easyStatus', 'modalTtsStatus'];
+    const EASY_LIVE_PREV = {};
+
+    /* 대기·낭독 중에는 상태 알림 영역을 조용히(aria-live="off"), 끝나면 원래대로 복구합니다. */
+    function easyLiveQuiet(quiet) {
+      EASY_LIVE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (quiet) {
+          if (!Object.prototype.hasOwnProperty.call(EASY_LIVE_PREV, id)) {
+            EASY_LIVE_PREV[id] = el.getAttribute('aria-live');
+          }
+          el.setAttribute('aria-live', 'off');
+          el.setAttribute('aria-busy', 'true');
+        } else if (Object.prototype.hasOwnProperty.call(EASY_LIVE_PREV, id)) {
+          const prev = EASY_LIVE_PREV[id];
+          if (prev == null) el.removeAttribute('aria-live');
+          else el.setAttribute('aria-live', prev);
+          delete EASY_LIVE_PREV[id];
+          el.removeAttribute('aria-busy');
+        }
+      });
+    }
+    /* 0.7초 대기 중인 낭독을 취소합니다(중복 낭독 방지). */
+    function easyTtsCancelPending() {
+      if (EASY.ttsTimer) { window.clearTimeout(EASY.ttsTimer); EASY.ttsTimer = 0; }
+      EASY.ttsPending = false;
+      EASY.ttsToken++;
+    }
+    /* 대기 상태로 바꾸고 0.7초 뒤에 run()으로 실제 낭독을 시작합니다. */
+    function easyTtsBegin(msg, shortMsg, run) {
+      easyTtsCancelPending();
+      const token = EASY.ttsToken;
+      EASY.speaking = true;
+      EASY.ttsPending = true;
+      easyLiveQuiet(true);
+      updateEasySpeakBtn();
+      if (msg) easyAnnounce(msg, shortMsg);
+      EASY.ttsTimer = window.setTimeout(() => {
+        EASY.ttsTimer = 0;
+        if (token !== EASY.ttsToken) return; // 그 사이 중지·닫기·탭 이동
+        EASY.ttsPending = false;
+        updateEasySpeakBtn();
+        run(token);
+      }, EASY_TTS_DELAY);
+    }
+    /* 낭독이 끝났을 때: 상태를 되돌리고 알림 영역을 다시 켭니다. */
+    function easyTtsFinish(msg, shortMsg) {
+      EASY.speaking = false;
+      EASY.ttsPending = false;
+      updateEasySpeakBtn();
+      easyLiveQuiet(false);
+      if (msg) easyAnnounce(msg, shortMsg);
+    }
 
     function easyReadPrefs() {
       const out = { on: false, font: 'normal', hc: false };
@@ -5430,11 +5494,14 @@
       return out;
     }
     function stopEasySpeech(announceIt) {
+      easyTtsCancelPending(); // 0.7초 대기 중이던 낭독도 함께 취소합니다
       EASY.speaking = false;
       MODAL_TTS.token++;
       MODAL_TTS.idx = -1;
       MODAL_TTS.total = 0;
+      MODAL_TTS.pending = false;
       try { if (easySpeechSupported()) window.speechSynthesis.cancel(); } catch (e) {}
+      easyLiveQuiet(false);
       updateEasySpeakBtn();
       if (announceIt) {
         if (modalIsOpen()) easyAnnounce('게시물 낭독을 멈췄습니다.', '낭독 멈춤');
@@ -5448,7 +5515,7 @@
       }
       // 게시물 상세 모달이 열려 있으면 모달 내용을 읽습니다.
       if (EASY.on && modalIsOpen()) {
-        startPostSpeech('rerun');
+        startPostSpeech(MODAL_TTS.used ? 'rerun' : 'open');
         return;
       }
       const chunks = easyChunks(easySpeechParts());
@@ -5457,32 +5524,28 @@
         return;
       }
       try { window.speechSynthesis.cancel(); } catch (e) {}
-      EASY.speaking = true;
-      updateEasySpeakBtn();
-      easyAnnounce('화면 읽어주기를 시작합니다. ' + chunks.length + '개 문장을 읽습니다.', '읽는 중 · ' + chunks.length + '문장');
-      const voice = easyPickVoice();
-      chunks.forEach((text, i) => {
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ko-KR';
-        if (voice) u.voice = voice;
-        u.rate = 1;
-        u.pitch = 1;
-        u.onend = () => {
-          if (i === chunks.length - 1) {
-            EASY.speaking = false;
-            updateEasySpeakBtn();
-            easyAnnounce('화면 읽어주기를 마쳤습니다.', '읽기 마침');
+      easyTtsBegin('잠시 후 화면 읽기를 시작합니다…', '잠시 후 시작', token => {
+        if (token !== EASY.ttsToken) return;
+        easyAnnounce('화면 읽어주기를 시작합니다. ' + chunks.length + '개 문장을 읽습니다.', '읽는 중 · ' + chunks.length + '문장');
+        const voice = easyPickVoice();
+        chunks.forEach((text, i) => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR';
+          if (voice) u.voice = voice;
+          u.rate = 1;
+          u.pitch = 1;
+          u.onend = () => {
+            if (token !== EASY.ttsToken) return;
+            if (i === chunks.length - 1) easyTtsFinish('화면 읽어주기를 마쳤습니다.', '읽기 마침');
+          };
+          u.onerror = () => {
+            if (token !== EASY.ttsToken) return;
+            easyTtsFinish('화면 읽어주기를 끝냈습니다.', '읽기 끝');
+          };
+          try { window.speechSynthesis.speak(u); } catch (e) {
+            easyTtsFinish();
           }
-        };
-        u.onerror = () => {
-          EASY.speaking = false;
-          updateEasySpeakBtn();
-          easyAnnounce('화면 읽어주기를 끝냈습니다.', '읽기 끝');
-        };
-        try { window.speechSynthesis.speak(u); } catch (e) {
-          EASY.speaking = false;
-          updateEasySpeakBtn();
-        }
+        });
       });
     }
     function toggleEasySpeak() {
@@ -5491,7 +5554,7 @@
     }
 
     /* ---------- 간편모드: 게시물 상세 모달 자동 낭독 ---------- */
-    const MODAL_TTS = { token: 0, total: 0, idx: -1 };
+    const MODAL_TTS = { token: 0, total: 0, idx: -1, pending: false, used: false };
     const MODAL_TTS_SKIP = '.post-head, .meta, .gmeta-line, .post-actions, .modal-tts, .gphotos, .ph-cap, button, script, style, svg, noscript, template, [data-tts-skip], [aria-hidden="true"]';
     const MODAL_TTS_BLOCK = /^(P|DIV|LI|UL|OL|DL|DT|DD|H[1-6]|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH|CAPTION|FIGURE|FIGCAPTION|BLOCKQUOTE|SECTION|ARTICLE|PRE|HR|BR|ADDRESS|FIELDSET)$/;
     function modalIsOpen() {
@@ -5509,12 +5572,17 @@
       if (replay) {
         replay.disabled = !EASY.on;
         replay.setAttribute('aria-pressed', running ? 'true' : 'false');
+        replay.textContent = running
+          ? '🔁 처음부터 다시 읽기'
+          : (MODAL_TTS.used ? '🔊 다시 읽어주기' : '🔊 본문 읽어주기');
       }
       if (stop) stop.disabled = false;
       if (status) {
-        status.textContent = running
-          ? '읽는 중 · ' + Math.min(MODAL_TTS.total, Math.max(1, MODAL_TTS.idx + 1)) + ' / ' + MODAL_TTS.total + '문장'
-          : '';
+        status.textContent = EASY.ttsPending
+          ? '잠시 후 읽기를 시작합니다…'
+          : (running
+            ? '읽는 중 · ' + Math.min(MODAL_TTS.total, Math.max(1, MODAL_TTS.idx + 1)) + ' / ' + MODAL_TTS.total + '문장'
+            : '');
       }
     }
     function cleanTts(text) {
@@ -5588,18 +5656,22 @@
       const token = MODAL_TTS.token;
       MODAL_TTS.total = chunks.length;
       MODAL_TTS.idx = 0;
-      EASY.speaking = true;
-      updateEasySpeakBtn();
-      easyAnnounce((kind === 'rerun' ? '게시물을 처음부터 다시 읽어 드립니다. ' : '게시물을 읽어 드립니다. ') + chunks.length + '문장입니다.', '게시물 읽는 중 · 1/' + chunks.length);
-      speakPostChunk(chunks, 0, token);
+      MODAL_TTS.pending = true;
+      MODAL_TTS.used = true;
+      easyTtsBegin('잠시 후 게시물 읽기를 시작합니다…', '잠시 후 시작', inner => {
+        if (inner !== EASY.ttsToken) return;
+        if (token !== MODAL_TTS.token) return;
+        MODAL_TTS.pending = false;
+        updateEasySpeakBtn();
+        easyAnnounce((kind === 'rerun' ? '게시물을 처음부터 다시 읽어 드립니다. ' : '게시물을 읽어 드립니다. ') + chunks.length + '문장입니다.', '게시물 읽는 중 · 1/' + chunks.length);
+        speakPostChunk(chunks, 0, token);
+      });
     }
     function speakPostChunk(chunks, i, token) {
       if (token !== MODAL_TTS.token) return;
       if (i >= chunks.length) {
-        EASY.speaking = false;
         MODAL_TTS.idx = -1;
-        updateEasySpeakBtn();
-        easyAnnounce('게시물 낭독을 마쳤습니다.', '낭독 마침');
+        easyTtsFinish('게시물 낭독을 마쳤습니다.', '낭독 마침');
         return;
       }
       MODAL_TTS.idx = i;
@@ -5621,20 +5693,17 @@
         if (settled) return;
         settled = true;
         if (token !== MODAL_TTS.token) return;
-        EASY.speaking = false;
         MODAL_TTS.idx = -1;
-        updateEasySpeakBtn();
-        easyAnnounce('게시물 낭독을 끝냈습니다.', '낭독 끝');
+        easyTtsFinish('게시물 낭독을 끝냈습니다.', '낭독 끝');
       };
       try { window.speechSynthesis.speak(u); } catch (e) {
-        EASY.speaking = false;
         MODAL_TTS.idx = -1;
-        updateEasySpeakBtn();
+        easyTtsFinish();
       }
     }
     function modalReplaySpeech() {
       if (!modalIsOpen()) return;
-      startPostSpeech(EASY.speaking ? 'rerun' : 'open');
+      startPostSpeech(MODAL_TTS.used ? 'rerun' : 'open');
     }
     function modalStopSpeech() {
       if (EASY.speaking) stopEasySpeech(true);
