@@ -1593,6 +1593,36 @@
       flex: 0 0 auto;
       white-space: nowrap;
     }
+    /* 간편모드: 게시물 상세 자동 낭독 제어 막대 */
+    .modal-tts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #fff7ed;
+      border-bottom: 2px solid #fed7aa;
+    }
+    .modal-tts[hidden] { display: none; }
+    .modal-tts-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 2px solid #c2410c;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #7c2d12;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+    .modal-tts-btn:hover { background: #ffedd5; }
+    .modal-tts-btn[disabled] { opacity: 0.45; cursor: default; }
+    .modal-tts-status { font-size: 14px; font-weight: 700; color: #9a3412; }
     .modal-scroll {
       overflow-y: auto;
       overflow-x: hidden;
@@ -2511,6 +2541,9 @@
     html.easy-mode .auth-x { min-width: 48px; min-height: 48px; font-size: 16px; }
     html.easy-mode .post-body { font-size: 17px; line-height: 1.85; }
     html.easy-mode .post-head h2 { font-size: 23px; line-height: 1.5; }
+    html.easy-mode .modal-tts { padding: 12px; gap: 10px; border-bottom-width: 3px; }
+    html.easy-mode .modal-tts-btn { flex: 1 1 auto; min-height: 56px; padding: 12px 16px; font-size: 18px; border-width: 3px; }
+    html.easy-mode .modal-tts-status { flex-basis: 100%; font-size: 15px; }
 
     html.easy-mode .sns-btn,
     html.easy-mode .footer-links button,
@@ -2697,6 +2730,11 @@
     html.easy-hc .quick-card:hover,
     html.easy-hc .gcard:hover { background: #1a1a00 !important; border-color: #ffff00 !important; }
     html.easy-hc .easybar { border-bottom: 4px solid #ffff00; }
+    html.easy-hc .modal-tts { background: #000000 !important; border-bottom: 4px solid #ffff00; }
+    html.easy-hc .modal-tts-btn { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }
+    html.easy-hc .modal-tts-btn[aria-pressed="true"] { background: #ffff00 !important; color: #000000 !important; }
+    html.easy-hc .modal-tts-btn[disabled] { opacity: 0.65; }
+    html.easy-hc .modal-tts-status { color: #ffff00 !important; }
 
   </style>
 </head>
@@ -3940,6 +3978,11 @@
         <span class="m-crumb" id="modalCrumb"></span>
         <button type="button" class="modal-x" onclick="closeModal()">닫기 ✕</button>
       </div>
+      <div class="modal-tts" id="modalTts" role="group" aria-label="게시물 낭독" hidden>
+        <button type="button" class="modal-tts-btn" id="modalTtsReplay" aria-pressed="false" onclick="modalReplaySpeech()">🔊 다시 읽어주기</button>
+        <button type="button" class="modal-tts-btn modal-tts-stop" id="modalTtsStop" onclick="modalStopSpeech()">⏹ 읽기 중지</button>
+        <span class="modal-tts-status" id="modalTtsStatus" aria-hidden="true"></span>
+      </div>
       <div class="modal-scroll" id="modalBody"></div>
     </div>
   </div>
@@ -4461,13 +4504,19 @@
       m.setAttribute('aria-hidden', 'false');
       document.getElementById('modalBody').scrollTop = 0;
       document.body.style.overflow = 'hidden';
+      updateModalTtsUI();
+      // 간편모드: 게시물 상세가 열리면 제목·정보·본문을 자동으로 읽어 줍니다 (일반 모드는 해당 없음)
+      if (EASY.on) startPostSpeech('open');
     }
     function closeModal() {
       const m = document.getElementById('modal');
       if (!m.classList.contains('open')) return;
+      // 모달을 닫으면 진행 중인 낭독을 즉시 중단합니다 (닫기·목록으로·배경 클릭·Escape 모두)
+      if (easySpeechSupported()) stopEasySpeech(false);
       m.classList.remove('open');
       m.setAttribute('aria-hidden', 'true');
       if (!document.getElementById('lightbox').classList.contains('open')) document.body.style.overflow = '';
+      updateModalTtsUI();
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
@@ -5258,9 +5307,11 @@
     }
     function updateEasySpeakBtn() {
       const b = document.getElementById('easySpeakBtn');
-      if (!b) return;
-      b.setAttribute('aria-pressed', EASY.speaking ? 'true' : 'false');
-      b.textContent = EASY.speaking ? '⏹ 읽기 중지' : '🔊 화면 읽어주기';
+      if (b) {
+        b.setAttribute('aria-pressed', EASY.speaking ? 'true' : 'false');
+        b.textContent = EASY.speaking ? '⏹ 읽기 중지' : '🔊 화면 읽어주기';
+      }
+      updateModalTtsUI();
     }
     function applyEasyVisuals() {
       const root = document.documentElement;
@@ -5380,13 +5431,24 @@
     }
     function stopEasySpeech(announceIt) {
       EASY.speaking = false;
+      MODAL_TTS.token++;
+      MODAL_TTS.idx = -1;
+      MODAL_TTS.total = 0;
       try { if (easySpeechSupported()) window.speechSynthesis.cancel(); } catch (e) {}
       updateEasySpeakBtn();
-      if (announceIt) easyAnnounce('화면 읽어주기를 멈췄습니다.', '읽기 멈춤');
+      if (announceIt) {
+        if (modalIsOpen()) easyAnnounce('게시물 낭독을 멈췄습니다.', '낭독 멈춤');
+        else easyAnnounce('화면 읽어주기를 멈췄습니다.', '읽기 멈춤');
+      }
     }
     function startEasySpeech() {
       if (!easySpeechSupported()) {
         easyAnnounce('이 브라우저에서는 화면 읽어주기를 지원하지 않습니다. 기기의 화면 낭독 기능(안드로이드 토크백, 아이폰 보이스오버)을 사용해 주세요.');
+        return;
+      }
+      // 게시물 상세 모달이 열려 있으면 모달 내용을 읽습니다.
+      if (EASY.on && modalIsOpen()) {
+        startPostSpeech('rerun');
         return;
       }
       const chunks = easyChunks(easySpeechParts());
@@ -5427,6 +5489,161 @@
       if (EASY.speaking) stopEasySpeech(true);
       else startEasySpeech();
     }
+
+    /* ---------- 간편모드: 게시물 상세 모달 자동 낭독 ---------- */
+    const MODAL_TTS = { token: 0, total: 0, idx: -1 };
+    const MODAL_TTS_SKIP = '.post-head, .meta, .gmeta-line, .post-actions, .modal-tts, .gphotos, .ph-cap, button, script, style, svg, noscript, template, [data-tts-skip], [aria-hidden="true"]';
+    const MODAL_TTS_BLOCK = /^(P|DIV|LI|UL|OL|DL|DT|DD|H[1-6]|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH|CAPTION|FIGURE|FIGCAPTION|BLOCKQUOTE|SECTION|ARTICLE|PRE|HR|BR|ADDRESS|FIELDSET)$/;
+    function modalIsOpen() {
+      const m = document.getElementById('modal');
+      return !!m && m.classList.contains('open');
+    }
+    function updateModalTtsUI() {
+      const bar = document.getElementById('modalTts');
+      if (!bar) return;
+      bar.hidden = !EASY.on;
+      const running = !!(EASY.speaking && modalIsOpen());
+      const replay = document.getElementById('modalTtsReplay');
+      const stop = document.getElementById('modalTtsStop');
+      const status = document.getElementById('modalTtsStatus');
+      if (replay) {
+        replay.disabled = !EASY.on;
+        replay.setAttribute('aria-pressed', running ? 'true' : 'false');
+      }
+      if (stop) stop.disabled = false;
+      if (status) {
+        status.textContent = running
+          ? '읽는 중 · ' + Math.min(MODAL_TTS.total, Math.max(1, MODAL_TTS.idx + 1)) + ' / ' + MODAL_TTS.total + '문장'
+          : '';
+      }
+    }
+    function cleanTts(text) {
+      return String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    }
+    function modalBodyTextLines(root) {
+      const lines = [];
+      let buf = '';
+      const flush = () => {
+        const t = cleanTts(buf);
+        if (t) lines.push(t);
+        buf = '';
+      };
+      const walk = node => {
+        if (node.nodeType === 3) {
+          buf += ' ' + node.nodeValue;
+          return;
+        }
+        if (node.nodeType !== 1) return;
+        const tag = node.tagName.toUpperCase();
+        if (node.matches && node.matches(MODAL_TTS_SKIP)) return;
+        if (tag === 'IMG') {
+          const alt = cleanTts(node.getAttribute('alt'));
+          if (alt) buf += ' ' + alt;
+          return;
+        }
+        const block = MODAL_TTS_BLOCK.test(tag);
+        if (block) flush();
+        for (let c = node.firstChild; c; c = c.nextSibling) walk(c);
+        if (block) flush();
+      };
+      if (root) walk(root);
+      flush();
+      return lines;
+    }
+    /* 제목 → 메타(분류·작성일·작성자·조회·사진 수) → 본문·첨부 — 모달에 보이는 내용을 빠짐없이 순서대로 */
+    function postSpeechLines() {
+      const lines = [];
+      const body = document.getElementById('modalBody');
+      if (!body) return lines;
+      const crumbEl = document.getElementById('modalCrumb');
+      const crumb = crumbEl ? cleanTts(crumbEl.textContent) : '';
+      const headEl = body.querySelector('.post-head');
+      const titleEl = headEl ? headEl.querySelector('h2, h3') : body.querySelector('h2, h3');
+      const title = titleEl ? cleanTts(titleEl.textContent) : '';
+      if (title) lines.push(title);
+      const cat = crumb.split(/\s*[·•|]\s*/)[0].trim();
+      if (cat && cat !== title) lines.push(cat);
+      const metaItems = [];
+      body.querySelectorAll('.post-head .meta > *, .gmeta-line > *').forEach(el => {
+        const t = cleanTts(el.textContent);
+        if (t && t !== cat && t !== title && metaItems.indexOf(t) < 0) metaItems.push(t);
+      });
+      if (metaItems.length) lines.push(metaItems.join(', '));
+      modalBodyTextLines(body).forEach(t => lines.push(t));
+      return lines;
+    }
+    function startPostSpeech(kind) {
+      if (!EASY.on) return;
+      if (!easySpeechSupported()) {
+        easyAnnounce('이 브라우저에서는 게시물 읽어주기를 지원하지 않습니다. 기기의 화면 낭독 기능(안드로이드 토크백, 아이폰 보이스오버)을 사용해 주세요.');
+        return;
+      }
+      const chunks = easyChunks(postSpeechLines());
+      if (!chunks.length) {
+        easyAnnounce('읽을 내용이 없습니다.');
+        return;
+      }
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      MODAL_TTS.token++;
+      const token = MODAL_TTS.token;
+      MODAL_TTS.total = chunks.length;
+      MODAL_TTS.idx = 0;
+      EASY.speaking = true;
+      updateEasySpeakBtn();
+      easyAnnounce((kind === 'rerun' ? '게시물을 처음부터 다시 읽어 드립니다. ' : '게시물을 읽어 드립니다. ') + chunks.length + '문장입니다.', '게시물 읽는 중 · 1/' + chunks.length);
+      speakPostChunk(chunks, 0, token);
+    }
+    function speakPostChunk(chunks, i, token) {
+      if (token !== MODAL_TTS.token) return;
+      if (i >= chunks.length) {
+        EASY.speaking = false;
+        MODAL_TTS.idx = -1;
+        updateEasySpeakBtn();
+        easyAnnounce('게시물 낭독을 마쳤습니다.', '낭독 마침');
+        return;
+      }
+      MODAL_TTS.idx = i;
+      updateModalTtsUI();
+      const voice = easyPickVoice();
+      const u = new SpeechSynthesisUtterance(chunks[i]);
+      u.lang = 'ko-KR';
+      if (voice) u.voice = voice;
+      u.rate = 1;
+      u.pitch = 1;
+      let settled = false;
+      u.onend = () => {
+        if (settled) return;
+        settled = true;
+        if (token !== MODAL_TTS.token) return;
+        speakPostChunk(chunks, i + 1, token);
+      };
+      u.onerror = () => {
+        if (settled) return;
+        settled = true;
+        if (token !== MODAL_TTS.token) return;
+        EASY.speaking = false;
+        MODAL_TTS.idx = -1;
+        updateEasySpeakBtn();
+        easyAnnounce('게시물 낭독을 끝냈습니다.', '낭독 끝');
+      };
+      try { window.speechSynthesis.speak(u); } catch (e) {
+        EASY.speaking = false;
+        MODAL_TTS.idx = -1;
+        updateEasySpeakBtn();
+      }
+    }
+    function modalReplaySpeech() {
+      if (!modalIsOpen()) return;
+      startPostSpeech(EASY.speaking ? 'rerun' : 'open');
+    }
+    function modalStopSpeech() {
+      if (EASY.speaking) stopEasySpeech(true);
+      else {
+        try { if (easySpeechSupported()) window.speechSynthesis.cancel(); } catch (e) {}
+        easyAnnounce('지금은 읽고 있지 않습니다.', '읽기 대기');
+      }
+    }
+
     function initEasyMode() {
       const prefs = easyReadPrefs();
       EASY.on = prefs.on;
