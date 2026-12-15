@@ -638,6 +638,374 @@
     }
     .note b { color: var(--primary-dark); }
 
+    /* ===== 사업안내 3개 탭 (biz) ===== */
+    .biz-lead {
+      margin: 0 0 4px;
+      font-size: 15px;
+      line-height: 1.85;
+      font-weight: 600;
+      color: #374151;
+      word-break: keep-all;
+    }
+    .biz-purpose {
+      position: relative;
+      margin: 18px 0 10px;
+      padding: 22px 24px 22px 26px;
+      border: 1px solid #f2ddc7;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fffaf4 0%, #fff3e6 55%, #ffe9d5 100%);
+      box-shadow: 0 10px 26px rgba(194, 65, 12, 0.08);
+      overflow: hidden;
+    }
+    .biz-purpose::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #f97316, #c2410c);
+    }
+    .biz-purpose::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -70px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.14), rgba(249, 115, 22, 0) 68%);
+      pointer-events: none;
+    }
+    .biz-purpose-label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: #c2410c;
+    }
+    .biz-purpose-label::after {
+      content: "";
+      width: 26px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.45;
+    }
+    .biz-purpose p {
+      position: relative;
+      margin: 10px 0 0;
+      font-size: 14.5px;
+      line-height: 1.9;
+      font-weight: 600;
+      color: #3b2a1e;
+      word-break: keep-all;
+    }
+
+    .biz-sec { margin-top: 34px; }
+    .biz-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .biz-num {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      background: linear-gradient(145deg, #f97316, #c2410c);
+      box-shadow: 0 6px 16px rgba(194, 65, 12, 0.26);
+    }
+    .biz-head-body { min-width: 0; }
+    .biz-head h3 {
+      margin: 2px 0 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+      color: var(--text);
+      word-break: keep-all;
+    }
+    .biz-head p {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      line-height: 1.78;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+    .biz-sub {
+      margin: 20px 0 6px;
+      padding-left: 10px;
+      border-left: 3px solid #fdba74;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #9a3412;
+      word-break: keep-all;
+    }
+    .biz-mini-title {
+      margin: 14px 0 4px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .biz-wrap {
+      margin: 0;
+      border: 1px solid #f0e1cf;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03);
+    }
+    .biz-table {
+      min-width: 0;
+      font-size: 14px;
+      table-layout: auto;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .biz-table th, .biz-table td { padding: 14px 16px; border-bottom: 1px solid #f1f3f5; }
+    .biz-table thead th {
+      background: #fff7ed;
+      border-bottom: 1px solid #f3d6bb;
+      color: #9a3412;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .biz-table tbody tr:nth-child(even) td { background: #fffdfa; }
+    .biz-table tbody tr:hover td { background: #fff7ed; }
+    .biz-table tbody tr:last-child td { border-bottom: none; }
+    .biz-table td.c-name {
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.55;
+    }
+    .biz-table td.c-desc { color: #374151; line-height: 1.75; }
+    .biz-table td.c-step {
+      font-weight: 800;
+      color: #9a3412;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .biz-table td.c-way > span {
+      display: block;
+      padding-left: 10px;
+      border-left: 2px solid #fdba74;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .biz-table td[data-label]::before { content: none; }
+
+    /* 한글 단어 끊김 방지 (사업안내 3개 탭 본문) */
+    .biz-lead, .biz-head p, .biz-sub, .biz-mini-title, .biz-callout,
+    .biz-purpose p, .biz-contact-sub,
+    #tab-business .list-plain, #tab-business .list-plain li {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    /* 활동지원 월 한도액 - 구간 카드 */
+    .biz-rates {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+      gap: 8px;
+      margin: 0;
+    }
+    .biz-rate {
+      display: grid;
+      gap: 2px;
+      padding: 10px 13px;
+      border: 1px solid #f0e1cf;
+      border-radius: 12px;
+      background: #fffdfa;
+    }
+    .biz-rate .g { font-size: 12px; font-weight: 800; color: #9a3412; letter-spacing: 0.02em; }
+    .biz-rate .v { font-size: 13.5px; font-weight: 700; color: #111827; word-break: keep-all; }
+
+    /* 강조 박스 */
+    .biz-callout {
+      margin: 16px 0 0;
+      padding: 16px 18px;
+      border: 1px solid #efe2d2;
+      border-radius: 14px;
+      background: #fffdf9;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: #374151;
+      word-break: keep-all;
+    }
+    .biz-callout b, .biz-callout strong { color: var(--primary-dark); }
+    .biz-callout--accent {
+      border-color: #f3d6bb;
+      background: linear-gradient(135deg, #fff8f1, #ffedd5);
+      box-shadow: 0 8px 22px rgba(194, 65, 12, 0.08);
+    }
+    .biz-contact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      margin-top: 22px;
+      padding: 16px 18px;
+      border: 1px solid #f3d6bb;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fff8f1, #ffe9d5);
+      box-shadow: 0 8px 22px rgba(194, 65, 12, 0.08);
+    }
+    .biz-contact-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #c2410c;
+    }
+    .biz-contact a {
+      font-size: 18px;
+      font-weight: 800;
+      color: #9a3412;
+      letter-spacing: 0.01em;
+    }
+    .biz-contact-sub { font-size: 12.5px; color: #7c4a24; }
+
+    @media (max-width: 680px) {
+      .biz-lead { font-size: 14px; }
+      .biz-purpose { padding: 18px 18px 18px 20px; border-radius: 14px; }
+      .biz-purpose p { font-size: 14px; line-height: 1.85; }
+      .biz-sec { margin-top: 26px; }
+      .biz-head { gap: 11px; padding-bottom: 12px; margin-bottom: 12px; }
+      .biz-num { width: 36px; height: 36px; border-radius: 11px; font-size: 14.5px; }
+      .biz-head h3 { font-size: 17px; }
+      .biz-head p { font-size: 13px; }
+      .biz-sub { font-size: 14px; margin-top: 16px; }
+
+      .biz-wrap {
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        overflow: visible;
+      }
+      .biz-table, .biz-table tbody, .biz-table tr, .biz-table td { display: block; width: 100%; }
+      .biz-table colgroup, .biz-table thead { display: none; }
+      .biz-table tbody tr {
+        background: #fff;
+        border: 1px solid #f0e1cf;
+        border-radius: 13px;
+        padding: 2px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
+      }
+      .biz-table tbody tr:nth-child(even) td { background: transparent; }
+      .biz-table tbody tr:last-child { margin-bottom: 0; }
+      .biz-table tbody td { border-bottom: none; padding: 0 14px; }
+      .biz-table td.c-name {
+        padding: 13px 14px 7px;
+        font-size: 15.5px;
+        letter-spacing: -0.01em;
+      }
+      .biz-table td.c-desc { padding-bottom: 10px; color: #4b5563; font-size: 13.5px; line-height: 1.75; }
+      .biz-table td.c-step {
+        padding: 13px 14px 0;
+        text-align: left;
+      }
+      .biz-table td.c-step span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #ffedd5;
+        color: #9a3412;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .biz-table td.c-way { padding-bottom: 13px; }
+      .biz-table td.c-way > span {
+        padding: 8px 11px;
+        border-left: none;
+        border-radius: 9px;
+        background: #fff8f1;
+        color: #7c4a24;
+        font-size: 12.5px;
+      }
+      .biz-table td.c-way > span[data-label]::before {
+        content: attr(data-label);
+        display: inline-block;
+        margin-right: 7px;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: #ffedd5;
+        color: #9a3412;
+        font-size: 11px;
+        font-weight: 800;
+        vertical-align: 1px;
+      }
+      .biz-table--steps tbody tr {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: start;
+        column-gap: 10px;
+        padding: 13px 14px;
+      }
+      .biz-table--steps tbody td { padding: 0; }
+      .biz-table--steps td.c-step { padding: 0; }
+      .biz-table--steps td.c-step span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: #ffedd5;
+        color: #9a3412;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .biz-table--steps td.c-desc {
+        padding: 0;
+        font-size: 15px;
+        font-weight: 800;
+        color: #111827;
+        letter-spacing: -0.01em;
+        line-height: 1.5;
+      }
+      .biz-table--steps td.c-way { grid-column: 1 / -1; padding: 0; margin-top: 8px; }
+      .biz-table td[data-label]::before {
+        content: attr(data-label);
+        display: inline-block;
+        margin-right: 7px;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: #ffedd5;
+        color: #9a3412;
+        font-size: 11px;
+        font-weight: 800;
+        vertical-align: 1px;
+      }
+      .biz-rates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .biz-rate { padding: 9px 11px; }
+      .biz-contact { padding: 14px 16px; gap: 2px 8px; }
+      .biz-contact a { font-size: 17px; }
+      .biz-contact-sub { flex-basis: 100%; }
+    }
+
     /* Board toolbar */
     .board-toolbar {
       display: flex;
@@ -1487,70 +1855,193 @@
         <div class="card">
           <div class="crumb">사업안내 · <b>자립지원</b></div>
           <div class="card-head"><h2>자립지원 사업</h2></div>
-          <p class="sec-desc">소통하며 함께 변화하는 우리동구의 행복 공간</p>
 
-          <div class="note">
-            <b>목적</b><br />
-            장애인들이 자신의 삶의 스스로의 선택권과 결정권을 가지고, 자신의 삶의 전부를 관리하는 일로써 장애인들도 인간으로서 누릴 수 있는 당연한 권리를 찾아 영위할 수 있는 자유를 누릴 수 있도록 도모한다.
+          <p class="biz-lead">소통하며 함께 변화하는 우리동구의 행복 공간</p>
+
+          <div class="biz-purpose">
+            <span class="biz-purpose-label">목적</span>
+            <p>장애인들이 자신의 삶의 스스로의 선택권과 결정권을 가지고, 자신의 삶의 전부를 관리하는 일로써 장애인들도 인간으로서 누릴 수 있는 당연한 권리를 찾아 영위할 수 있는 자유를 누릴 수 있도록 도모한다.</p>
           </div>
 
-          <div class="sec-title">1. 동료상담</div>
-          <p class="sec-desc">장애인 자신이 생활을 주도하고 선택권 행사를 위해 기본 권리를 토대로 상황을 모니터하여 인권을 보장하고, 장애로 인한 감정해방과 자신신뢰회복의 기회를 마련한다.</p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>사업명</th><th>사업내용</th><th>수행방법</th></tr></thead>
-              <tbody>
-                <tr><td>개별상담</td><td>장애인동료상담사와의 상담을 통해 억압된 감정을 해방하고 장애로 인해 상실된 자존감과 자신감을 회복시켜 자기신뢰회복의 기회를 마련한다.</td><td>상담이 필요한 장애인 동료와 1:1로 진행</td></tr>
-                <tr><td>집단상담</td><td>장애인동료들과 서로의 입장과 상황들을 공유하고 서로 이해함으로 인간관계를 재구축하고 이를 통해 사회의 변화를 도모한다.</td><td>2명 이상의 장애인 동료와 집단으로 진행</td></tr>
-                <tr><td>동료상담양성과정</td><td>장애인의 자신감 회복을 돕고 자립생활을 단계적으로 지원해줄 수 있는 방법과 동료상담가가 되기 위한 기초 지식을 습득할 수 있다.</td><td>동료상담가 직업에 관심이 있는 회원 대상으로 진행</td></tr>
-                <tr><td>동료상담심화과정</td><td>장애로 인한 다양한 억압과 상처들을 제거하여 자신을 신뢰하여 동료상담가로서의 실질적인 자질을 기를 수 있다.</td><td>동료상담양성과정을 이수한 회원 대상으로 진행</td></tr>
-                <tr><td>정보제공사업</td><td>이용자의 필요한 정보들을 맞춤정보제공함으로써 이용자의 욕구를 충족시키고, 정보접근성을 높일 수 있다.</td><td>정보제공을 필요로 하는 회원 대상으로 진행</td></tr>
-              </tbody>
-            </table>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">01</span>
+              <div class="biz-head-body">
+                <h3>동료상담</h3>
+                <p>장애인 자신이 생활을 주도하고 선택권 행사를 위해 기본 권리를 토대로 상황을 모니터하여 인권을 보장하고, 장애로 인한 감정해방과 자신신뢰회복의 기회를 마련한다.</p>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap">
+              <table class="biz-table">
+                <colgroup>
+                  <col class="col-1" style="width:22%" />
+                  <col class="col-2" style="width:50%" />
+                  <col class="col-3" style="width:28%" />
+                </colgroup>
+                <thead><tr><th scope="col">사업명</th><th scope="col">사업내용</th><th scope="col">수행방법</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name">개별상담</td>
+                    <td class="c-desc">장애인동료상담사와의 상담을 통해 억압된 감정을 해방하고 장애로 인해 상실된 자존감과 자신감을 회복시켜 자기신뢰회복의 기회를 마련한다.</td>
+                    <td class="c-way"><span data-label="수행방법">상담이 필요한 장애인 동료와 1:1로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">집단상담</td>
+                    <td class="c-desc">장애인동료들과 서로의 입장과 상황들을 공유하고 서로 이해함으로 인간관계를 재구축하고 이를 통해 사회의 변화를 도모한다.</td>
+                    <td class="c-way"><span data-label="수행방법">2명 이상의 장애인 동료와 집단으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">동료상담양성과정</td>
+                    <td class="c-desc">장애인의 자신감 회복을 돕고 자립생활을 단계적으로 지원해줄 수 있는 방법과 동료상담가가 되기 위한 기초 지식을 습득할 수 있다.</td>
+                    <td class="c-way"><span data-label="수행방법">동료상담가 직업에 관심이 있는 회원 대상으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">동료상담심화과정</td>
+                    <td class="c-desc">장애로 인한 다양한 억압과 상처들을 제거하여 자신을 신뢰하여 동료상담가로서의 실질적인 자질을 기를 수 있다.</td>
+                    <td class="c-way"><span data-label="수행방법">동료상담양성과정을 이수한 회원 대상으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">정보제공사업</td>
+                    <td class="c-desc">이용자의 필요한 정보들을 맞춤정보제공함으로써 이용자의 욕구를 충족시키고, 정보접근성을 높일 수 있다.</td>
+                    <td class="c-way"><span data-label="수행방법">정보제공을 필요로 하는 회원 대상으로 진행</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="sec-title">2. 권익옹호</div>
-          <p class="sec-desc">개인적, 사회적 권리 침해에 대한 옹호적 활동을 하며 법률적 자문지원, 장애인차별금지법과 관련된 모니터링 및 권리대변을 하고 활동지원 및 탈시설도 함께 지원하고 있다.</p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>사업명</th><th>사업내용</th><th>수행방법</th></tr></thead>
-              <tbody>
-                <tr><td>장애인인식개선사업</td><td>장애유형 간의 이해관계를 좁히고, 장애인과 비장애인 사이의 사회적 거리를 좁히고 차별적 인식을 개선할 수 있다.</td><td>장애인식개선이 필요한 단체 및 대상자를 상대로 진행</td></tr>
-                <tr><td>문화미디어사업</td><td>장애인에 대한 정보와 권익 활동을 대중적으로 알리고 소통함으로써 사회적 인식을 개선하고 당사자도 표현의 자유를 얻고 지역사회 참여의 기회를 마련한다.</td><td>방송 및 장애인 권익에 관심이 많고 이를 개선하고 싶은 욕구가 있는 회원 대상으로 진행</td></tr>
-                <tr><td>지역환경개선사업</td><td>지역 내 시설을 점검하여 장애인 편의시설이 조건에 맞게 갖추어져 있는지 조사활동을 통해 장애인의 접근성을 높이기 위해 노력한다.</td><td>장애인 편의시설 개선에 대한 욕구와 이를 위해 활동하고 싶은 회원 대상으로 진행</td></tr>
-                <tr><td>정책개선자조모임</td><td>매월 정기 회의를 통해 지역적으로나 사회적으로 장애인을 위해 변화가 필요한 사안을 회의하여 정책개선 활동을 한다.</td><td>장애인 정책과 장애인 권익옹호에 대한 관심이 많은 회원 대상으로 진행</td></tr>
-                <tr><td>권익옹호지원</td><td>장애인 당사자에게 필요한 권익을 요구하고 보호 받을 수 있도록 적극 지원한다.</td><td>개인적으로 권익옹호 지원이 필요한 회원 대상으로 진행</td></tr>
-              </tbody>
-            </table>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">02</span>
+              <div class="biz-head-body">
+                <h3>권익옹호</h3>
+                <p>개인적, 사회적 권리 침해에 대한 옹호적 활동을 하며 법률적 자문지원, 장애인차별금지법과 관련된 모니터링 및 권리대변을 하고 활동지원 및 탈시설도 함께 지원하고 있다.</p>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap">
+              <table class="biz-table">
+                <colgroup>
+                  <col class="col-1" style="width:22%" />
+                  <col class="col-2" style="width:50%" />
+                  <col class="col-3" style="width:28%" />
+                </colgroup>
+                <thead><tr><th scope="col">사업명</th><th scope="col">사업내용</th><th scope="col">수행방법</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name">장애인인식개선사업</td>
+                    <td class="c-desc">장애유형 간의 이해관계를 좁히고, 장애인과 비장애인 사이의 사회적 거리를 좁히고 차별적 인식을 개선할 수 있다.</td>
+                    <td class="c-way"><span data-label="수행방법">장애인식개선이 필요한 단체 및 대상자를 상대로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">문화미디어사업</td>
+                    <td class="c-desc">장애인에 대한 정보와 권익 활동을 대중적으로 알리고 소통함으로써 사회적 인식을 개선하고 당사자도 표현의 자유를 얻고 지역사회 참여의 기회를 마련한다.</td>
+                    <td class="c-way"><span data-label="수행방법">방송 및 장애인 권익에 관심이 많고 이를 개선하고 싶은 욕구가 있는 회원 대상으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">지역환경개선사업</td>
+                    <td class="c-desc">지역 내 시설을 점검하여 장애인 편의시설이 조건에 맞게 갖추어져 있는지 조사활동을 통해 장애인의 접근성을 높이기 위해 노력한다.</td>
+                    <td class="c-way"><span data-label="수행방법">장애인 편의시설 개선에 대한 욕구와 이를 위해 활동하고 싶은 회원 대상으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">정책개선자조모임</td>
+                    <td class="c-desc">매월 정기 회의를 통해 지역적으로나 사회적으로 장애인을 위해 변화가 필요한 사안을 회의하여 정책개선 활동을 한다.</td>
+                    <td class="c-way"><span data-label="수행방법">장애인 정책과 장애인 권익옹호에 대한 관심이 많은 회원 대상으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">권익옹호지원</td>
+                    <td class="c-desc">장애인 당사자에게 필요한 권익을 요구하고 보호 받을 수 있도록 적극 지원한다.</td>
+                    <td class="c-way"><span data-label="수행방법">개인적으로 권익옹호 지원이 필요한 회원 대상으로 진행</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="sec-title">3. 개인별자립지원</div>
-          <p class="sec-desc">자립생활에 필요한 교육 및 훈련 등을 통해 일상생활과 사회적응 및 자기관리를 실천할 수 있도록 유도한다.</p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>사업명</th><th>사업내용</th><th>수행방법</th></tr></thead>
-              <tbody>
-                <tr><td>노래교실</td><td>노래교실을 통한 표현능력 향상 및 동료들과의 친목도모</td><td>전문 강사를 초빙하여 대상자의 욕구에 맞게 진행</td></tr>
-                <tr><td>오카리나 교실</td><td>비장애인과 오카리나 교육 및 취미생활 영역 확대</td><td>주 1회 본 센터 교육실에서 진행</td></tr>
-                <tr><td>우리동구e스포츠</td><td>지적능력 향상과 건강증진을 위한 인터넷 스포츠 활동</td><td>지적 및 지체 장애인을 대상으로 자조모임 형식으로 진행</td></tr>
-                <tr><td>개인별 사례 지원</td><td>개별 욕구에 대한 지원</td><td>개별 욕구 및 상황에 맞는 사례 지원</td></tr>
-              </tbody>
-            </table>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">03</span>
+              <div class="biz-head-body">
+                <h3>개인별자립지원</h3>
+                <p>자립생활에 필요한 교육 및 훈련 등을 통해 일상생활과 사회적응 및 자기관리를 실천할 수 있도록 유도한다.</p>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap">
+              <table class="biz-table">
+                <colgroup>
+                  <col class="col-1" style="width:22%" />
+                  <col class="col-2" style="width:50%" />
+                  <col class="col-3" style="width:28%" />
+                </colgroup>
+                <thead><tr><th scope="col">사업명</th><th scope="col">사업내용</th><th scope="col">수행방법</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name">노래교실</td>
+                    <td class="c-desc">노래교실을 통한 표현능력 향상 및 동료들과의 친목도모</td>
+                    <td class="c-way"><span data-label="수행방법">전문 강사를 초빙하여 대상자의 욕구에 맞게 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">오카리나 교실</td>
+                    <td class="c-desc">비장애인과 오카리나 교육 및 취미생활 영역 확대</td>
+                    <td class="c-way"><span data-label="수행방법">주 1회 본 센터 교육실에서 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">우리동구e스포츠</td>
+                    <td class="c-desc">지적능력 향상과 건강증진을 위한 인터넷 스포츠 활동</td>
+                    <td class="c-way"><span data-label="수행방법">지적 및 지체 장애인을 대상으로 자조모임 형식으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">개인별 사례 지원</td>
+                    <td class="c-desc">개별 욕구에 대한 지원</td>
+                    <td class="c-way"><span data-label="수행방법">개별 욕구 및 상황에 맞는 사례 지원</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="sec-title">4. 탈시설·탈재가</div>
-          <p class="sec-desc">자립생활에 필요한 기술 및 경험 등을 습득하고 체험할 수 있도록 하여 자립생활에 대한 용기와 구체적인 계획 등을 세울 수 있도록 한다.</p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>사업명</th><th>사업내용</th><th>수행방법</th></tr></thead>
-              <tbody>
-                <tr><td>문화예술자조모임 (씨앗)</td><td>다양한 문화체험을 통한 사회 참여 기회 확대</td><td>월 1회 정기적으로 진행</td></tr>
-                <tr><td>정서지원자조모임 (하모니)</td><td>다양한 음악활동을 통한 사회성 향상 및 자존감 형성</td><td>월 1회 정기적으로 진행</td></tr>
-                <tr><td>여가문화캠프</td><td>중증장애인의 여가활동 및 자립생활을 위한 캠프</td><td>연 1회 2박 3일로 진행</td></tr>
-                <tr><td>체험홈</td><td>자립의지가 강한 장애인에게 자립생활을 위한 체험 프로그램 운영</td><td>자립의 욕구가 있는 장애인 회원 대상으로 모집</td></tr>
-              </tbody>
-            </table>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">04</span>
+              <div class="biz-head-body">
+                <h3>탈시설·탈재가</h3>
+                <p>자립생활에 필요한 기술 및 경험 등을 습득하고 체험할 수 있도록 하여 자립생활에 대한 용기와 구체적인 계획 등을 세울 수 있도록 한다.</p>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap">
+              <table class="biz-table">
+                <colgroup>
+                  <col class="col-1" style="width:22%" />
+                  <col class="col-2" style="width:50%" />
+                  <col class="col-3" style="width:28%" />
+                </colgroup>
+                <thead><tr><th scope="col">사업명</th><th scope="col">사업내용</th><th scope="col">수행방법</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name">문화예술자조모임 (씨앗)</td>
+                    <td class="c-desc">다양한 문화체험을 통한 사회 참여 기회 확대</td>
+                    <td class="c-way"><span data-label="수행방법">월 1회 정기적으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">정서지원자조모임 (하모니)</td>
+                    <td class="c-desc">다양한 음악활동을 통한 사회성 향상 및 자존감 형성</td>
+                    <td class="c-way"><span data-label="수행방법">월 1회 정기적으로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">여가문화캠프</td>
+                    <td class="c-desc">중증장애인의 여가활동 및 자립생활을 위한 캠프</td>
+                    <td class="c-way"><span data-label="수행방법">연 1회 2박 3일로 진행</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">체험홈</td>
+                    <td class="c-desc">자립의지가 강한 장애인에게 자립생활을 위한 체험 프로그램 운영</td>
+                    <td class="c-way"><span data-label="수행방법">자립의 욕구가 있는 장애인 회원 대상으로 모집</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
+
+
         </div>
       </div>
 
@@ -1558,185 +2049,343 @@
         <div class="card">
           <div class="crumb">사업안내 · <b>활동지원</b></div>
           <div class="card-head"><h2>장애인활동지원 사업</h2></div>
-          <p class="sec-desc">신체적·정신적 장애 등의 사유로 혼자서 일상생활과 사회생활을 하기 어려운 모든 장애인에게 활동지원급여를 제공함으로써 자립생활과 사회참여를 지원하고, 그 가족의 부담을 줄여 장애인의 삶의 질 증진을 목적으로 합니다.</p>
 
-          <div class="sec-title">신청자격</div>
-          <ul class="list-plain">
-            <li>만 6세 이상 ~ 만 65세 미만의 「장애인복지법」상 모든 등록 장애인</li>
-            <li>※ 65세 미만으로 「노인장기요양법」에 의한 장기요양 급여를 받는 사람은 제외</li>
-            <li>활동지원 급여를 받는 도중 만 65세 도래에 따라 노인장기요양 인정 신청을 하여 등급 외 판정을 받은 사람</li>
-          </ul>
+          <p class="biz-lead">신체적·정신적 장애 등의 사유로 혼자서 일상생활과 사회생활을 하기 어려운 모든 장애인에게 활동지원급여를 제공함으로써 자립생활과 사회참여를 지원하고, 그 가족의 부담을 줄여 장애인의 삶의 질 증진을 목적으로 합니다.</p>
 
-          <div class="sec-title">서비스 신청 제외자</div>
-          <ul class="list-plain">
-            <li>노인 등에 해당하는 사람</li>
-            <li>「국민기초생활보장법」 제32조에 따른 보장시설에 입소한 사람</li>
-            <li>「의료법」 제3조에 따른 의료기관에 30일 초과하여 입원 중인 사람</li>
-            <li>교정시설 또는 치료감호시설에 수용 중인 경우</li>
-            <li>장애 등록한 재외동포 및 외국인</li>
-            <li>다른 법령에 의해 활동지원급여와 비슷한 급여를 받는 경우 (가사간병방문지원, 장애아가족양육지원, 노인맞춤돌봄서비스 및 기타 이에 준하는 재가돌봄서비스 등)</li>
-          </ul>
-          <p class="sec-desc" style="font-weight:700; color:var(--text);">※ 보장시설</p>
-          <ul class="list-plain">
-            <li>1. 장애인 거주시설</li>
-            <li>2. 노인주거복지시설 및 노인의료복지시설</li>
-            <li>3. 아동복지시설 및 통합시설</li>
-            <li>4. 정신질환자사회복귀시설 및 정신요양시설</li>
-            <li>5. 노숙인재활시설 및 노숙인요양시설</li>
-            <li>6. 기타 보건복지부령이 정하는 시설</li>
-          </ul>
-
-          <div class="sec-title">만 65세 도래 시</div>
-          <ul class="list-plain">
-            <li>수급자가 만 65세가 되는 경우에는 그 해당 월의 다음 달 말까지 수급자격을 인정합니다.<br />예) 2019년 6월 2일에 만 65세가 되는 경우 2019년 7월 31일까지 지원</li>
-            <li>다만, 수급자격 유효기간 내 노인장기요양 등급 외 판정을 받은 사람은 수급자격 유효기간 범위 내의 잔여기간으로 합니다.</li>
-          </ul>
-
-          <div class="sec-title">신청종류</div>
-          <h4 style="margin:14px 0 4px; font-size:14.5px;">활동지원급여 신청</h4>
-          <ul class="list-plain">
-            <li>신청장소 : 주소지 읍·면·동 행정복지센터</li>
-            <li>신청서류 : 본인, 가족·친족 및 이해관계인, 사회복지담당 공무원, 시장·군수·구청장이 지정하는 대리인</li>
-            <li>신청방법 : 방문, 우편, 팩스, 온라인(복지로)으로 신청 가능 (※ 우편·팩스 신청 시 행정복지센터에 제출사실을 반드시 확인)</li>
-          </ul>
-          <p class="sec-desc" style="font-weight:700; color:var(--text);">필수 제출 서류</p>
-          <ol class="list-plain">
-            <li>사회보장급여(사회서비스이용권) 신청(변경)서</li>
-            <li>바우처카드 발급신청서</li>
-            <li>건강보험증 사본 (가구원수 산정·확인용)</li>
-            <li>본인부담금을 환급받을 본인 명의 계좌의 통장사본</li>
-          </ol>
-          <p class="sec-desc" style="font-weight:700; color:var(--text);">추가 제출 서류(해당자만)</p>
-          <ol class="list-plain">
-            <li>신규신청자 중 공단의 장애등록심사 이력이 없는 자 : 해당 장애유형에 따른 의료자료(진단서 및 소견서) 제출</li>
-            <li>직장생활을 하는 경우 : 4대보험 가입여부 등 직장생활을 증빙할 수 있는 서류</li>
-            <li>학교생활을 하는 경우 : 재학증명서, 수업료 납부증명서 등 학교생활을 증빙할 수 있는 서류</li>
-            <li>독거가구, 취약가구 등 가구특성 영역을 신청한 대상자 : 가족관계증명서</li>
-          </ol>
-
-          <h4 style="margin:14px 0 4px; font-size:14.5px;">갱신신청</h4>
-          <ul class="list-plain">
-            <li>신청대상 : 활동지원 자격의 유효기간이 만료된 후 계속하여 활동지원 급여를 받고자 하는 경우</li>
-            <li>신청시기 : 유효기간이 끝나기 90일 전부터 30일 전까지</li>
-            <li>신청서류 : 사회보장급여(사회서비스이용권) 신청(변경)서</li>
-          </ul>
-
-          <h4 style="margin:14px 0 4px; font-size:14.5px;">등급변경신청</h4>
-          <ul class="list-plain">
-            <li>신청대상 : 신체 또는 정신 기능상태, 생활환경 등의 변동이 있는 경우</li>
-            <li>신청장소 : 대상 장애인의 주민등록상 주소지 행정복지센터</li>
-            <li>공통서류 : 사회보장급여(사회서비스이용권) 신청(변경)서</li>
-            <li>사유별 제출서류
-              <ul>
-                <li>(장애상태의 변화) 진단서, 의사소견서 중 택 1 * 최근 12개월 이내 발급된 자료</li>
-                <li>(사회활동의 변화) 직장·학교생활, 가구원의 변동을 확인할 수 있는 증빙서류</li>
-              </ul>
-            </li>
-          </ul>
-
-          <h4 style="margin:14px 0 4px; font-size:14.5px;">특별지원급여</h4>
-          <ul class="list-plain">
-            <li>신청대상
-              <ul>
-                <li>(출산) 수급자 또는 수급자의 배우자가 출산한 경우</li>
-                <li>(자립준비) 수급자가 국민기초생활보장법 제32조에 따른 보장시설에서 퇴소하여 자립하는 경우</li>
-                <li>(보호자 일시부재) 수급자의 실질적 보호자에 대한 부재사유가 발생하였으나, 다른 보호자가 없어 보호자가 일시적으로 부재한 경우</li>
-              </ul>
-            </li>
-            <li>신청기간
-              <ul>
-                <li>(출산) 출산 예정일 3개월 전부터 출산일로부터 6개월 이내</li>
-                <li>(자립준비) 시설 퇴소 예정일 1개월 전부터 퇴소일로부터 6개월 이내</li>
-                <li>(보호자 일시부재) 사유 발생 전 또는 발생한 날로부터 7일 이내</li>
-              </ul>
-            </li>
-            <li>신청서류 : 사회보장급여(사회서비스이용권) 신청(변경)서, 기타 해당하는 사항에 대한 추가제출서류
-              <ul>
-                <li>출산 : 수급자의 가족관계증명서 (출생신고 전인 경우 임신확인서 또는 출생증명서를 함께 제출)</li>
-                <li>자립준비 : 시설퇴소확인서 또는 퇴소계획서</li>
-              </ul>
-            </li>
-          </ul>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>부재사유</th><th>보호자</th><th>추가제출서류</th></tr></thead>
-              <tbody>
-                <tr><td>공통</td><td>-</td><td>수급자의 주민등록등본, 보호자의 관계를 확인할 수 있는 가족관계증명서</td></tr>
-                <tr><td>결혼</td><td>가족 또는 친족</td><td>혼인신고서</td></tr>
-                <tr><td>사망</td><td>가족 또는 친족</td><td>사망진단서, 사망신고서</td></tr>
-                <tr><td>출산</td><td>가족</td><td>임신사실을 증명할 수 있는 진단서(신고서)</td></tr>
-                <tr><td>입원</td><td>가족</td><td>입원확인서, 진료비영수증</td></tr>
-                <tr><td>지역사회보호자</td><td>없음</td><td>안전확인기간 중 활동지원기관으로부터 야간 또는 심야에 서비스를 제공받은 사실을 확인할 수 있는 활동지원급여 제공기록지</td></tr>
-              </tbody>
-            </table>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">01</span>
+              <div class="biz-head-body">
+                <h3>신청자격</h3>
+              </div>
+            </div>
+            <ul class="list-plain">
+              <li>만 6세 이상 ~ 만 65세 미만의 「장애인복지법」상 모든 등록 장애인</li>
+              <li>※ 65세 미만으로 「노인장기요양법」에 의한 장기요양 급여를 받는 사람은 제외</li>
+              <li>활동지원 급여를 받는 도중 만 65세 도래에 따라 노인장기요양 인정 신청을 하여 등급 외 판정을 받은 사람</li>
+            </ul>
           </div>
 
-          <div class="sec-title">신청방법</div>
-          <ul class="list-plain">
-            <li>신청장소 : 주소지 읍·면·동 주민센터</li>
-            <li>신청자 : 본인, 가족·친족 및 이해관계인, 사회복지담당 공무원, 시장·군수·구청장이 지정하는 대리인</li>
-            <li>방문신청 : 신청인이 통장사본·건강보험증 등을 가지고 시·군·구(읍·면·동)에 직접 방문하여 서류를 작성·제출</li>
-            <li>우편신청 : 직접 방문하여 접수하지 못하는 사유가 있는 경우 서류를 작성하여 우편신청</li>
-            <li>팩스신청 : 팩스신청 방법과 절차는 우편신청의 경우와 동일</li>
-          </ul>
-
-          <div class="sec-title">활동지원급여의 종류</div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>구분</th><th>지원 내용</th></tr></thead>
-              <tbody>
-                <tr><td>신체활동</td><td>개인위생관리(목욕·세면·배설 도움, 옷 갈아입히기), 신체기능유지증진(체위 변경 등), 식사도움, 실내이동 도움(휠체어 옮겨 타기, 집안 내 걷기 도움 등)</td></tr>
-                <tr><td>가사활동</td><td>청소 및 주변정돈, 세탁, 취사 * 가족의 가사활동지원은 포함하지 않음 (이용자·이용자의 배우자가 출산 후 6개월 이내에 한하여 예외적으로 인정)</td></tr>
-                <tr><td>사회활동</td><td>등하교 및 출퇴근 지원, 외출 시 동행</td></tr>
-                <tr><td>기타활동</td><td>수급자 자녀의 양육보조, 의사소통 도움, 생활상의 문제 상담 등</td></tr>
-              </tbody>
-            </table>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">02</span>
+              <div class="biz-head-body">
+                <h3>서비스 신청 제외자</h3>
+              </div>
+            </div>
+            <ul class="list-plain">
+              <li>노인 등에 해당하는 사람</li>
+              <li>「국민기초생활보장법」 제32조에 따른 보장시설에 입소한 사람</li>
+              <li>「의료법」 제3조에 따른 의료기관에 30일 초과하여 입원 중인 사람</li>
+              <li>교정시설 또는 치료감호시설에 수용 중인 경우</li>
+              <li>장애 등록한 재외동포 및 외국인</li>
+              <li>다른 법령에 의해 활동지원급여와 비슷한 급여를 받는 경우 (가사간병방문지원, 장애아가족양육지원, 노인맞춤돌봄서비스 및 기타 이에 준하는 재가돌봄서비스 등)</li>
+            </ul>
+            <p class="biz-mini-title">※ 보장시설</p>
+            <ul class="list-plain">
+              <li>1. 장애인 거주시설</li>
+              <li>2. 노인주거복지시설 및 노인의료복지시설</li>
+              <li>3. 아동복지시설 및 통합시설</li>
+              <li>4. 정신질환자사회복귀시설 및 정신요양시설</li>
+              <li>5. 노숙인재활시설 및 노숙인요양시설</li>
+              <li>6. 기타 보건복지부령이 정하는 시설</li>
+            </ul>
           </div>
 
-          <div class="sec-title">월 한도액(이용시간)</div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>구간</th><th>한도액</th><th>구간</th><th>한도액</th></tr></thead>
-              <tbody>
-                <tr><td>1구간</td><td>6,480,000원(480시간)</td><td>9구간</td><td>3,240,000원(240시간)</td></tr>
-                <tr><td>2구간</td><td>6,075,000원(450시간)</td><td>10구간</td><td>2,835,000원(210시간)</td></tr>
-                <tr><td>3구간</td><td>5,670,000원(420시간)</td><td>11구간</td><td>2,430,000원(180시간)</td></tr>
-                <tr><td>4구간</td><td>5,265,000원(390시간)</td><td>12구간</td><td>2,025,000원(150시간)</td></tr>
-                <tr><td>5구간</td><td>4,860,000원(360시간)</td><td>13구간</td><td>1,620,000원(120시간)</td></tr>
-                <tr><td>6구간</td><td>4,455,000원(330시간)</td><td>14구간</td><td>1,215,000원(90시간)</td></tr>
-                <tr><td>7구간</td><td>4,050,000원(300시간)</td><td>15구간</td><td>810,000원(60시간)</td></tr>
-                <tr><td>8구간</td><td>3,645,000원(270시간)</td><td>특례</td><td>635,000원(47시간)</td></tr>
-              </tbody>
-            </table>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">03</span>
+              <div class="biz-head-body">
+                <h3>만 65세 도래 시</h3>
+              </div>
+            </div>
+            <ul class="list-plain">
+              <li>수급자가 만 65세가 되는 경우에는 그 해당 월의 다음 달 말까지 수급자격을 인정합니다.<br />예) 2019년 6월 2일에 만 65세가 되는 경우 2019년 7월 31일까지 지원</li>
+              <li>다만, 수급자격 유효기간 내 노인장기요양 등급 외 판정을 받은 사람은 수급자격 유효기간 범위 내의 잔여기간으로 합니다.</li>
+            </ul>
           </div>
 
-          <div class="sec-title">본인부담금 산정</div>
-          <ul class="list-plain">
-            <li>기초생활수급자 : 면제</li>
-            <li>차상위 계층 : 20,000원 정액 부과</li>
-            <li>차상위 초과 계층 : 소득 수준 및 급여량에 따른 차등부과</li>
-            <li>(추가급여에 대한 본인부담금 별도산정, 특별지원급여에 대해서는 별도의 본인부담금 없음)</li>
-          </ul>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">04</span>
+              <div class="biz-head-body">
+                <h3>신청종류</h3>
+              </div>
+            </div>
+            <h4 class="biz-sub">활동지원급여 신청</h4>
+            <ul class="list-plain">
+              <li>신청장소 : 주소지 읍·면·동 행정복지센터</li>
+              <li>신청서류 : 본인, 가족·친족 및 이해관계인, 사회복지담당 공무원, 시장·군수·구청장이 지정하는 대리인</li>
+              <li>신청방법 : 방문, 우편, 팩스, 온라인(복지로)으로 신청 가능 (※ 우편·팩스 신청 시 행정복지센터에 제출사실을 반드시 확인)</li>
+            </ul>
+            <p class="biz-mini-title">필수 제출 서류</p>
+            <ol class="list-plain">
+              <li>사회보장급여(사회서비스이용권) 신청(변경)서</li>
+              <li>바우처카드 발급신청서</li>
+              <li>건강보험증 사본 (가구원수 산정·확인용)</li>
+              <li>본인부담금을 환급받을 본인 명의 계좌의 통장사본</li>
+            </ol>
+            <p class="biz-mini-title">추가 제출 서류(해당자만)</p>
+            <ol class="list-plain">
+              <li>신규신청자 중 공단의 장애등록심사 이력이 없는 자 : 해당 장애유형에 따른 의료자료(진단서 및 소견서) 제출</li>
+              <li>직장생활을 하는 경우 : 4대보험 가입여부 등 직장생활을 증빙할 수 있는 서류</li>
+              <li>학교생활을 하는 경우 : 재학증명서, 수업료 납부증명서 등 학교생활을 증빙할 수 있는 서류</li>
+              <li>독거가구, 취약가구 등 가구특성 영역을 신청한 대상자 : 가족관계증명서</li>
+            </ol>
 
-          <div class="sec-title">활동지원급여 이용절차</div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>순서</th><th>절차</th><th>담당</th></tr></thead>
-              <tbody>
-                <tr><td>1</td><td>신청서 접수</td><td>읍·면·동 행정복지센터</td></tr>
-                <tr><td>2</td><td>방문조사(서비스지원종합조사)</td><td>국민연금공단</td></tr>
-                <tr><td>3</td><td>수급자격 및 등급 심의·결정 (이의신청 90일 이내)</td><td>시·군·구</td></tr>
-                <tr><td>4</td><td>활동지원 수급자격 결과 통보</td><td>시·군·구</td></tr>
-                <tr><td>5</td><td>바우처카드 발급</td><td>사회보장정보원</td></tr>
-                <tr><td>6</td><td>활동지원기관 안내(활동지원급여 이원지원)</td><td>국민연금공단</td></tr>
-                <tr><td>7</td><td>활동지원기관과 급여이용계약 (초기상담 실시) · 본인부담금 납부</td><td>수급자·활동지원기관</td></tr>
-                <tr><td>8</td><td>활동지원사 매칭 및 서비스 이용</td><td>활동지원기관</td></tr>
-                <tr><td>9</td><td>급여 모니터링 및 수급자 욕구 변화 조사, 사후관리 교육·현장점검, 활동지원기관 평가</td><td>국민연금공단</td></tr>
-              </tbody>
-            </table>
+            <h4 class="biz-sub">갱신신청</h4>
+            <ul class="list-plain">
+              <li>신청대상 : 활동지원 자격의 유효기간이 만료된 후 계속하여 활동지원 급여를 받고자 하는 경우</li>
+              <li>신청시기 : 유효기간이 끝나기 90일 전부터 30일 전까지</li>
+              <li>신청서류 : 사회보장급여(사회서비스이용권) 신청(변경)서</li>
+            </ul>
+
+            <h4 class="biz-sub">등급변경신청</h4>
+            <ul class="list-plain">
+              <li>신청대상 : 신체 또는 정신 기능상태, 생활환경 등의 변동이 있는 경우</li>
+              <li>신청장소 : 대상 장애인의 주민등록상 주소지 행정복지센터</li>
+              <li>공통서류 : 사회보장급여(사회서비스이용권) 신청(변경)서</li>
+              <li>사유별 제출서류
+                <ul>
+              <li>(장애상태의 변화) 진단서, 의사소견서 중 택 1 * 최근 12개월 이내 발급된 자료</li>
+              <li>(사회활동의 변화) 직장·학교생활, 가구원의 변동을 확인할 수 있는 증빙서류</li>
+            </ul>
+              </li>
+            </ul>
+
+            <h4 class="biz-sub">특별지원급여</h4>
+            <ul class="list-plain">
+              <li>신청대상
+                <ul>
+              <li>(출산) 수급자 또는 수급자의 배우자가 출산한 경우</li>
+              <li>(자립준비) 수급자가 국민기초생활보장법 제32조에 따른 보장시설에서 퇴소하여 자립하는 경우</li>
+              <li>(보호자 일시부재) 수급자의 실질적 보호자에 대한 부재사유가 발생하였으나, 다른 보호자가 없어 보호자가 일시적으로 부재한 경우</li>
+            </ul>
+              </li>
+              <li>신청기간
+                <ul>
+              <li>(출산) 출산 예정일 3개월 전부터 출산일로부터 6개월 이내</li>
+              <li>(자립준비) 시설 퇴소 예정일 1개월 전부터 퇴소일로부터 6개월 이내</li>
+              <li>(보호자 일시부재) 사유 발생 전 또는 발생한 날로부터 7일 이내</li>
+            </ul>
+              </li>
+              <li>신청서류 : 사회보장급여(사회서비스이용권) 신청(변경)서, 기타 해당하는 사항에 대한 추가제출서류
+                <ul>
+              <li>출산 : 수급자의 가족관계증명서 (출생신고 전인 경우 임신확인서 또는 출생증명서를 함께 제출)</li>
+              <li>자립준비 : 시설퇴소확인서 또는 퇴소계획서</li>
+            </ul>
+              </li>
+            </ul>
+            <div class="table-wrap biz-wrap">
+                <table class="biz-table">
+                  <colgroup>
+                    <col class="col-1" style="width:16%" />
+                    <col class="col-2" style="width:20%" />
+                    <col class="col-3" style="width:64%" />
+                  </colgroup>
+                  <thead><tr><th scope="col">부재사유</th><th scope="col">보호자</th><th scope="col">추가제출서류</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="c-name">공통</td>
+                      <td class="c-desc" data-label="보호자">-</td>
+                      <td class="c-way"><span data-label="추가제출서류">수급자의 주민등록등본, 보호자의 관계를 확인할 수 있는 가족관계증명서</span></td>
+                    </tr>
+                    <tr>
+                      <td class="c-name">결혼</td>
+                      <td class="c-desc" data-label="보호자">가족 또는 친족</td>
+                      <td class="c-way"><span data-label="추가제출서류">혼인신고서</span></td>
+                    </tr>
+                    <tr>
+                      <td class="c-name">사망</td>
+                      <td class="c-desc" data-label="보호자">가족 또는 친족</td>
+                      <td class="c-way"><span data-label="추가제출서류">사망진단서, 사망신고서</span></td>
+                    </tr>
+                    <tr>
+                      <td class="c-name">출산</td>
+                      <td class="c-desc" data-label="보호자">가족</td>
+                      <td class="c-way"><span data-label="추가제출서류">임신사실을 증명할 수 있는 진단서(신고서)</span></td>
+                    </tr>
+                    <tr>
+                      <td class="c-name">입원</td>
+                      <td class="c-desc" data-label="보호자">가족</td>
+                      <td class="c-way"><span data-label="추가제출서류">입원확인서, 진료비영수증</span></td>
+                    </tr>
+                    <tr>
+                      <td class="c-name">지역사회보호자</td>
+                      <td class="c-desc" data-label="보호자">없음</td>
+                      <td class="c-way"><span data-label="추가제출서류">안전확인기간 중 활동지원기관으로부터 야간 또는 심야에 서비스를 제공받은 사실을 확인할 수 있는 활동지원급여 제공기록지</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
           </div>
 
-          <p style="font-size:13px; color:var(--primary); font-weight:700; margin-bottom:0;">☎ 이용문의 : 우리동구장애인자립생활센터 활동지원사업팀 052-251-5209</p>
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">05</span>
+              <div class="biz-head-body">
+                <h3>신청방법</h3>
+              </div>
+            </div>
+            <ul class="list-plain">
+              <li>신청장소 : 주소지 읍·면·동 주민센터</li>
+              <li>신청자 : 본인, 가족·친족 및 이해관계인, 사회복지담당 공무원, 시장·군수·구청장이 지정하는 대리인</li>
+              <li>방문신청 : 신청인이 통장사본·건강보험증 등을 가지고 시·군·구(읍·면·동)에 직접 방문하여 서류를 작성·제출</li>
+              <li>우편신청 : 직접 방문하여 접수하지 못하는 사유가 있는 경우 서류를 작성하여 우편신청</li>
+              <li>팩스신청 : 팩스신청 방법과 절차는 우편신청의 경우와 동일</li>
+            </ul>
+          </div>
+
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">06</span>
+              <div class="biz-head-body">
+                <h3>활동지원급여의 종류</h3>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap">
+              <table class="biz-table">
+                <colgroup>
+                  <col class="col-1" style="width:20%" />
+                  <col class="col-2" style="width:80%" />
+                </colgroup>
+                <thead><tr><th scope="col">구분</th><th scope="col">지원 내용</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name">신체활동</td>
+                    <td class="c-desc">개인위생관리(목욕·세면·배설 도움, 옷 갈아입히기), 신체기능유지증진(체위 변경 등), 식사도움, 실내이동 도움(휠체어 옮겨 타기, 집안 내 걷기 도움 등)</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">가사활동</td>
+                    <td class="c-desc">청소 및 주변정돈, 세탁, 취사 * 가족의 가사활동지원은 포함하지 않음 (이용자·이용자의 배우자가 출산 후 6개월 이내에 한하여 예외적으로 인정)</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">사회활동</td>
+                    <td class="c-desc">등하교 및 출퇴근 지원, 외출 시 동행</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">기타활동</td>
+                    <td class="c-desc">수급자 자녀의 양육보조, 의사소통 도움, 생활상의 문제 상담 등</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">07</span>
+              <div class="biz-head-body">
+                <h3>월 한도액(이용시간)</h3>
+              </div>
+            </div>
+            <div class="biz-rates">
+              <div class="biz-rate"><span class="g">1구간</span><span class="v">6,480,000원(480시간)</span></div>
+              <div class="biz-rate"><span class="g">2구간</span><span class="v">6,075,000원(450시간)</span></div>
+              <div class="biz-rate"><span class="g">3구간</span><span class="v">5,670,000원(420시간)</span></div>
+              <div class="biz-rate"><span class="g">4구간</span><span class="v">5,265,000원(390시간)</span></div>
+              <div class="biz-rate"><span class="g">5구간</span><span class="v">4,860,000원(360시간)</span></div>
+              <div class="biz-rate"><span class="g">6구간</span><span class="v">4,455,000원(330시간)</span></div>
+              <div class="biz-rate"><span class="g">7구간</span><span class="v">4,050,000원(300시간)</span></div>
+              <div class="biz-rate"><span class="g">8구간</span><span class="v">3,645,000원(270시간)</span></div>
+              <div class="biz-rate"><span class="g">9구간</span><span class="v">3,240,000원(240시간)</span></div>
+              <div class="biz-rate"><span class="g">10구간</span><span class="v">2,835,000원(210시간)</span></div>
+              <div class="biz-rate"><span class="g">11구간</span><span class="v">2,430,000원(180시간)</span></div>
+              <div class="biz-rate"><span class="g">12구간</span><span class="v">2,025,000원(150시간)</span></div>
+              <div class="biz-rate"><span class="g">13구간</span><span class="v">1,620,000원(120시간)</span></div>
+              <div class="biz-rate"><span class="g">14구간</span><span class="v">1,215,000원(90시간)</span></div>
+              <div class="biz-rate"><span class="g">15구간</span><span class="v">810,000원(60시간)</span></div>
+              <div class="biz-rate"><span class="g">특례</span><span class="v">635,000원(47시간)</span></div>
+            </div>
+          </div>
+
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">08</span>
+              <div class="biz-head-body">
+                <h3>본인부담금 산정</h3>
+              </div>
+            </div>
+            <ul class="list-plain">
+              <li>기초생활수급자 : 면제</li>
+              <li>차상위 계층 : 20,000원 정액 부과</li>
+              <li>차상위 초과 계층 : 소득 수준 및 급여량에 따른 차등부과</li>
+              <li>(추가급여에 대한 본인부담금 별도산정, 특별지원급여에 대해서는 별도의 본인부담금 없음)</li>
+            </ul>
+          </div>
+
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">09</span>
+              <div class="biz-head-body">
+                <h3>활동지원급여 이용절차</h3>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap">
+              <table class="biz-table biz-table--steps">
+                <colgroup>
+                  <col class="col-1" style="width:9%" />
+                  <col class="col-2" style="width:66%" />
+                  <col class="col-3" style="width:25%" />
+                </colgroup>
+                <thead><tr><th scope="col">순서</th><th scope="col">절차</th><th scope="col">담당</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-step"><span>1</span></td>
+                    <td class="c-desc">신청서 접수</td>
+                    <td class="c-way"><span data-label="담당">읍·면·동 행정복지센터</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-step"><span>2</span></td>
+                    <td class="c-desc">방문조사(서비스지원종합조사)</td>
+                    <td class="c-way"><span data-label="담당">국민연금공단</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-step"><span>3</span></td>
+                    <td class="c-desc">수급자격 및 등급 심의·결정 (이의신청 90일 이내)</td>
+                    <td class="c-way"><span data-label="담당">시·군·구</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-step"><span>4</span></td>
+                    <td class="c-desc">활동지원 수급자격 결과 통보</td>
+                    <td class="c-way"><span data-label="담당">시·군·구</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-step"><span>5</span></td>
+                    <td class="c-desc">바우처카드 발급</td>
+                    <td class="c-way"><span data-label="담당">사회보장정보원</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-step"><span>6</span></td>
+                    <td class="c-desc">활동지원기관 안내(활동지원급여 이원지원)</td>
+                    <td class="c-way"><span data-label="담당">국민연금공단</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-step"><span>7</span></td>
+                    <td class="c-desc">활동지원기관과 급여이용계약 (초기상담 실시) · 본인부담금 납부</td>
+                    <td class="c-way"><span data-label="담당">수급자·활동지원기관</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-step"><span>8</span></td>
+                    <td class="c-desc">활동지원사 매칭 및 서비스 이용</td>
+                    <td class="c-way"><span data-label="담당">활동지원기관</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-step"><span>9</span></td>
+                    <td class="c-desc">급여 모니터링 및 수급자 욕구 변화 조사, 사후관리 교육·현장점검, 활동지원기관 평가</td>
+                    <td class="c-way"><span data-label="담당">국민연금공단</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="biz-contact">
+            <span class="biz-contact-label">이용 문의</span>
+            <a href="tel:052-251-5209">052-251-5209</a>
+            <span class="biz-contact-sub">우리동구장애인자립생활센터 활동지원사업팀</span>
+          </div>
+
         </div>
       </div>
 
@@ -1744,38 +2393,75 @@
         <div class="card">
           <div class="crumb">사업안내 · <b>후원안내</b></div>
           <div class="card-head"><h2>후원안내</h2></div>
-          <p class="sec-desc">함께 성장하며 한걸음씩 앞으로 나아가는 우리동구</p>
 
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>후원 유형</th><th>내용</th></tr></thead>
-              <tbody>
-                <tr><td>결연후원</td><td>매월 정기적으로 후원하며, 보내주신 후원금은 의료·생활비 등 상황에 맞춰 소중하게 사용됩니다.</td></tr>
-                <tr><td>사업후원</td><td>식당, 생필품지원사업 등 우리동구장애인자립생활센터에서 운영하는 사업에 직접 후원하실 수 있습니다.</td></tr>
-                <tr><td>물품후원</td><td>생활에 필요한 각종 생활용품, 주·부식류, 의료용품 등을 후원하실 수 있습니다.</td></tr>
-              </tbody>
-            </table>
+          <p class="biz-lead">함께 성장하며 한걸음씩 앞으로 나아가는 우리동구</p>
+
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">01</span>
+              <div class="biz-head-body">
+                <h3>후원 유형</h3>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap">
+              <table class="biz-table">
+                <colgroup>
+                  <col class="col-1" style="width:22%" />
+                  <col class="col-2" style="width:78%" />
+                </colgroup>
+                <thead><tr><th scope="col">후원 유형</th><th scope="col">내용</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name">결연후원</td>
+                    <td class="c-desc">매월 정기적으로 후원하며, 보내주신 후원금은 의료·생활비 등 상황에 맞춰 소중하게 사용됩니다.</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">사업후원</td>
+                    <td class="c-desc">식당, 생필품지원사업 등 우리동구장애인자립생활센터에서 운영하는 사업에 직접 후원하실 수 있습니다.</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">물품후원</td>
+                    <td class="c-desc">생활에 필요한 각종 생활용품, 주·부식류, 의료용품 등을 후원하실 수 있습니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="sec-title">참여방법</div>
-          <ul class="list-plain">
-            <li><strong>방문후원</strong> : 후원자님께서 직접 센터를 방문하시어 후원하는 방법입니다.</li>
-            <li><strong>계좌(자동)이체</strong> : 후원자님께서 직접 은행에 후원금 이체를 신청하시어 후원하시는 방법입니다. 정기적인 후원 시 센터에서는 보내주신 후원금을 더욱 효율적으로 관리·사용할 수 있습니다. (입금 시 성명 및 연락처 기재 부탁드립니다.)</li>
-            <li><strong>CMS</strong> : 후원자님께서 약정하신 금액만큼 우리센터에서 직접 자동이체를 신청하여 후원자님의 은행방문과 이체수수료 부담을 없애고, 정기적인 후원금을 통해 효율적으로 관리·사용할 수 있는 후원시스템입니다.</li>
-          </ul>
-
-          <div class="note">
-            <b>후원자 혜택</b><br />
-            · 우수후원자께는 각종 포상 추천과 표창수여가 있습니다.<br />
-            · 후원자님께는 우리센터의 소식지를 정기적으로 발송해드립니다.<br />
-            · 후원자님께는 우리센터 행사 및 후원자·자원봉사자 감사 행사 초청이 있습니다.<br />
-            · 법인세법 제24조 및 소득세법 제34조에 의거 연말정산 시 면세혜택
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">02</span>
+              <div class="biz-head-body">
+                <h3>참여방법</h3>
+              </div>
+            </div>
+            <ul class="list-plain">
+              <li><strong>방문후원</strong> : 후원자님께서 직접 센터를 방문하시어 후원하는 방법입니다.</li>
+              <li><strong>계좌(자동)이체</strong> : 후원자님께서 직접 은행에 후원금 이체를 신청하시어 후원하시는 방법입니다. 정기적인 후원 시 센터에서는 보내주신 후원금을 더욱 효율적으로 관리·사용할 수 있습니다. (입금 시 성명 및 연락처 기재 부탁드립니다.)</li>
+              <li><strong>CMS</strong> : 후원자님께서 약정하신 금액만큼 우리센터에서 직접 자동이체를 신청하여 후원자님의 은행방문과 이체수수료 부담을 없애고, 정기적인 후원금을 통해 효율적으로 관리·사용할 수 있는 후원시스템입니다.</li>
+            </ul>
           </div>
 
-          <div class="note" style="background:var(--surface-alt); border-color:var(--primary-soft);">
-            <b>후원 문의</b> : 우리동구장애인자립생활센터 052-251-5209<br />
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">03</span>
+              <div class="biz-head-body">
+                <h3>후원자 혜택</h3>
+              </div>
+            </div>
+            <div class="biz-callout">
+              · 우수후원자께는 각종 포상 추천과 표창수여가 있습니다.<br />
+              · 후원자님께는 우리센터의 소식지를 정기적으로 발송해드립니다.<br />
+              · 후원자님께는 우리센터 행사 및 후원자·자원봉사자 감사 행사 초청이 있습니다.<br />
+              · 법인세법 제24조 및 소득세법 제34조에 의거 연말정산 시 면세혜택
+            </div>
+          </div>
+
+          <div class="biz-callout biz-callout--accent">
+            <b>후원 문의</b> : 우리동구장애인자립생활센터 <a href="tel:052-251-5209" style="font-weight:800; color:#9a3412;">052-251-5209</a><br />
             <span style="font-size:12.5px; color:var(--text-muted);">※ 기존 홈페이지에 기재된 계좌번호·담당자 정보는 홈페이지 제작 당시의 예시로 보입니다. 실제 후원 계좌와 담당자는 센터로 확인해 주세요.</span>
           </div>
+
         </div>
       </div>
     </section>
