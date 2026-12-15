@@ -1007,6 +1007,122 @@
       .biz-contact-sub { flex-basis: 100%; }
     }
 
+    /* ===== 프로그램안내 · 자조모임 탭 (prog) ===== */
+    .prog-wrap { margin-top: 4px; }
+    .prog-table {
+      min-width: 0;
+      table-layout: auto;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .prog-table th, .prog-table td { vertical-align: top; }
+    .prog-table td.c-name {
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .prog-table td.c-desc {
+      color: #374151;
+      line-height: 1.78;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .prog-table td.c-target > span {
+      display: block;
+      color: #374151;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .prog-table td.c-period > span {
+      display: block;
+      padding: 7px 10px;
+      border: 1px solid #f6e6d4;
+      border-radius: 9px;
+      background: #fffbf6;
+      color: #7c4a24;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.65;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .prog-table .prog-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #ffedd5;
+      color: #9a3412;
+      font-size: 11.5px;
+      font-weight: 800;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+    .prog-table--group td.c-name { font-size: 14.5px; }
+    .prog-table--group td.c-desc { font-size: 14px; }
+    .prog-table--group td.c-desc > span {
+      display: block;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    @media (max-width: 980px) {
+      .prog-table { font-size: 13px; }
+      .prog-table th, .prog-table td { padding: 12px 12px; }
+      .prog-table td.c-name { font-size: 13.5px; }
+      .prog-table td.c-desc { font-size: 12.5px; line-height: 1.72; }
+      .prog-table td.c-target > span { font-size: 12.5px; }
+      .prog-table td.c-period > span { padding: 6px 8px; font-size: 11.5px; }
+      .prog-table--group td.c-name { font-size: 14px; }
+      .prog-table--group td.c-desc { font-size: 13px; }
+    }
+
+    @media (max-width: 680px) {
+      .prog-wrap { margin-top: 0; }
+      .prog-table td.c-name { padding-bottom: 7px; font-size: 15.5px; }
+      .prog-table td.c-desc { padding-bottom: 10px; font-size: 13.5px; color: #4b5563; }
+      .prog-table td.c-target,
+      .prog-table td.c-period { padding: 0 14px 6px; }
+      .prog-table td.c-target > span,
+      .prog-table td.c-period > span {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        padding: 0;
+        border: none;
+        background: none;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.6;
+      }
+      .prog-table td.c-period > span { color: #7c4a24; }
+      .prog-table td.c-target > span::before,
+      .prog-table td.c-period > span::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: #ffedd5;
+        color: #9a3412;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.55;
+        white-space: nowrap;
+        min-width: 58px;
+        text-align: center;
+      }
+      .prog-table td.c-period { padding-bottom: 13px; }
+      .prog-table--group td.c-name { padding-bottom: 8px; }
+      .prog-table--group td.c-desc { padding-bottom: 14px; }
+      .prog-table .prog-tag { margin-left: 5px; font-size: 11px; }
+    }
+
     /* Board toolbar */
     .board-toolbar {
       display: flex;
@@ -2478,23 +2594,85 @@
         <div class="card">
           <div class="crumb">프로그램안내 · <b>프로그램안내</b></div>
           <div class="card-head"><h2>프로그램 안내</h2></div>
-          <p class="sec-desc">함께 성장하며 한걸음씩 앞으로 나아가는 우리동구</p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>사업명</th><th>사업내용</th><th>대상</th><th>사업기간</th></tr></thead>
-              <tbody>
-                <tr><td>동료상담양성(심화)과정</td><td>장애로 인한 억압된 감정 해소 및 자기신뢰 회복으로 동료상담가로 활동할 수 있는 동료상담가 양성교육</td><td>동료상담에 관심 있는 장애인</td><td>3월 ~ 10월(6개월)<br />월 4회</td></tr>
-                <tr><td>문화미디어</td><td>장애인에 대한 권익활동 및 정보를 방송을 통해 대중적으로 알리고 소통함으로써 사회적 인식을 개선하는 방송미디어 교육</td><td>방송미디어에 관심 있는 장애인</td><td>1월 ~ 12월<br />월 4회</td></tr>
-                <tr><td>노래교실</td><td>노래교실을 통한 표현능력 향상 및 상호작용능력 향상 교육</td><td>장애인</td><td>3월 ~ 10월<br />월 4회</td></tr>
-                <tr><td>원예교실</td><td>정서지원을 위한 텃밭 가꾸기 프로그램</td><td>장애인</td><td>3월 ~ 10월<br />월 4회</td></tr>
-                <tr><td>오카리나 교실</td><td>장애인과 비장애인이 함께 오카리나 교육을 통한 사회통합 취미활동 교육</td><td>전 주민</td><td>1월 ~ 12월(10개월)<br />월 4회</td></tr>
-                <tr><td>트래킹</td><td>장애인의 건강 증진과 사회성 향상을 위한 프로그램</td><td>장애인</td><td>3월 ~ 12월(10개월)<br />월 4회</td></tr>
-                <tr><td>종이접기교실</td><td>정서를 안정시키고 성취감을 느끼며 자신감을 회복하기 위한 프로그램</td><td>장애인</td><td>1월 ~ 12월(10개월)<br />월 4회</td></tr>
-                <tr><td>체험홈</td><td>자립의지가 강한 장애인에게 자립생활을 위한 체험 프로그램 운영</td><td>자립 의지가 강한 장애인</td><td>수시</td></tr>
-              </tbody>
-            </table>
+
+          <p class="biz-lead">함께 성장하며 한걸음씩 앞으로 나아가는 우리동구의 프로그램</p>
+
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">01</span>
+              <div class="biz-head-body">
+                <h3>프로그램 목록</h3>
+                <p>센터에서 운영하는 프로그램의 내용과 대상, 기간을 한눈에 확인하실 수 있습니다. 대상과 기간은 해마다 달라질 수 있으니 참여 전에 센터로 확인해 주세요.</p>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap prog-wrap">
+              <table class="biz-table prog-table">
+                <colgroup>
+                  <col style="width:20%" />
+                  <col style="width:43%" />
+                  <col style="width:19%" />
+                  <col style="width:18%" />
+                </colgroup>
+                <thead><tr><th scope="col">사업명</th><th scope="col">사업내용</th><th scope="col">대상</th><th scope="col">사업기간</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name">동료상담양성(심화)과정</td>
+                    <td class="c-desc">장애로 인한 억압된 감정 해소 및 자기신뢰 회복으로 동료상담가로 활동할 수 있는 동료상담가 양성교육</td>
+                    <td class="c-target"><span data-label="대상">동료상담에 관심 있는 장애인</span></td>
+                    <td class="c-period"><span data-label="사업기간">3월 ~ 10월(6개월)<br />월 4회</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">문화미디어</td>
+                    <td class="c-desc">장애인에 대한 권익활동 및 정보를 방송을 통해 대중적으로 알리고 소통함으로써 사회적 인식을 개선하는 방송미디어 교육</td>
+                    <td class="c-target"><span data-label="대상">방송미디어에 관심 있는 장애인</span></td>
+                    <td class="c-period"><span data-label="사업기간">1월 ~ 12월<br />월 4회</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">노래교실</td>
+                    <td class="c-desc">노래교실을 통한 표현능력 향상 및 상호작용능력 향상 교육</td>
+                    <td class="c-target"><span data-label="대상">장애인</span></td>
+                    <td class="c-period"><span data-label="사업기간">3월 ~ 10월<br />월 4회</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">원예교실</td>
+                    <td class="c-desc">정서지원을 위한 텃밭 가꾸기 프로그램</td>
+                    <td class="c-target"><span data-label="대상">장애인</span></td>
+                    <td class="c-period"><span data-label="사업기간">3월 ~ 10월<br />월 4회</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">오카리나 교실</td>
+                    <td class="c-desc">장애인과 비장애인이 함께 오카리나 교육을 통한 사회통합 취미활동 교육</td>
+                    <td class="c-target"><span data-label="대상">전 주민</span></td>
+                    <td class="c-period"><span data-label="사업기간">1월 ~ 12월(10개월)<br />월 4회</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">트래킹</td>
+                    <td class="c-desc">장애인의 건강 증진과 사회성 향상을 위한 프로그램</td>
+                    <td class="c-target"><span data-label="대상">장애인</span></td>
+                    <td class="c-period"><span data-label="사업기간">3월 ~ 12월(10개월)<br />월 4회</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">종이접기교실</td>
+                    <td class="c-desc">정서를 안정시키고 성취감을 느끼며 자신감을 회복하기 위한 프로그램</td>
+                    <td class="c-target"><span data-label="대상">장애인</span></td>
+                    <td class="c-period"><span data-label="사업기간">1월 ~ 12월(10개월)<br />월 4회</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">체험홈</td>
+                    <td class="c-desc">자립의지가 강한 장애인에게 자립생활을 위한 체험 프로그램 운영</td>
+                    <td class="c-target"><span data-label="대상">자립 의지가 강한 장애인</span></td>
+                    <td class="c-period"><span data-label="사업기간">수시</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <p class="note">프로그램 참여 문의 : <a href="tel:052-251-5209" style="font-weight:700; color:var(--primary-dark);">052-251-5209</a></p>
+
+          <div class="biz-contact">
+            <span class="biz-contact-label">참여 문의</span>
+            <a href="tel:052-251-5209">052-251-5209</a>
+            <span class="biz-contact-sub">프로그램 참여는 전화로 문의해 주세요.</span>
+          </div>
         </div>
       </div>
 
@@ -2502,18 +2680,58 @@
         <div class="card">
           <div class="crumb">프로그램안내 · <b>자조모임</b></div>
           <div class="card-head"><h2>자조모임 안내</h2></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>사업명</th><th>사업목적</th></tr></thead>
-              <tbody>
-                <tr><td>문화예술자조모임 (씨앗)</td><td>다양한 문화체험 자조모임</td></tr>
-                <tr><td>정서지원자조모임 (하모니)</td><td>음악활동을 통한 사회성 향상 및 자존감 향상 자조모임</td></tr>
-                <tr><td>정책개선자조모임 (자명종)</td><td>지역 또는 사회적으로 장애인을 위해 변화가 필요한 사안을 개선하기 위한 정책개선 자조모임</td></tr>
-                <tr><td>쇼다운 자조모임 (동심)</td><td>쇼다운 체육활동 자조모임</td></tr>
-                <tr><td>E-SPORTS자조모임 (신나라 e스포츠)</td><td>지적능력 향상과 건강증진을 위한 인터넷 스포츠 자조모임</td></tr>
-                <tr><td>원예교실자조모임 (예원)</td><td>원예교실 자조모임</td></tr>
-              </tbody>
-            </table>
+
+          <p class="biz-lead">비슷한 관심과 경험을 가진 당사자들이 모여 서로 지지하고 함께 활동하는 모임입니다.</p>
+
+          <div class="biz-sec">
+            <div class="biz-head">
+              <span class="biz-num" aria-hidden="true">01</span>
+              <div class="biz-head-body">
+                <h3>자조모임 목록</h3>
+                <p>모임 이름 옆의 작은 이름표는 모임에서 함께 쓰는 별칭입니다. 참여를 원하시면 센터로 문의해 주세요.</p>
+              </div>
+            </div>
+            <div class="table-wrap biz-wrap prog-wrap">
+              <table class="biz-table prog-table prog-table--group">
+                <colgroup>
+                  <col style="width:30%" />
+                  <col style="width:70%" />
+                </colgroup>
+                <thead><tr><th scope="col">사업명</th><th scope="col">사업목적</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name">문화예술자조모임<span class="prog-tag">씨앗</span></td>
+                    <td class="c-desc"><span data-label="사업목적">다양한 문화체험 자조모임</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">정서지원자조모임<span class="prog-tag">하모니</span></td>
+                    <td class="c-desc"><span data-label="사업목적">음악활동을 통한 사회성 향상 및 자존감 향상 자조모임</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">정책개선자조모임<span class="prog-tag">자명종</span></td>
+                    <td class="c-desc"><span data-label="사업목적">지역 또는 사회적으로 장애인을 위해 변화가 필요한 사안을 개선하기 위한 정책개선 자조모임</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">쇼다운 자조모임<span class="prog-tag">동심</span></td>
+                    <td class="c-desc"><span data-label="사업목적">쇼다운 체육활동 자조모임</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">E-SPORTS자조모임<span class="prog-tag">신나라 e스포츠</span></td>
+                    <td class="c-desc"><span data-label="사업목적">지적능력 향상과 건강증진을 위한 인터넷 스포츠 자조모임</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c-name">원예교실자조모임<span class="prog-tag">예원</span></td>
+                    <td class="c-desc"><span data-label="사업목적">원예교실 자조모임</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="biz-contact">
+            <span class="biz-contact-label">자조모임 문의</span>
+            <a href="tel:052-251-5209">052-251-5209</a>
+            <span class="biz-contact-sub">모임 참여는 전화로 문의해 주세요.</span>
           </div>
         </div>
       </div>
