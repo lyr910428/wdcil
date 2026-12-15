@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>우리동구장애인자립생활센터</title>
+  <link rel="icon" type="image/jpeg" href="./assets/logo.jpg" />
+  <link rel="apple-touch-icon" href="./assets/logo.jpg" />
   <style>
     :root {
       --bg: #ffffff;
@@ -114,14 +116,11 @@
       border: none;
       padding: 0;
     }
-    .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      display: grid;
-      place-items: center;
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      display: block;
       flex-shrink: 0;
     }
     .brand small {
@@ -1166,6 +1165,9 @@
     .to-top.show { display: block; }
 
     @media (max-width: 560px) {
+      .brand { gap: 8px; font-size: 16.5px; }
+      .brand-logo { width: 38px; height: 38px; }
+      .brand small { font-size: 10px; }
       .topbar { font-size: 11.5px; }
       .topbar-mail { gap: 6px; }
       .topbar-admin { padding: 1px 8px; font-size: 11px; }
@@ -1192,14 +1194,7 @@
   <header>
     <div class="header-inner">
       <button type="button" class="brand" onclick="switchTab('home')" aria-label="홈으로">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-        </div>
+        <img class="brand-logo" src="./assets/logo.jpg" alt="" width="46" height="46" decoding="async" />
         <div>
           우리동구장애인자립생활센터
           <small>Ulsan Dong-gu Center for Independent Living</small>

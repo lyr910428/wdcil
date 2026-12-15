@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
 <title>홈페이지 관리자 · 우리동구장애인자립생활센터</title>
+<link rel="icon" type="image/jpeg" href="./assets/logo.jpg" />
 <style>
   :root {
     --primary: #ea580c;
@@ -36,10 +37,8 @@
   }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand .mark {
-    width: 38px; height: 38px; border-radius: 10px;
-    display: grid; place-items: center;
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: #fff; font-size: 18px; font-weight: 800;
+    width: 38px; height: 38px;
+    display: block; object-fit: contain; flex-shrink: 0;
   }
   .brand b { display: block; font-size: 16px; letter-spacing: -.01em; }
   .brand small { display: block; font-size: 11.5px; color: var(--muted); }
@@ -185,7 +184,7 @@
   @media (max-width: 560px) {
     .top { padding: 10px 12px; gap: 8px; }
     .brand { gap: 8px; min-width: 0; }
-    .brand .mark { width: 32px; height: 32px; font-size: 16px; border-radius: 8px; }
+    .brand .mark { width: 32px; height: 32px; }
     .brand b { font-size: 15px; white-space: nowrap; }
     .brand small { display: none; }
     .brand > div { min-width: 0; }
@@ -204,7 +203,7 @@
 
 <header class="top">
   <div class="brand">
-    <span class="mark">관</span>
+    <img class="mark" src="./assets/logo.jpg" alt="" width="38" height="38" />
     <div>
       <b>홈페이지 관리자</b>
       <small>우리동구장애인자립생활센터</small>
