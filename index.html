@@ -4506,7 +4506,7 @@
       document.body.style.overflow = 'hidden';
       // 간편모드: 게시물을 열었다고 바로 읽지 않습니다.
       // 모달 상단의 '🔊 본문 읽어주기'를 눌렀을 때만 읽으므로, 열린 시점에는 읽던 낭독만 멈춥니다.
-      if (easySpeechSupported()) stopEasySpeech(false);
+      if (EASY.speaking) stopEasySpeech(false);
       MODAL_TTS.used = false;
       MODAL_TTS.total = 0;
       MODAL_TTS.idx = -1;
@@ -5506,6 +5506,12 @@
       if (announceIt) {
         if (modalIsOpen()) easyAnnounce('게시물 낭독을 멈췄습니다.', '낭독 멈춤');
         else easyAnnounce('화면 읽어주기를 멈췄습니다.', '읽기 멈춤');
+      } else {
+        // 알리지 않고 멈출 때(모달 닫기·탭 이동)는 남아 있는 낭독 안내 문구를 지웁니다.
+        const note = document.getElementById('easyNote');
+        if (note) note.textContent = '';
+        const live = document.getElementById('easyStatus');
+        if (live) live.textContent = '';
       }
     }
     function startEasySpeech() {
