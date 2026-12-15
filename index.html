@@ -57,6 +57,30 @@
       align-items: center;
       flex-wrap: wrap;
     }
+    .topbar-mail {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .topbar-admin {
+      display: inline-block;
+      padding: 2px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .topbar-admin:hover,
+    .topbar-admin:focus-visible {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.8);
+    }
 
     /* Header & Nav */
     header {
@@ -1143,6 +1167,8 @@
 
     @media (max-width: 560px) {
       .topbar { font-size: 11.5px; }
+      .topbar-mail { gap: 6px; }
+      .topbar-admin { padding: 1px 8px; font-size: 11px; }
       .hero { padding: 26px 20px; }
       .kv-row { grid-template-columns: 86px 1fr; }
       .post-row .num { display: none; }
@@ -1155,7 +1181,10 @@
       <div>우리동구장애인자립생활센터 · 평일 09:00 ~ 18:00 (토·일·공휴일 휴무)</div>
       <div class="topbar-contact">
         <a href="tel:052-251-5209">📞 052-251-5209</a>
-        <a href="mailto:wdil5209@hanmail.net">✉️ wdil5209@hanmail.net</a>
+        <span class="topbar-mail">
+          <a href="mailto:wdil5209@hanmail.net">✉️ wdil5209@hanmail.net</a>
+          <a href="./admin.html" class="topbar-admin" title="관리자 페이지" aria-label="관리자 페이지 열기">admin</a>
+        </span>
       </div>
     </div>
   </div>
