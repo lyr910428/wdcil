@@ -1948,8 +1948,8 @@
       transform: translateX(-50%);
       width: min(880px, var(--modal-w, 100%));
       max-width: var(--modal-w, 100vw);
-      max-height: 92dvh;
       max-height: 92vh;
+      max-height: 92dvh;
       background: var(--surface);
       border-radius: 18px 18px 0 0;
       display: flex;
@@ -1967,6 +1967,7 @@
         bottom: auto;
         transform: translate(-50%, -50%);
         max-height: 86vh;
+        max-height: 86dvh;
         border-radius: 18px;
       }
       @keyframes sheetUp {
@@ -2030,11 +2031,15 @@
     .modal-tts-btn[disabled] { opacity: 0.45; cursor: default; }
     .modal-tts-status { font-size: 14px; font-weight: 700; color: #9a3412; }
     .modal-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       max-width: 100%;
       padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
     .modal-scroll .post-body table {
       display: block;
@@ -2042,6 +2047,35 @@
       overflow-x: auto;
     }
     .modal-scroll .post-body img { max-width: 100%; height: auto; }
+    /* 모달이 하나라도 열려 있는 동안 배경(문서) 스크롤을 잠급니다.
+       PC 브라우저·모바일 브라우저·인앱 웹뷰에서 모두 배경이 따라 움직이지 않도록
+       body를 고정(position: fixed)하고 스크롤 위치만큼 위로 당겨 둡니다. */
+    html.scroll-locked,
+    html.scroll-locked body {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+    html.scroll-locked body {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      padding-right: var(--scroll-lock-sbw, 0px);
+    }
+    /* 배경(스크림) 위에서 터치·휠을 굴려도 문서가 따라 움직이지 않게 합니다. */
+    .modal-scrim,
+    .smap-scrim,
+    .auth-scrim {
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+    /* 모달 안쪽 스크롤 영역: 끝에 닿아도 배경으로 스크롤이 넘어가지 않습니다. */
+    .smap-body,
+    .auth-body {
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
     .post-head h2 {
       margin: 0 0 8px;
       font-size: clamp(19px, 3vw, 24px);
@@ -2204,8 +2238,8 @@
       transform: translateX(-50%);
       width: min(920px, 100%);
       max-width: 100vw;
-      max-height: 92dvh;
       max-height: 92vh;
+      max-height: 92dvh;
       background: var(--surface);
       border-radius: 20px 20px 0 0;
       display: flex;
@@ -2219,6 +2253,7 @@
         bottom: auto;
         transform: translate(-50%, -50%);
         max-height: 90vh;
+        max-height: 90dvh;
         border-radius: 20px;
       }
     }
@@ -2335,7 +2370,7 @@
     .smap-foot .smap-link { width: auto; font-size: 12.5px; padding: 6px 9px; }
     .smap-foot .smap-admin { color: var(--primary-dark); font-weight: 800; }
     @media (max-width: 560px) {
-      .smap-panel { border-radius: 16px 16px 0 0; max-height: 94dvh; max-height: 94vh; }
+      .smap-panel { border-radius: 16px 16px 0 0; max-height: 94vh; max-height: 94dvh; }
       .smap-bar { padding: 12px 14px 10px; border-radius: 16px 16px 0 0; }
       .smap-bar h2 { font-size: 17px; }
       .smap-x { padding: 6px 10px; font-size: 12.5px; }
@@ -2394,8 +2429,8 @@
       transform: translateX(-50%);
       width: min(460px, 100%);
       max-width: 100vw;
-      max-height: 92dvh;
       max-height: 92vh;
+      max-height: 92dvh;
       background: var(--surface);
       border-radius: 20px 20px 0 0;
       display: flex;
@@ -2410,6 +2445,7 @@
         transform: translate(-50%, -50%);
         width: min(520px, 100%);
         max-height: 88vh;
+        max-height: 88dvh;
         border-radius: 20px;
       }
     }
@@ -2609,7 +2645,7 @@
       line-height: 1.55;
     }
     @media (max-width: 560px) {
-      .auth-panel { border-radius: 16px 16px 0 0; max-height: 94dvh; max-height: 94vh; }
+      .auth-panel { border-radius: 16px 16px 0 0; max-height: 94vh; max-height: 94dvh; }
       .auth-bar { padding: 12px 14px 10px; border-radius: 16px 16px 0 0; }
       .auth-bar h2 { font-size: 17px; }
       .auth-x { padding: 6px 10px; font-size: 12.5px; }
@@ -5427,6 +5463,66 @@
       gotoPanel('info', 'gallery');
     }
 
+    /* ---------- 모달 배경 스크롤 잠금 ---------- */
+    /* 게시물/사이트맵/로그인/사진 창 중 하나라도 열려 있으면 배경 문서를 잠그고,
+       모두 닫혔을 때만 잠금을 풀어 보던 위치로 정확히 돌아옵니다.
+       (한 창에서 다른 창으로 넘어갈 때는 잠금을 유지해 화면이 튀지 않습니다.) */
+    const SCROLL_LOCK = { savedX: 0, savedY: 0, locked: false };
+    const OVERLAY_OPEN_SELECTOR = '#modal.open, #sitemap.open, #authModal.open, #lightbox.open';
+    const MODAL_SCROLL_SELECTOR = '.modal-scroll, .smap-body, .auth-body';
+
+    function anyOverlayOpen() {
+      return !!document.querySelector(OVERLAY_OPEN_SELECTOR);
+    }
+    function scrollLockApply() {
+      if (SCROLL_LOCK.locked) return;
+      const y = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+      const x = Math.max(0, window.pageXOffset || document.documentElement.scrollLeft || 0);
+      SCROLL_LOCK.savedY = y;
+      SCROLL_LOCK.savedX = x;
+      // PC에서 스크롤바가 사라지며 화면이 옆으로 밀리지 않도록 그 폭만큼 채워 둡니다.
+      const sbw = Math.max(0, Math.round(window.innerWidth - document.documentElement.clientWidth));
+      document.documentElement.style.setProperty('--scroll-lock-sbw', sbw + 'px');
+      document.body.style.top = (-y) + 'px';
+      document.documentElement.classList.add('scroll-locked');
+      SCROLL_LOCK.locked = true;
+      bindModalScrollGuard(true);
+    }
+    function scrollLockRelease() {
+      if (!SCROLL_LOCK.locked) return;
+      const x = SCROLL_LOCK.savedX;
+      const y = SCROLL_LOCK.savedY;
+      document.documentElement.classList.remove('scroll-locked');
+      document.body.style.top = '';
+      SCROLL_LOCK.locked = false;
+      bindModalScrollGuard(false);
+      window.scrollTo(x, y);
+      // 일부 브라우저는 고정을 푼 직후의 이동을 놓치므로 한 번 더 맞춥니다.
+      requestAnimationFrame(() => {
+        if (SCROLL_LOCK.locked) return;
+        if (Math.abs((window.pageYOffset || 0) - y) > 1) window.scrollTo(x, y);
+      });
+    }
+    /* 열린 창의 실제 상태만 보고 잠금/해제를 맞춥니다. (호출 순서에 상관없이 안전) */
+    function syncScrollLock() {
+      if (anyOverlayOpen()) scrollLockApply();
+      else scrollLockRelease();
+    }
+    /* 배경(스크림)이나 모달 바깥에서 굴린 휠·터치가 문서를 움직이지 않게 막습니다.
+       모달 안쪽 스크롤 영역에서는 그대로 스크롤되도록 건드리지 않습니다.
+       (잠금 중에만 붙여서 평소 페이지 스크롤에는 영향이 없습니다.) */
+    function modalScrollGuard(e) {
+      if (!SCROLL_LOCK.locked) return;
+      const t = e.target;
+      if (t && t.closest && t.closest(MODAL_SCROLL_SELECTOR)) return;
+      e.preventDefault();
+    }
+    function bindModalScrollGuard(on) {
+      const fn = on ? 'addEventListener' : 'removeEventListener';
+      document[fn]('wheel', modalScrollGuard, { passive: false });
+      document[fn]('touchmove', modalScrollGuard, { passive: false });
+    }
+
     /* ---------- post modal ---------- */
     function openPost(key, id) {
       const p = (DATA.posts[key] || []).find(x => x.id === id);
@@ -5501,7 +5597,7 @@
       m.classList.add('open');
       m.setAttribute('aria-hidden', 'false');
       document.getElementById('modalBody').scrollTop = 0;
-      document.body.style.overflow = 'hidden';
+      syncScrollLock();
       // 간편모드: 게시물을 열었다고 바로 읽지 않습니다.
       // 모달 상단의 '🔊 본문 읽어주기'를 눌렀을 때만 읽으므로, 열린 시점에는 읽던 낭독만 멈춥니다.
       if (EASY.speaking) stopEasySpeech(false);
@@ -5517,7 +5613,7 @@
       if (easySpeechSupported()) stopEasySpeech(false);
       m.classList.remove('open');
       m.setAttribute('aria-hidden', 'true');
-      if (!document.getElementById('lightbox').classList.contains('open')) document.body.style.overflow = '';
+      syncScrollLock();
       updateModalTtsUI();
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
@@ -5528,7 +5624,7 @@
       if (!s || s.classList.contains('open')) return;
       s.classList.add('open');
       s.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+      syncScrollLock();
       const body = document.getElementById('smapBody');
       if (body) body.scrollTop = 0;
       const x = document.getElementById('smapClose');
@@ -5539,10 +5635,7 @@
       if (!s || !s.classList.contains('open')) return;
       s.classList.remove('open');
       s.setAttribute('aria-hidden', 'true');
-      const m = document.getElementById('modal');
-      const lb = document.getElementById('lightbox');
-      const layerOpen = (m && m.classList.contains('open')) || (lb && lb.classList.contains('open'));
-      if (!layerOpen) document.body.style.overflow = '';
+      syncScrollLock();
     }
     function goFromSitemap(tabId, subPanelId) {
       closeSitemap();
@@ -5649,7 +5742,7 @@
       fitToViewport();
       document.getElementById('lightbox').classList.add('open');
       document.getElementById('lightbox').setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+      syncScrollLock();
       lbShow();
     }
     function lbShow() {
@@ -5669,7 +5762,7 @@
       document.getElementById('lightbox').classList.remove('open');
       document.getElementById('lightbox').setAttribute('aria-hidden', 'true');
       document.getElementById('lbImg').src = '';
-      if (!document.getElementById('modal').classList.contains('open')) document.body.style.overflow = '';
+      syncScrollLock();
     }
     document.addEventListener('keydown', e => {
       if (!document.getElementById('lightbox').classList.contains('open')) return;
@@ -6002,7 +6095,7 @@
       if (!m) return;
       m.classList.add('open');
       m.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+      syncScrollLock();
       setAuthTab(tab === 'signup' ? 'signup' : 'login');
     }
 
@@ -6011,12 +6104,7 @@
       if (!m || !m.classList.contains('open')) return;
       m.classList.remove('open');
       m.setAttribute('aria-hidden', 'true');
-      const sm = document.getElementById('sitemap');
-      const mo = document.getElementById('modal');
-      const lb = document.getElementById('lightbox');
-      const stillOpen = (sm && sm.classList.contains('open')) ||
-        (mo && mo.classList.contains('open')) || (lb && lb.classList.contains('open'));
-      if (!stillOpen) document.body.style.overflow = '';
+      syncScrollLock();
     }
 
     function submitLogin(ev) {
