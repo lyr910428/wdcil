@@ -680,15 +680,30 @@
       .quick-deco { width: 88px; height: 88px; right: -10px; bottom: -12px; }
     }
 
-    /* Two column home notices + contact */
+    /* Two column home notices + news (1:1) */
     .home-split {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
       gap: 16px;
       margin-bottom: 24px;
     }
+    .home-split > .card {
+      display: flex;
+      flex-direction: column;
+    }
+    .home-split > .card > #home-notices,
+    .home-split > .card > #home-news { flex: 1 1 auto; }
+    .home-split .notice-list { display: flex; flex-direction: column; height: 100%; }
+    /* 제목이 한 줄을 넘으면 말줄임(…)으로 끝나게 한다 (flex 안에서도 동작하도록 안쪽 span이 자른다) */
+    .notice-title > .notice-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     @media (max-width: 760px) {
-      .home-split { grid-template-columns: 1fr; }
+      .home-split { grid-template-columns: minmax(0, 1fr); }
     }
 
     .card {
@@ -3727,27 +3742,10 @@
 
         <div class="card">
           <div class="card-head">
-            <h2>이용 · 상담 안내</h2>
-            <button type="button" class="more-link" onclick="switchTab('location')">지도·교통 →</button>
+            <h2>최근 복지뉴스</h2>
+            <button type="button" class="more-link" onclick="switchTab('community','news')">전체보기 →</button>
           </div>
-          <div class="kv-list">
-            <div class="kv-row">
-              <span class="kv-label">대표전화</span>
-              <span><a href="tel:052-251-5209"><strong>052-251-5209</strong></a></span>
-            </div>
-            <div class="kv-row">
-              <span class="kv-label">팩스</span>
-              <span>052-251-5208</span>
-            </div>
-            <div class="kv-row">
-              <span class="kv-label">운영시간</span>
-              <span>평일 09:00 ~ 18:00 (토·일·공휴일 휴무)</span>
-            </div>
-            <div class="kv-row">
-              <span class="kv-label">위치</span>
-              <span>울산광역시 동구 진성1길 3, 1층<br /><small style="color:var(--text-muted)">동울산우체국 뒤편 골목 약 1분 거리</small></span>
-            </div>
-          </div>
+          <div id="home-news"></div>
         </div>
       </div>
 
@@ -5740,14 +5738,25 @@
     }
 
     /* ---------- home ---------- */
-    function renderHome() {
-      const recent = (DATA.posts.notice || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5);
-      const host = document.getElementById('home-notices');
-      host.innerHTML = '<ul class="notice-list">' + recent.map((p, i) =>
-        '<li><button type="button" class="notice-item" onclick="openPost(\'notice\',' + p.id + ')">' +
-        '<span class="notice-title">' + (p.is_notice || i === 0 ? '<span class="badge-hot">' + (p.is_notice ? '공지' : (p.cat || '안내')) + '</span>' : '') + esc(p.title) + '</span>' +
+    /* 홈 좌우 카드(최근 공지사항 · 최근 복지뉴스)가 같은 모양이 되도록 목록 HTML을 한 곳에서 만든다. */
+    function homePostList(key, fallbackBadge) {
+      const recent = (DATA.posts[key] || []).slice()
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+        .slice(0, 5);
+      if (!recent.length) {
+        return '<ul class="notice-list"><li><span class="notice-item"><span class="notice-title">등록된 글이 없습니다.</span></span></li></ul>';
+      }
+      return '<ul class="notice-list">' + recent.map((p, i) =>
+        '<li><button type="button" class="notice-item" onclick="openPost(\'' + key + '\',' + p.id + ')">' +
+        '<span class="notice-title">' + (p.is_notice || i === 0 ? '<span class="badge-hot">' + (p.is_notice ? '공지' : (p.cat || fallbackBadge)) + '</span>' : '') + '<span class="notice-text">' + esc(p.title) + '</span></span>' +
         '<span class="notice-date">' + esc(fmtDate(p.date)) + '</span></button></li>'
       ).join('') + '</ul>';
+    }
+    function renderHome() {
+      const host = document.getElementById('home-notices');
+      host.innerHTML = homePostList('notice', '안내');
+      const newsHost = document.getElementById('home-news');
+      if (newsHost) newsHost.innerHTML = homePostList('news', '뉴스');
 
       const g = DATA.gallery.filter(x => x.thumb).slice(0, 4);
       document.getElementById('home-gallery').innerHTML = g.map(x =>
