@@ -140,6 +140,8 @@
   .badge.new { background: var(--primary-soft); color: var(--primary-dark); }
   .badge.edit { background: #eff6ff; color: #1d4ed8; }
   .badge.del { background: #fef2f2; color: var(--err); }
+  .badge.on { background: #dcfce7; color: var(--ok); }
+  .badge.off { background: #f3f4f6; color: var(--muted); }
   .item.thumb-row { align-items: center; }
   .thumb-sm {
     width: 58px; height: 58px; border-radius: 8px; object-fit: cover;
@@ -357,6 +359,7 @@
       <button type="button" class="tab active" data-tab="posts">게시글 관리</button>
       <button type="button" class="tab" data-tab="gallery">활동갤러리 관리</button>
       <button type="button" class="tab" data-tab="sched">이달의 소식(일정) 관리</button>
+      <button type="button" class="tab" data-tab="popup">📢 팝업 관리</button>
     </nav>
 
     <!-- 게시글 -->
@@ -454,6 +457,46 @@
       </div>
     </section>
 
+    <!-- 팝업 -->
+    <section class="pane" id="pane-popup">
+      <div class="card">
+        <div class="row between">
+          <h2>팝업 목록</h2>
+          <button type="button" class="btn sm" id="newPopupBtn">+ 새 팝업 만들기</button>
+        </div>
+        <p class="lead">켜 둔 팝업은 홈페이지 첫 화면에 뜹니다. 노출 기간을 비우면 기간 제한 없이 표시됩니다.</p>
+        <div class="note-line" id="ppCount"></div>
+        <div id="ppList" class="list"></div>
+      </div>
+
+      <div class="card" id="popupFormCard">
+        <h2 id="popupFormTitle">새 팝업 만들기</h2>
+        <form id="popupForm" autocomplete="off">
+          <label class="fl">제목<input id="pp_title" class="inp" placeholder="예: 2027년 프로그램 참가자 모집" /></label>
+          <label class="fl">내용 문구
+            <textarea id="pp_body" class="inp" rows="4" placeholder="팝업에 보일 안내 문구를 적어 주세요. 빈 줄로 문단을 나눌 수 있습니다."></textarea>
+          </label>
+          <label class="fl">포스터 이미지 (선택)
+            <input type="file" id="pp_image" class="inp file" accept="image/*" />
+          </label>
+          <p class="mini">긴 변 1200px JPEG로 자동 압축되어 올라갑니다. JPG·PNG 파일을 권장합니다.</p>
+          <div id="pp_preview" class="thumbs"></div>
+          <div class="grid2">
+            <label class="fl">연결 링크 URL (선택)<input id="pp_link" class="inp" inputmode="url" placeholder="https://..." /></label>
+            <label class="fl">버튼 문구 (선택)<input id="pp_label" class="inp" placeholder="자세히 보기" /></label>
+            <label class="fl">노출 시작일 (선택)<input type="date" id="pp_start" class="inp" /></label>
+            <label class="fl">노출 종료일 (선택)<input type="date" id="pp_end" class="inp" /></label>
+          </div>
+          <label class="chk"><input type="checkbox" id="pp_active" checked /> 홈페이지에 지금 켜기</label>
+          <div class="row right">
+            <button type="submit" class="btn primary" id="pp_save">저장하고 반영하기</button>
+            <button type="button" class="btn" id="pp_cancel" hidden>수정 취소</button>
+          </div>
+          <p class="status" id="pp_status"></p>
+        </form>
+      </div>
+    </section>
+
     <p class="mini" style="margin:6px 2px 0;">
       이 페이지는 검색에 나오지 않도록 설정되어 있습니다. 주소(/admin.html)를 아는 사람은 접속할 수 있으니
       토큰은 이 기기에만 보관하시고, 작업이 끝나면 <b>연결 해제</b>를 눌러도 됩니다(다시 연결은 30초).
@@ -473,7 +516,8 @@
     repo: 'wdcil',
     branch: 'main',
     api: 'https://api.github.com',
-    updatesPath: 'data/updates.json'
+    updatesPath: 'data/updates.json',
+    popupsPath: 'data/popups.json'
   };
   const LS_KEY = 'wdcil.admin.token';
   const SAVED_ID_KEY = 'wdcil.admin.savedId';
@@ -598,6 +642,8 @@
     token: '',
     updates: null,
     updatesSha: null,
+    popups: null,
+    popupsSha: null,
     base: null,
     baseError: '',
     busy: false,
@@ -607,7 +653,10 @@
     postLimit: 40,
     galQuery: '',
     galLimit: 30,
-    editing: { post: null, gallery: null, postPhotos: [], galPhotos: [], galKeep: [] }
+    editing: {
+      post: null, gallery: null, postPhotos: [], galPhotos: [], galKeep: [],
+      popup: null, popupFile: null, popupImage: ''
+    }
   };
 
   /* ============ 작은 도구들 ============ */
@@ -805,6 +854,35 @@
       }
     }
   }
+  /* ============ 팝업 저장 파일(data/popups.json) ============ */
+  function emptyPopups() {
+    return { version: 1, seq: 0, updatedAt: null, popups: [] };
+  }
+  function normalizePopups(o) {
+    const d = emptyPopups();
+    if (!o || typeof o !== 'object') return d;
+    return {
+      version: o.version || 1,
+      seq: Number(o.seq) || 0,
+      updatedAt: o.updatedAt || null,
+      popups: Array.isArray(o.popups) ? o.popups.filter(p => p && typeof p === 'object') : []
+    };
+  }
+  async function loadPopups(silent) {
+    try {
+      const f = await getTextFile(CFG.popupsPath);
+      STATE.popups = normalizePopups(JSON.parse(f.text));
+      STATE.popupsSha = f.sha;
+    } catch (e) {
+      if (e && e.status === 404) {
+        STATE.popups = emptyPopups();
+        STATE.popupsSha = null;
+        if (!silent) toast('팝업 저장 파일이 없어 새로 만듭니다. 첫 저장 때 자동으로 생깁니다.', 'ok');
+      } else {
+        throw e;
+      }
+    }
+  }
   function extractBase(html) {
     let m = html.match(/<script[^>]*id="site-data"[^>]*>([\s\S]*?)<\/script>/);
     if (m) return JSON.parse(m[1]);
@@ -831,12 +909,12 @@
   async function loadAll() {
     setPill('busy', '불러오는 중');
     try {
-      await Promise.all([loadUpdates(true), loadBase()]);
+      await Promise.all([loadUpdates(true), loadPopups(true), loadBase()]);
       if (!STATE.base) {
         toast('기존 글 목록을 불러오지 못했습니다. 새 글 등록은 그대로 쓸 수 있습니다. (' + STATE.baseError + ')', 'err');
       } else {
         const ds = STATE.updates.deletedPostKeys.length;
-        toast('불러왔습니다 · 새 글 ' + STATE.updates.posts.length + '개 · 숨긴 글 ' + ds + '개 · 일정 ' + STATE.updates.schedules.length + '개', 'ok');
+        toast('불러왔습니다 · 새 글 ' + STATE.updates.posts.length + '개 · 숨긴 글 ' + ds + '개 · 일정 ' + STATE.updates.schedules.length + '개 · 팝업 ' + ((STATE.popups && STATE.popups.popups.length) || 0) + '개', 'ok');
         setPill('ok', '연결됨');
       }
       STATE.postLimit = 40;
@@ -845,6 +923,7 @@
       renderPosts();
       renderGalleryList();
       renderSchedules();
+      renderPopups();
     } catch (e) {
       setPill('err', '연결 실패');
       toast(connErrorText(e), 'err');
@@ -1133,8 +1212,8 @@
     const stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     return 'assets/uploads/' + ym + '/' + stamp + '.jpg';
   }
-  async function uploadImage(file) {
-    const blob = await compressImage(file);
+  async function uploadImage(file, maxSide) {
+    const blob = await compressImage(file, maxSide || 1000);
     const path = uploadPath();
     const buf = await blob.arrayBuffer();
     await putBinaryFile(path, abToB64(buf), '관리자: 사진 업로드 ' + path.split('/').pop());
@@ -1166,7 +1245,7 @@
   }
   function setBusy(on) {
     STATE.busy = on;
-    ['pf_save', 'gf_save', 'sf_add', 'connectBtn'].forEach(id => { const b = $(id); if (b) b.disabled = on; });
+    ['pf_save', 'gf_save', 'sf_add', 'pp_save', 'connectBtn'].forEach(id => { const b = $(id); if (b) b.disabled = on; });
     if (on) setPill('busy', '저장 중');
     else if (STATE.token) setPill('ok', '연결됨');
   }
@@ -1387,6 +1466,217 @@
     }
   }
 
+  /* ============ 팝업 관리 ============ */
+  function popupsList() {
+    if (!STATE.popups || !Array.isArray(STATE.popups.popups)) return [];
+    return STATE.popups.popups.filter(p => p && typeof p === 'object');
+  }
+  function findPopup(id) {
+    return popupsList().find(p => String(p.id) === String(id)) || null;
+  }
+  function popupPeriodText(p) {
+    const s = String((p && p.startDate) || '').slice(0, 10);
+    const e = String((p && p.endDate) || '').slice(0, 10);
+    if (!s && !e) return '기간 제한 없음';
+    return (s || '시작일 없음') + ' ~ ' + (e || '종료일 없음');
+  }
+  function renderPopups() {
+    const host = $('ppList');
+    const list = popupsList().slice()
+      .sort((a, b) => (Number(b.seq) || 0) - (Number(a.seq) || 0));
+    const onCount = list.filter(p => p.active === true).length;
+    $('ppCount').textContent = '전체 ' + list.length + '건 · 켜짐 ' + onCount + '건';
+    if (!list.length) {
+      host.innerHTML = '<div class="empty">등록된 팝업이 없습니다. “+ 새 팝업 만들기”로 첫 팝업을 만들어 보세요.</div>';
+      return;
+    }
+    host.innerHTML = list.map(p => {
+      const on = p.active === true;
+      const thumb = p.image
+        ? '<div class="thumb-sm"><img src="' + esc(p.image) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;" /></div>'
+        : '<div class="thumb-sm">포스터</div>';
+      const meta = [popupPeriodText(p), p.linkUrl ? '링그 있음' : '', on ? '홈페이지에 노출 중' : '꺼져 있음'].filter(Boolean).join(' · ');
+      return '<div class="item thumb-row">' +
+        thumb +
+        '<div class="item-main">' +
+          '<div class="item-title"><span class="badge ' + (on ? 'on' : 'off') + '">' + (on ? '켜짐' : '꺼짐') + '</span>' + esc(p.title || '(제목 없음)') + '</div>' +
+          '<div class="item-meta">' + esc(meta) + '</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button type="button" class="btn sm" data-act="pp-toggle" data-id="' + esc(p.id) + '">' + (on ? '끄기' : '켜기') + '</button>' +
+          '<button type="button" class="btn sm" data-act="pp-edit" data-id="' + esc(p.id) + '">수정</button>' +
+          '<button type="button" class="btn sm danger" data-act="pp-del" data-id="' + esc(p.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function renderPopupPreview() {
+    const host = $('pp_preview');
+    const file = STATE.editing.popupFile;
+    const existing = STATE.editing.popupImage || '';
+    let html = '';
+    if (file) {
+      html += '<div class="ph"><img src="' + URL.createObjectURL(file) + '" alt="" /><span class="lab">새 포스터</span></div>';
+    }
+    if (existing) {
+      html += '<div class="ph"><img src="' + esc(existing) + '" alt="" />' +
+        '<button type="button" class="x" data-act="pp-img-remove" title="저장된 포스터 빼기">×</button>' +
+        '<span class="lab">저장된 포스터</span></div>';
+    }
+    host.innerHTML = html;
+  }
+  function startPopupEdit(id) {
+    const p = id ? findPopup(id) : null;
+    STATE.editing.popup = p ? String(p.id) : null;
+    STATE.editing.popupFile = null;
+    STATE.editing.popupImage = p ? String(p.image || '') : '';
+    $('popupFormTitle').textContent = p ? '팝업 수정' : '새 팝업 만들기';
+    $('pp_title').value = p ? String(p.title || '') : '';
+    $('pp_body').value = p ? String(p.body || '') : '';
+    $('pp_link').value = p ? String(p.linkUrl || '') : '';
+    $('pp_label').value = p ? String(p.linkLabel || '') : '';
+    $('pp_start').value = p ? String(p.startDate || '').slice(0, 10) : '';
+    $('pp_end').value = p ? String(p.endDate || '').slice(0, 10) : '';
+    $('pp_active').checked = p ? (p.active === true) : true;
+    $('pp_image').value = '';
+    renderPopupPreview();
+    $('pp_cancel').hidden = !p;
+    $('pp_status').textContent = '';
+    $('pp_status').className = 'status';
+    if (p) $('popupFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function collectPopupImage() {
+    const input = $('pp_image');
+    STATE.editing.popupFile = Array.prototype.slice.call(input.files || [])[0] || null;
+    renderPopupPreview();
+  }
+  async function savePopup(ev) {
+    ev.preventDefault();
+    if (STATE.busy) return;
+    const title = $('pp_title').value.trim();
+    if (!title) { toast('팝업 제목을 입력해 주세요.', 'err'); $('pp_title').focus(); return; }
+    const body = $('pp_body').value.trim();
+    const linkUrl = $('pp_link').value.trim();
+    if (linkUrl && !/^https?:\/\//i.test(linkUrl)) {
+      toast('연결 링그는 http:// 또는 https://로 시작하는 주소를 넣어 주세요.', 'err');
+      $('pp_link').focus();
+      return;
+    }
+    const linkLabel = $('pp_label').value.trim();
+    const startDate = $('pp_start').value || '';
+    const endDate = $('pp_end').value || '';
+    if (startDate && endDate && startDate > endDate) {
+      toast('노출 종료일이 시작일보다 빠릅니다. 날짜를 다시 골라 주세요.', 'err');
+      $('pp_end').focus();
+      return;
+    }
+    const active = $('pp_active').checked;
+    const file = STATE.editing.popupFile;
+    const status = $('pp_status');
+    const editingId = STATE.editing.popup;
+    setBusy(true);
+    try {
+      let image = STATE.editing.popupImage || '';
+      if (file) {
+        status.className = 'status';
+        status.textContent = '포스터 올리는 중…';
+        image = await uploadImage(file, 1200);
+      }
+      if (editingId) {
+        const p = findPopup(editingId);
+        if (!p) throw new Error('수정할 팝업을 찾지 못했습니다. 목록을 새로고침해 주세요.');
+        p.title = title; p.body = body; p.image = image;
+        p.linkUrl = linkUrl; p.linkLabel = linkLabel;
+        p.startDate = startDate; p.endDate = endDate; p.active = active;
+        p.updatedAt = new Date().toISOString();
+      } else {
+        STATE.popups.seq = (STATE.popups.seq || 0) + 1;
+        STATE.popups.popups.push({
+          id: 'p' + Date.now().toString(36) + STATE.popups.seq,
+          seq: STATE.popups.seq,
+          title: title, body: body, image: image,
+          linkUrl: linkUrl, linkLabel: linkLabel,
+          startDate: startDate, endDate: endDate, active: active,
+          createdAt: new Date().toISOString()
+        });
+      }
+      status.className = 'status';
+      status.textContent = '홈페이지에 반영하는 중…';
+      await publishPopups((editingId ? '관리자: 팝업 수정 - ' : '관리자: 팝업 추가 - ') + title.slice(0, 40));
+      startPopupEdit(null);
+      status.className = 'status ok';
+      status.textContent = '반영 요청 완료! 약 1~2분 뒤 홈페이지에 표시됩니다.';
+      toast('팝업을 저장했습니다. 약 1~2분 뒤 홈페이지에 반영됩니다.', 'ok');
+      renderPopups();
+    } catch (e) {
+      status.className = 'status err';
+      status.textContent = '저장하지 못했습니다: ' + ((e && e.message) || e);
+      toast('저장하지 못했습니다: ' + ((e && e.message) || e), 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function togglePopupActive(id) {
+    const p = findPopup(id);
+    if (!p) return;
+    const next = !(p.active === true);
+    p.active = next;
+    setBusy(true);
+    try {
+      await publishPopups('관리자: 팝업 ' + (next ? '켜기 - ' : '끄기 - ') + String(p.title || '').slice(0, 40));
+      toast(next ? '팝업을 켰습니다. 약 1~2분 뒤 홈페이지에 표시됩니다.' : '팝업을 꿐습니다. 약 1~2분 뒤 홈페이지에서 사라집니다.', 'ok');
+      renderPopups();
+    } catch (e) {
+      p.active = !next;
+      toast('저장하지 못했습니다: ' + ((e && e.message) || e), 'err');
+      renderPopups();
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function deletePopup(id) {
+    const p = findPopup(id);
+    if (!p) return;
+    if (!confirm('“' + (p.title || '') + '” 팝업을 삭제할까요?\n삭제하면 되돌릴 수 없습니다. 잠시 꺼 두려면 [끄기]를 쓰세요.')) return;
+    const keep = popupsList();
+    STATE.popups.popups = keep.filter(x => String(x.id) !== String(id));
+    setBusy(true);
+    try {
+      await publishPopups('관리자: 팝업 삭제 - ' + String(p.title || '').slice(0, 40));
+      toast('팝업을 삭제했습니다.', 'ok');
+      if (String(STATE.editing.popup) === String(id)) startPopupEdit(null);
+      renderPopups();
+    } catch (e) {
+      STATE.popups.popups = keep;
+      toast('삭제하지 못했습니다: ' + ((e && e.message) || e), 'err');
+      renderPopups();
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function publishPopups(message) {
+    if (!STATE.popups) STATE.popups = emptyPopups();
+    STATE.popups.updatedAt = new Date().toISOString();
+    const text = JSON.stringify(STATE.popups, null, 2) + '\n';
+    let res;
+    try {
+      res = await putTextFile(CFG.popupsPath, text, message, STATE.popupsSha);
+    } catch (e) {
+      if (e && (e.status === 409 || e.status === 422)) {
+        const f = await getTextFile(CFG.popupsPath);
+        STATE.popupsSha = f.sha;
+        res = await putTextFile(CFG.popupsPath, text, message, STATE.popupsSha);
+      } else {
+        throw e;
+      }
+    }
+    if (res && res.content && res.content.sha) STATE.popupsSha = res.content.sha;
+    if (res && res.commit && res.commit.sha) {
+      $('connInfo').textContent = CFG.owner + '/' + CFG.repo + ' · ' + CFG.branch +
+        ' · 최근 저장 ' + new Date().toLocaleString('ko-KR') + ' (' + res.commit.sha.slice(0, 7) + ')';
+    }
+  }
+
   /* ============ 이벤트 연결 ============ */
   function switchTab(tab) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1471,11 +1761,38 @@
       deleteSchedule(b.dataset.id);
     });
 
+    $('newPopupBtn').addEventListener('click', () => {
+      startPopupEdit(null);
+      $('pp_title').focus();
+      $('popupFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('pp_image').addEventListener('change', collectPopupImage);
+    $('popupForm').addEventListener('submit', savePopup);
+    $('pp_cancel').addEventListener('click', () => { startPopupEdit(null); renderPopups(); });
+    $('pp_preview').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act="pp-img-remove"]');
+      if (!b) return;
+      STATE.editing.popupImage = '';
+      $('pp_image').value = '';
+      STATE.editing.popupFile = null;
+      renderPopupPreview();
+    });
+    $('ppList').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act]');
+      if (!b) return;
+      const id = b.dataset.id;
+      if (b.dataset.act === 'pp-toggle') togglePopupActive(id);
+      else if (b.dataset.act === 'pp-edit') startPopupEdit(id);
+      else if (b.dataset.act === 'pp-del') deletePopup(id);
+    });
+
     // 시작
     $('sf_date').value = todayStr();
+    $('pp_start').value = '';
     STATE.board = 'notice';
     renderBoardSelect();
     startPostEdit(null);
+    startPopupEdit(null);
 
     const authed = isAuthed();
     setGate(authed);

@@ -2047,6 +2047,209 @@
       overflow-x: auto;
     }
     .modal-scroll .post-body img { max-width: 100%; height: auto; }
+    /* ---------- 첫 화면 팝업 (관리자 페이지 → 📢 팝업 관리) ---------- */
+    /* 관리자가 켜 둔 팝업을 홈페이지 첫 화면에 띄웁니다. 카드 하나가 팝업 하나이고,
+       여러 개가 켜져 있으면 아래 화살표로 넘겨 봅니다. */
+    .popup-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 145;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .popup-layer.open { display: flex; }
+    .popup-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.5);
+      backdrop-filter: blur(2px);
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+    .popup-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(430px, 100%);
+      max-height: min(calc(100dvh - 32px), 800px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      animation: popupIn 0.2s ease;
+    }
+    @keyframes popupIn {
+      from { transform: translateY(12px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .popup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      background: var(--primary-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .popup-kicker {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 0.01em;
+      min-width: 0;
+    }
+    .popup-x {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 11px;
+      white-space: nowrap;
+    }
+    .popup-x:hover, .popup-x:focus-visible { background: var(--surface-alt); }
+    .popup-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .popup-media { background: var(--surface-alt); }
+    .popup-media[hidden] { display: none; }
+    .popup-media img {
+      display: block;
+      width: 100%;
+      max-height: 52vh;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+    .popup-content { padding: 16px 18px 8px; }
+    .popup-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+    .popup-text { font-size: 15px; line-height: 1.7; word-break: break-word; }
+    .popup-text p { margin: 0 0 8px; }
+    .popup-text p:last-child { margin-bottom: 0; }
+    .popup-text a { color: var(--primary-dark); text-decoration: underline; }
+    .popup-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      margin: 14px 0 6px;
+      padding: 10px 18px;
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .popup-link[hidden] { display: none; }
+    .popup-link:hover, .popup-link:focus-visible { background: var(--primary-dark); }
+    .popup-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+    }
+    .popup-nav[hidden] { display: none; }
+    .popup-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .popup-arrow:hover, .popup-arrow:focus-visible { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+    .popup-count { min-width: 56px; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--text-muted); }
+    .popup-foot {
+      display: flex;
+      gap: 8px;
+      flex: 0 0 auto;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .popup-hide, .popup-close {
+      flex: 1 1 0;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .popup-hide { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
+    .popup-hide:hover, .popup-hide:focus-visible { background: var(--surface-alt); color: var(--text); }
+    .popup-close { border: 1px solid var(--primary); background: var(--primary); color: #ffffff; }
+    .popup-close:hover, .popup-close:focus-visible { background: var(--primary-dark); border-color: var(--primary-dark); }
+    @media (max-width: 560px) {
+      .popup-layer { padding: 12px; }
+      .popup-panel { width: 100%; max-height: calc(100dvh - 24px); border-radius: 16px; }
+      .popup-media img { max-height: 46vh; }
+      .popup-content { padding: 14px 14px 6px; }
+      .popup-title { font-size: 17.5px; }
+      .popup-text { font-size: 14.5px; }
+      .popup-hide, .popup-close { font-size: 14px; padding: 10px 8px; }
+    }
+    /* 간편모드: 글자·버튼을 키우고 테두리를 선명하게 */
+    html.easy-mode .popup-panel { width: min(520px, 100%); border: 2px solid #9a3412; box-shadow: none; }
+    html.easy-mode .popup-bar { border-bottom-width: 2px; padding: 12px 14px; }
+    html.easy-mode .popup-kicker { font-size: 15px; }
+    html.easy-mode .popup-x { min-width: 48px; min-height: 48px; font-size: 16px; border-width: 2px; }
+    html.easy-mode .popup-title { font-size: 22px; line-height: 1.45; }
+    html.easy-mode .popup-text { font-size: 17px; line-height: 1.85; }
+    html.easy-mode .popup-link { min-height: 52px; font-size: 17px; }
+    html.easy-mode .popup-arrow { width: 48px; height: 48px; font-size: 22px; border-width: 2px; }
+    html.easy-mode .popup-count { font-size: 15px; }
+    html.easy-mode .popup-hide, html.easy-mode .popup-close { min-height: 52px; font-size: 17px; border-width: 2px; }
+    /* 고대비: 검정 바탕 + 노랑·흰 글씨 */
+    html.easy-hc .popup-panel { background: #000000 !important; border: 2px solid #ffff00 !important; box-shadow: none !important; }
+    html.easy-hc .popup-bar,
+    html.easy-hc .popup-nav,
+    html.easy-hc .popup-foot { background: #000000 !important; border-color: #ffff00 !important; }
+    html.easy-hc .popup-media { background: #000000 !important; }
+    html.easy-hc .popup-kicker { color: #ffff00 !important; }
+    html.easy-hc .popup-title,
+    html.easy-hc .popup-text,
+    html.easy-hc .popup-text p { color: #ffffff !important; }
+    html.easy-hc .popup-text a { color: #ffff00 !important; }
+    html.easy-hc .popup-x,
+    html.easy-hc .popup-arrow { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }
+    html.easy-hc .popup-count { color: #ffff00 !important; }
+    html.easy-hc .popup-hide { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }
+    html.easy-hc .popup-close,
+    html.easy-hc .popup-link { background: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }
+
     /* 모달이 하나라도 열려 있는 동안 배경(문서) 스크롤을 잠급니다.
        PC 브라우저·모바일 브라우저·인앱 웹뷰에서 모두 배경이 따라 움직이지 않도록
        body를 고정(position: fixed)하고 스크롤 위치만큼 위로 당겨 둡니다. */
@@ -2066,13 +2269,15 @@
     /* 배경(스크림) 위에서 터치·휠을 굴려도 문서가 따라 움직이지 않게 합니다. */
     .modal-scrim,
     .smap-scrim,
-    .auth-scrim {
+    .auth-scrim,
+    .popup-scrim {
       overscroll-behavior: contain;
       touch-action: none;
     }
     /* 모달 안쪽 스크롤 영역: 끝에 닿아도 배경으로 스크롤이 넘어가지 않습니다. */
     .smap-body,
-    .auth-body {
+    .auth-body,
+    .popup-scroll {
       overscroll-behavior: contain;
       touch-action: pan-y;
     }
@@ -3441,9 +3646,6 @@
       </button>
 
       <nav aria-label="주 메뉴">
-        <div class="nav-item">
-          <button type="button" class="nav-btn active" data-tab="home">홈</button>
-        </div>
         <div class="nav-item has-drop">
           <button type="button" class="nav-btn" data-tab="intro" aria-expanded="false" aria-controls="navdrop-intro">센터소개</button>
           <div class="nav-drop" id="navdrop-intro">
@@ -5005,6 +5207,36 @@
   </div>
 
 
+  <!-- 첫 화면 팝업 — 관리자 페이지의 📢 팝업 관리에서 켜고 끕니다 (data/popups.json) -->
+  <div class="popup-layer" id="popupLayer" aria-hidden="true">
+    <div class="popup-scrim" onclick="closePopupLayer()"></div>
+    <div class="popup-panel" role="dialog" aria-modal="true" aria-labelledby="popupTitle" aria-describedby="popupBody">
+      <div class="popup-bar">
+        <span class="popup-kicker">📢 센터 알림</span>
+        <button type="button" class="popup-x" id="popupX" onclick="closePopupLayer()">닫기 ✕</button>
+      </div>
+      <div class="popup-scroll" id="popupScroll">
+        <div class="popup-media" id="popupMedia" hidden><img id="popupImg" alt="" decoding="async" /></div>
+        <div class="popup-content">
+          <h2 class="popup-title" id="popupTitle"></h2>
+          <div class="popup-text" id="popupBody"></div>
+          <a class="popup-link" id="popupLink" target="_blank" rel="noopener" hidden>자세히 보기</a>
+        </div>
+      </div>
+      <div class="popup-nav" id="popupNav" hidden>
+        <button type="button" class="popup-arrow" id="popupPrev" onclick="popupMove(-1)" aria-label="이전 팝업">‹</button>
+        <span class="popup-count" id="popupCount" aria-live="polite"></span>
+        <button type="button" class="popup-arrow" id="popupNext" onclick="popupMove(1)" aria-label="다음 팝업">›</button>
+      </div>
+      <div class="popup-foot">
+        <button type="button" class="popup-hide" id="popupHideToday" onclick="hidePopupToday()">오늘 하루 보지 않기</button>
+        <button type="button" class="popup-close" id="popupClose" onclick="closePopupLayer()">닫기</button>
+      </div>
+    </div>
+  </div>
+  <!-- 팝업을 읽지 못할 때(오프라인 등)를 위한 마지막 안전장치 — 배포 때 data/popups.json 내용이 들어갑니다 -->
+  <script type="application/json" id="popup-data">{"version":1,"popups":[]}</script>
+
   <div class="smap" id="sitemap" aria-hidden="true">
     <div class="smap-scrim" onclick="closeSitemap()"></div>
     <div class="smap-panel" role="dialog" aria-modal="true" aria-labelledby="smapTitle">
@@ -5530,8 +5762,8 @@
        모두 닫혔을 때만 잠금을 풀어 보던 위치로 정확히 돌아옵니다.
        (한 창에서 다른 창으로 넘어갈 때는 잠금을 유지해 화면이 튀지 않습니다.) */
     const SCROLL_LOCK = { savedX: 0, savedY: 0, locked: false };
-    const OVERLAY_OPEN_SELECTOR = '#modal.open, #sitemap.open, #authModal.open, #lightbox.open';
-    const MODAL_SCROLL_SELECTOR = '.modal-scroll, .smap-body, .auth-body';
+    const OVERLAY_OPEN_SELECTOR = '#modal.open, #sitemap.open, #authModal.open, #lightbox.open, #popupLayer.open';
+    const MODAL_SCROLL_SELECTOR = '.modal-scroll, .smap-body, .auth-body, .popup-scroll';
 
     function anyOverlayOpen() {
       return !!document.querySelector(OVERLAY_OPEN_SELECTOR);
@@ -6158,6 +6390,147 @@
         console.warn('[updates] data/updates.json을 불러오지 못해 기본 데이터로 표시합니다.', e);
       }
     }
+
+    /* ---------- 첫 화면 팝업 (관리자 페이지 → 📢 팝업 관리) ---------- */
+    /* data/popups.json에서 active === true이고 오늘(KST)이 노출 기간 안에 있는 팝업만 띄웁니다.
+       "오늘 하루 보지 않기"를 누른 팝업은 오늘 날짜를 localStorage에 저장해 하루 동안 다시 뜨지 않습니다. */
+    const POPUP_URL = 'data/popups.json';
+    const POPUP_HIDE_KEY = 'wdil_popup_hide_v1';
+    const POPUP = { items: [], idx: 0, lastFocus: null };
+
+    /* 한국 시간(KST) 기준 오늘 날짜 (YYYY-MM-DD) */
+    function kstToday() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(new Date());
+      } catch (e) {
+        const d = new Date(Date.now() + 9 * 3600 * 1000);
+        return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+      }
+    }
+    function popupHideMap() {
+      try {
+        const o = JSON.parse(localStorage.getItem(POPUP_HIDE_KEY) || '{}');
+        return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+      } catch (e) { return {}; }
+    }
+    function popupInPeriod(p, today) {
+      const start = String((p && p.startDate) || '').slice(0, 10);
+      const end = String((p && p.endDate) || '').slice(0, 10);
+      if (start && today < start) return false;
+      if (end && today > end) return false;
+      return true;
+    }
+    function activePopupList(up) {
+      const today = kstToday();
+      const hide = popupHideMap();
+      const list = (up && Array.isArray(up.popups)) ? up.popups : [];
+      return list.filter(p => p && p.active === true && popupInPeriod(p, today) && hide[String(p.id)] !== today);
+    }
+    /* 서버에서 팝업 파일을 읽지 못했을 때 페이지에 실린 기본값 */
+    function popupSeedData() {
+      const el = document.getElementById('popup-data');
+      if (!el) return null;
+      try { return JSON.parse(el.textContent || ''); } catch (e) { return null; }
+    }
+    function popupIsOpen() {
+      const l = document.getElementById('popupLayer');
+      return !!(l && l.classList.contains('open'));
+    }
+    function renderPopup() {
+      const p = POPUP.items[POPUP.idx];
+      if (!p) return;
+      document.getElementById('popupTitle').textContent = p.title || '센터 알림';
+      document.getElementById('popupBody').innerHTML = paragraphsToHtml(p.body || '');
+      const media = document.getElementById('popupMedia');
+      const img = document.getElementById('popupImg');
+      if (p.image) {
+        img.src = p.image;
+        img.alt = (p.title ? p.title + ' ' : '') + '포스터';
+        media.hidden = false;
+      } else {
+        img.removeAttribute('src');
+        img.alt = '';
+        media.hidden = true;
+      }
+      const link = document.getElementById('popupLink');
+      if (p.linkUrl) {
+        link.href = p.linkUrl;
+        link.textContent = p.linkLabel || '자세히 보기';
+        link.hidden = false;
+      } else {
+        link.removeAttribute('href');
+        link.textContent = '';
+        link.hidden = true;
+      }
+      const multi = POPUP.items.length > 1;
+      document.getElementById('popupNav').hidden = !multi;
+      document.getElementById('popupCount').textContent = (POPUP.idx + 1) + ' / ' + POPUP.items.length;
+      const sc = document.getElementById('popupScroll');
+      if (sc) sc.scrollTop = 0;
+    }
+    function openPopup(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      POPUP.items = list.slice();
+      POPUP.idx = 0;
+      renderPopup();
+      const layer = document.getElementById('popupLayer');
+      if (!layer) return;
+      if (!layer.classList.contains('open')) {
+        POPUP.lastFocus = document.activeElement;
+        layer.classList.add('open');
+        layer.setAttribute('aria-hidden', 'false');
+      }
+      syncScrollLock();
+      if (EASY.speaking) stopEasySpeech(false);
+      const x = document.getElementById('popupX');
+      if (x) x.focus({ preventScroll: true });
+      easyAnnounce('센터 알림 팝업이 열렸습니다. 닫으려면 닫기 버튼을 누르세요.');
+    }
+    function closePopupLayer() {
+      const layer = document.getElementById('popupLayer');
+      if (!layer || !layer.classList.contains('open')) return;
+      layer.classList.remove('open');
+      layer.setAttribute('aria-hidden', 'true');
+      syncScrollLock();
+      const back = POPUP.lastFocus;
+      POPUP.lastFocus = null;
+      if (back && typeof back.focus === 'function') {
+        try { back.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+      }
+    }
+    function popupMove(step) {
+      const n = POPUP.items.length;
+      if (n < 2) return;
+      POPUP.idx = (POPUP.idx + step + n) % n;
+      renderPopup();
+      easyAnnounce((POPUP.idx + 1) + '번째 팝업입니다.', (POPUP.idx + 1) + ' / ' + n);
+    }
+    function hidePopupToday() {
+      const today = kstToday();
+      const map = {};
+      POPUP.items.forEach(p => { if (p && p.id != null) map[String(p.id)] = today; });
+      try { localStorage.setItem(POPUP_HIDE_KEY, JSON.stringify(map)); } catch (e) { /* 무시 */ }
+      closePopupLayer();
+      easyAnnounce('오늘 하루 이 팝업을 보지 않습니다.');
+    }
+    async function loadPopups() {
+      let data = null;
+      try {
+        const res = await fetch(POPUP_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) data = await res.json();
+      } catch (e) {
+        console.warn('[popup] data/popups.json을 불러오지 못했습니다.', e);
+      }
+      if (!data) data = popupSeedData();
+      const list = activePopupList(data);
+      if (!list.length) return;
+      window.setTimeout(() => openPopup(list), 400);
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && popupIsOpen()) closePopupLayer();
+    });
 
     /* ---------- 로그인 / 회원가입 ---------- */
     const AUTH_USERS_KEY = 'wdil_users_v1';
@@ -7092,6 +7465,7 @@
     Object.keys(BOARD_META).forEach(k => renderBoard(k));
     renderCalendar();
     loadUpdates();
+    loadPopups();
 
     const toTop = document.getElementById('toTop');
     window.addEventListener('scroll', () => {
