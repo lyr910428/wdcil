@@ -688,70 +688,97 @@
       gap: 0.45em;
     }
     .partners-title .heart { line-height: 1; }
+    .partners-title .heart-sky {
+      display: block;
+      flex: none;
+      width: 1.22em;
+      height: 1.11em;
+    }
+    .card-head.media-head { margin: 16px 0 10px; }
     .partners {
-      --partner-gap: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      --partner-gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: var(--partner-gap);
+      align-items: stretch;
+      min-width: 0;
     }
     .partner-banner {
       position: relative;
-      flex: 0 1 calc((100% - var(--partner-gap) * 3) / 4);
       min-width: 0;
-      min-height: 92px;
+      height: 52px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
+      border-radius: 8px;
+      padding: 2px;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     }
     .partner-banner:hover,
     .partner-banner:focus-visible {
       border-color: var(--primary);
-      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.12);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.14);
       transform: translateY(-2px);
     }
     .partner-banner:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
     .partner-banner img {
       display: block;
       width: 100%;
-      height: 56px;
+      height: 100%;
       object-fit: contain;
     }
     @media (max-width: 760px) {
-      .partners { --partner-gap: 10px; }
-      .partner-banner {
-        flex-basis: calc((100% - var(--partner-gap)) / 2);
-        min-height: 72px;
-        padding: 10px 12px;
-        border-radius: 10px;
+      .partners {
+        --partner-gap: 6px;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: var(--partner-gap);
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 3px 2px;
       }
-      .partner-banner img { height: 44px; }
+      .partners::-webkit-scrollbar { display: none; width: 0; height: 0; }
+      .partner-banner {
+        flex: 0 0 122px;
+        width: 122px;
+        height: 48px;
+        padding: 2px;
+        border-radius: 8px;
+      }
     }
     .sns-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
+      margin-top: 10px;
     }
     .sns-btn {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 12px;
       display: inline-flex;
-      gap: 6px;
       align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     }
+    .sns-btn:hover,
+    .sns-btn:focus-visible {
+      border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.14);
+      transform: translateY(-2px);
+    }
+    .sns-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .sns-btn .sns-ico { display: block; width: 28px; height: 28px; pointer-events: none; }
 
     /* Section heading inside a card */
     .sec-title {
@@ -2738,8 +2765,8 @@
     html.easy-mode .sns-btn,
     html.easy-mode .footer-links button,
     html.easy-mode .footer-links a { min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; }
-    html.easy-mode .partners { --partner-gap: 10px; }
-    html.easy-mode .partner-banner { border: 2px solid #9a3412; min-height: 96px; }
+    html.easy-mode .partners { --partner-gap: 6px; }
+    html.easy-mode .partner-banner { border: 2px solid #9a3412; }
     html.easy-mode .partner-banner:hover,
     html.easy-mode .partner-banner:focus-visible { transform: none; }
     html.easy-mode .to-top { width: 56px; height: 56px; font-size: 24px; border: 2px solid #9a3412; }
@@ -3202,38 +3229,71 @@
         </div>
         <div class="partners">
           <a class="partner-banner" href="https://ulsan.chest.or.kr/base.do" target="_blank" rel="noopener noreferrer">
-            <img src="./assets/partners/01-sarang-yeolmae-ulsan.jpg" alt="사랑의 열매 울산 사회복지공동모금회" width="168" height="72" loading="lazy">
+            <img src="./assets/partners/01-sarang-yeolmae-ulsan.jpg" alt="사랑의 열매 울산 사회복지공동모금회" width="168" height="72">
             <span class="sr-only">(새 창에서 열림)</span>
           </a>
           <a class="partner-banner" href="http://www.wel4u.or.kr/" target="_blank" rel="noopener noreferrer">
-            <img src="./assets/partners/02-ulsan-welfare-council.jpg" alt="울산광역시사회복지협의회" width="172" height="62" loading="lazy">
+            <img src="./assets/partners/02-ulsan-welfare-council.jpg" alt="울산광역시사회복지협의회" width="172" height="62">
             <span class="sr-only">(새 창에서 열림)</span>
           </a>
           <a class="partner-banner" href="https://www.welfare.net" target="_blank" rel="noopener noreferrer">
-            <img src="./assets/partners/03-power-social-worker.jpg" alt="Power Social Worker 한국사회복지사협회" width="130" height="66" loading="lazy">
+            <img src="./assets/partners/03-power-social-worker.jpg" alt="Power Social Worker 한국사회복지사협회" width="130" height="66">
             <span class="sr-only">(새 창에서 열림)</span>
           </a>
           <a class="partner-banner" href="https://www.mohw.go.kr" target="_blank" rel="noopener noreferrer">
-            <img src="./assets/partners/04-mohw.jpg" alt="보건복지부" width="168" height="71" loading="lazy">
+            <img src="./assets/partners/04-mohw.jpg" alt="보건복지부" width="168" height="71">
             <span class="sr-only">(새 창에서 열림)</span>
           </a>
           <a class="partner-banner" href="https://www.ableservice.or.kr/" target="_blank" rel="noopener noreferrer">
-            <img src="./assets/partners/05-ableservice.jpg" alt="장애인활동지원" width="161" height="66" loading="lazy">
+            <img src="./assets/partners/05-ableservice.jpg" alt="장애인활동지원" width="161" height="66">
             <span class="sr-only">(새 창에서 열림)</span>
           </a>
           <a class="partner-banner" href="https://www.ulsan.go.kr/" target="_blank" rel="noopener noreferrer">
-            <img src="./assets/partners/06-ulsan-city.jpg" alt="울산광역시" width="165" height="57" loading="lazy">
+            <img src="./assets/partners/06-ulsan-city.jpg" alt="울산광역시" width="165" height="57">
             <span class="sr-only">(새 창에서 열림)</span>
           </a>
           <a class="partner-banner" href="https://www.donggu.ulsan.kr/" target="_blank" rel="noopener noreferrer">
-            <img src="./assets/partners/07-donggu-office.jpg" alt="울산광역시 동구청" width="200" height="76" loading="lazy">
+            <img src="./assets/partners/07-donggu-office.jpg" alt="울산광역시 동구청" width="200" height="76">
             <span class="sr-only">(새 창에서 열림)</span>
           </a>
         </div>
+        <div class="card-head media-head">
+          <h3 class="partners-title media-title">
+            <svg class="heart heart-sky" viewBox="1.6 2.1 20.8 19.1" aria-hidden="true" focusable="false"><defs><linearGradient id="skyHeartL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe2ff"/><stop offset=".5" stop-color="#64d0ff"/><stop offset="1" stop-color="#2eb6ec"/></linearGradient></defs><path fill="url(#skyHeartL)" d="M12 21.2C10.9 20.3 1.6 13.8 1.6 8 1.6 4.7 4.2 2.1 7.5 2.1c1.7 0 3.4.8 4.5 2.3C13.1 2.9 14.8 2.1 16.5 2.1c3.3 0 5.9 2.6 5.9 5.9 0 5.8-9.3 12.3-10.4 13.2z"/><ellipse cx="7.6" cy="6.5" rx="2.5" ry="1.3" fill="#ffffff" opacity=".55" transform="rotate(-28 7.6 6.5)"/></svg>
+            <span>우리동구 미디어</span>
+            <svg class="heart heart-sky" viewBox="1.6 2.1 20.8 19.1" aria-hidden="true" focusable="false"><defs><linearGradient id="skyHeartR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe2ff"/><stop offset=".5" stop-color="#64d0ff"/><stop offset="1" stop-color="#2eb6ec"/></linearGradient></defs><path fill="url(#skyHeartR)" d="M12 21.2C10.9 20.3 1.6 13.8 1.6 8 1.6 4.7 4.2 2.1 7.5 2.1c1.7 0 3.4.8 4.5 2.3C13.1 2.9 14.8 2.1 16.5 2.1c3.3 0 5.9 2.6 5.9 5.9 0 5.8-9.3 12.3-10.4 13.2z"/><ellipse cx="7.6" cy="6.5" rx="2.5" ry="1.3" fill="#ffffff" opacity=".55" transform="rotate(-28 7.6 6.5)"/></svg>
+          </h3>
+        </div>
         <div class="sns-row">
-          <a class="sns-btn" href="https://www.facebook.com/" target="_blank" rel="noopener">페이스북</a>
-          <a class="sns-btn" href="https://www.instagram.com/" target="_blank" rel="noopener">인스타그램</a>
-          <a class="sns-btn" href="https://www.youtube.com/channel/UCiffvbCLyg9AZjAhks_q7sA" target="_blank" rel="noopener">유튜브</a>
+          <a class="sns-btn" href="https://www.facebook.com/groups/417319849083149/" target="_blank" rel="noopener noreferrer" aria-label="페이스북" title="페이스북">
+            <svg class="sns-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="12" fill="#1877F2"/>
+              <path fill="#ffffff" d="M16.67 15.47l.53-3.47h-3.33v-2.25c0-.95.46-1.87 1.96-1.87h1.51V5.93s-1.37-.24-2.69-.24c-2.74 0-4.53 1.66-4.53 4.67V12H7.06v3.47h3.06v8.39c.61.1 1.24.15 1.89.15s1.28-.05 1.89-.15v-8.39h2.77z"/>
+            </svg>
+          </a>
+          <a class="sns-btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램" title="인스타그램">
+            <svg class="sns-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id="snsIgGrad" cx="30%" cy="107%" r="150%">
+                  <stop offset="0%" stop-color="#fdf497"/>
+                  <stop offset="5%" stop-color="#fdf497"/>
+                  <stop offset="45%" stop-color="#fd5949"/>
+                  <stop offset="60%" stop-color="#d6249f"/>
+                  <stop offset="90%" stop-color="#285AEB"/>
+                </radialGradient>
+              </defs>
+              <rect x="1" y="1" width="22" height="22" rx="6" fill="url(#snsIgGrad)"/>
+              <rect x="5.4" y="5.4" width="13.2" height="13.2" rx="4" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+              <circle cx="12" cy="12" r="3.3" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+              <circle cx="16.5" cy="7.5" r="1.05" fill="#ffffff"/>
+            </svg>
+          </a>
+          <a class="sns-btn" href="https://www.youtube.com/channel/UCiffvbCLyg9AZjAhks_q7sA" target="_blank" rel="noopener noreferrer" aria-label="유튜브" title="유튜브">
+            <svg class="sns-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#FF0000"/>
+              <path d="M9.8 8.3v7.4L16.6 12z" fill="#ffffff"/>
+            </svg>
+          </a>
         </div>
       </div>
     </section>
