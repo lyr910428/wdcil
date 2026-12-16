@@ -392,26 +392,26 @@
       gap: 6px;
     }
 
-    /* Quick grid — 바로가기 6개: 넓은 화면 3열 × 2행, 좁은 화면 2열 × 3행으로 빈칸 없이 균등 배치 */
+    /* Quick grid — 바로가기 4개: 넓은 화면 2열 × 2행, 좁은 화면 2열 × 2행으로 빈칸 없이 동일 크기·비율로 균등 배치 */
     .quick-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-auto-rows: 1fr;
-      gap: 16px;
+      gap: 18px;
       margin-bottom: 26px;
     }
     .quick-card {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      justify-content: flex-start;
+      justify-content: center;
       width: 100%;
       height: 100%;
-      min-height: 152px;
+      min-height: 210px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 26px 26px 24px;
+      padding: 34px 34px 32px;
       text-align: left;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
@@ -422,7 +422,7 @@
       box-shadow: 0 8px 18px rgba(234, 88, 12, 0.1);
     }
     .quick-tag {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--primary);
       letter-spacing: 0.08em;
@@ -430,30 +430,30 @@
       line-height: 1.4;
     }
     .quick-card h3 {
-      margin: 8px 0 8px;
-      font-size: 21px;
-      line-height: 1.35;
+      margin: 10px 0 10px;
+      font-size: 26px;
+      line-height: 1.3;
       color: var(--text);
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
     .quick-card p {
       margin: 0;
-      font-size: 14.5px;
+      font-size: 16px;
       line-height: 1.65;
       color: var(--text-muted);
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
     @media (max-width: 900px) {
-      .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-      .quick-card { min-height: 142px; padding: 22px 20px; }
-      .quick-card h3 { font-size: 19px; margin: 7px 0 7px; }
-      .quick-card p { font-size: 14px; line-height: 1.6; }
+      .quick-grid { gap: 14px; }
+      .quick-card { min-height: 156px; padding: 24px 22px; }
+      .quick-card h3 { font-size: 21px; margin: 8px 0 8px; }
+      .quick-card p { font-size: 14.5px; line-height: 1.6; }
     }
     @media (max-width: 420px) {
       .quick-grid { gap: 12px; }
-      .quick-card { min-height: 128px; padding: 18px 16px; }
+      .quick-card { min-height: 136px; padding: 18px 16px; }
       .quick-tag { font-size: 10.5px; letter-spacing: 0.05em; }
       .quick-card h3 { font-size: 17px; margin: 6px 0 6px; }
       .quick-card p { font-size: 13px; line-height: 1.55; }
@@ -3148,11 +3148,6 @@
       </div>
 
       <div class="quick-grid">
-        <button type="button" class="quick-card" onclick="switchTab('info','sch')">
-          <div class="quick-tag">NOTICE</div>
-          <h3>이달의 소식</h3>
-          <p>따뜻한 소통으로 함께 만드는 행복한 세상</p>
-        </button>
         <button type="button" class="quick-card" onclick="switchTab('program','list')">
           <div class="quick-tag">PROGRAM</div>
           <h3>프로그램 안내</h3>
@@ -3162,11 +3157,6 @@
           <div class="quick-tag">APPLICATION</div>
           <h3>활동지원 안내</h3>
           <p>큰사랑을 위해 작은 사랑을 양보하는 마음</p>
-        </button>
-        <button type="button" class="quick-card" onclick="switchTab('info','webtoon')">
-          <div class="quick-tag">WEBTOON</div>
-          <h3>우리웹툰</h3>
-          <p>희망과 감동을 나누며, 함께 더불어 살아가는 세상</p>
         </button>
         <button type="button" class="quick-card" onclick="switchTab('info','room')">
           <div class="quick-tag">LIBRARY</div>
