@@ -2086,6 +2086,8 @@
       from { transform: translateY(12px); opacity: 0.5; }
       to { transform: translateY(0); opacity: 1; }
     }
+    /* 창 자체에 초점을 옮길 때 생기는 테두리는 그리지 않습니다(안쪽 버튼의 초점 테두리는 그대로). */
+    .popup-panel:focus { outline: none; }
     .popup-bar {
       display: flex;
       align-items: center;
@@ -5210,7 +5212,7 @@
   <!-- 첫 화면 팝업 — 관리자 페이지의 📢 팝업 관리에서 켜고 끕니다 (data/popups.json) -->
   <div class="popup-layer" id="popupLayer" aria-hidden="true">
     <div class="popup-scrim" onclick="closePopupLayer()"></div>
-    <div class="popup-panel" role="dialog" aria-modal="true" aria-labelledby="popupTitle" aria-describedby="popupBody">
+    <div class="popup-panel" role="dialog" aria-modal="true" aria-labelledby="popupTitle" aria-describedby="popupBody" tabindex="-1">
       <div class="popup-bar">
         <span class="popup-kicker">📢 센터 알림</span>
         <button type="button" class="popup-x" id="popupX" onclick="closePopupLayer()">닫기 ✕</button>
@@ -6484,8 +6486,8 @@
       }
       syncScrollLock();
       if (EASY.speaking) stopEasySpeech(false);
-      const x = document.getElementById('popupX');
-      if (x) x.focus({ preventScroll: true });
+      const panel = layer.querySelector('.popup-panel');
+      if (panel) panel.focus({ preventScroll: true });
       easyAnnounce('센터 알림 팝업이 열렸습니다. 닫으려면 닫기 버튼을 누르세요.');
     }
     function closePopupLayer() {
