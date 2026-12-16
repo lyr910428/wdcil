@@ -152,6 +152,83 @@
       color: #ffffff;
     }
 
+    /* ---- 상단 메뉴 드롭다운 (hover · 키보드 focus) ---- */
+    .nav-item {
+      position: relative;
+      display: flex;
+      flex: 0 0 auto;
+    }
+    .nav-drop {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      min-width: 170px;
+      /* 메뉴와 목록 사이 틈을 목록 상자 안쪽으로 채워, 마우스가 지나갈 때 닫히지 않게 한다 */
+      padding-top: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+    .nav-item[data-open="true"] > .nav-drop { opacity: 1; pointer-events: auto; }
+    .nav-drop-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px;
+      background: var(--surface);
+      border: 1px solid var(--primary-soft);
+      border-radius: 14px;
+      box-shadow: 0 16px 32px rgba(17, 17, 17, 0.14);
+      transform: translateY(-6px);
+      transition: transform 0.16s ease;
+    }
+    .nav-item[data-open="true"] .nav-drop-panel { transform: translateY(0); }
+    .nav-drop-link {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: left;
+      white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .nav-drop-link:hover,
+    .nav-drop-link:focus-visible { background: var(--primary-soft); color: var(--primary-dark); }
+    .nav-drop-link[data-current="true"] { background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; }
+    /* 화면 오른쪽 끝 메뉴는 목록이 화면 밖으로 나가지 않게 오른쪽 정렬 */
+    .nav-item:last-child > .nav-drop { left: auto; right: 0; transform: none; }
+    @media (max-width: 899.98px) {
+      /* 터치·좁은 화면에서는 목록을 띄우지 않고 기존처럼 메뉴를 눌러 이동한다 */
+      .nav-drop { display: none; }
+    }
+    @media (min-width: 900px) {
+      /* 드롭다운이 nav의 스크롤 상자에 잘리지 않도록 */
+      nav { overflow: visible; }
+      .nav-item.has-drop > .nav-btn::after {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-left: 7px;
+        vertical-align: 2px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        opacity: 0.45;
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 0.16s ease, opacity 0.16s ease;
+      }
+      .nav-item[data-open="true"] > .nav-btn::after { opacity: 0.85; transform: translateY(0) rotate(225deg); }
+    }
+
     /* Main container */
     main {
       max-width: 1120px;
@@ -2442,6 +2519,11 @@
       gap: 8px;
       padding-bottom: 0;
     }
+    html.easy-mode .nav-item { flex: 1 1 auto; }
+    html.easy-mode .nav-item > .nav-btn { width: 100%; }
+    html.easy-mode .nav-drop-panel { border-width: 2px; border-color: #9a3412; }
+    html.easy-mode .nav-drop-link { font-size: 15.5px; min-height: 44px; border: 2px solid #9a3412; }
+    html.easy-mode .nav-drop-link[data-current="true"] { background: var(--primary); color: #ffffff; }
     html.easy-mode .nav-btn {
       flex: 1 1 auto;
       min-height: 48px;
@@ -2784,6 +2866,25 @@
       color: #9a9a9a !important;
       border: 2px dashed #9a9a9a !important;
     }
+    /* 상단 메뉴 드롭다운 (고대비) */
+    html.easy-hc .nav-drop-panel {
+      background: #000000 !important;
+      border: 2px solid #ffff00 !important;
+      box-shadow: none !important;
+    }
+    html.easy-hc .nav-drop-link {
+      background: #000000 !important;
+      color: #ffff00 !important;
+      border: 2px solid #ffff00 !important;
+      font-size: 14px;
+    }
+    html.easy-hc .nav-drop-link:hover,
+    html.easy-hc .nav-drop-link:focus-visible,
+    html.easy-hc .nav-drop-link[data-current="true"] {
+      background: #ffff00 !important;
+      color: #000000 !important;
+      border-color: #ffff00 !important;
+    }
     html.easy-hc .modal-tts-status { color: #ffff00 !important; }
 
   </style>
@@ -2854,13 +2955,71 @@
       </button>
 
       <nav aria-label="주 메뉴">
-        <button type="button" class="nav-btn active" data-tab="home">홈</button>
-        <button type="button" class="nav-btn" data-tab="intro">센터소개</button>
-        <button type="button" class="nav-btn" data-tab="business">사업안내</button>
-        <button type="button" class="nav-btn" data-tab="program">프로그램안내</button>
-        <button type="button" class="nav-btn" data-tab="community">커뮤니티</button>
-        <button type="button" class="nav-btn" data-tab="info">정보마을</button>
-        <button type="button" class="nav-btn" data-tab="location">오시는길</button>
+        <div class="nav-item">
+          <button type="button" class="nav-btn active" data-tab="home">홈</button>
+        </div>
+        <div class="nav-item has-drop">
+          <button type="button" class="nav-btn" data-tab="intro" aria-expanded="false" aria-controls="navdrop-intro">센터소개</button>
+          <div class="nav-drop" id="navdrop-intro">
+            <div class="nav-drop-panel">
+              <button type="button" class="nav-drop-link" data-group="intro" data-panel="greeting" onclick="navGoTo('intro','greeting')">인사말</button>
+              <button type="button" class="nav-drop-link" data-group="intro" data-panel="history" onclick="navGoTo('intro','history')">연혁</button>
+              <button type="button" class="nav-drop-link" data-group="intro" data-panel="way" onclick="navGoTo('intro','way')">오시는길</button>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item has-drop">
+          <button type="button" class="nav-btn" data-tab="business" aria-expanded="false" aria-controls="navdrop-business">사업안내</button>
+          <div class="nav-drop" id="navdrop-business">
+            <div class="nav-drop-panel">
+              <button type="button" class="nav-drop-link" data-group="business" data-panel="il" onclick="navGoTo('business','il')">자립지원</button>
+              <button type="button" class="nav-drop-link" data-group="business" data-panel="act" onclick="navGoTo('business','act')">활동지원</button>
+              <button type="button" class="nav-drop-link" data-group="business" data-panel="donate" onclick="navGoTo('business','donate')">후원안내</button>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item has-drop">
+          <button type="button" class="nav-btn" data-tab="program" aria-expanded="false" aria-controls="navdrop-program">프로그램안내</button>
+          <div class="nav-drop" id="navdrop-program">
+            <div class="nav-drop-panel">
+              <button type="button" class="nav-drop-link" data-group="program" data-panel="list" onclick="navGoTo('program','list')">프로그램안내</button>
+              <button type="button" class="nav-drop-link" data-group="program" data-panel="selfhelp" onclick="navGoTo('program','selfhelp')">자조모임</button>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item has-drop">
+          <button type="button" class="nav-btn" data-tab="community" aria-expanded="false" aria-controls="navdrop-community">커뮤니티</button>
+          <div class="nav-drop" id="navdrop-community">
+            <div class="nav-drop-panel">
+              <button type="button" class="nav-drop-link" data-group="community" data-panel="notice" onclick="navGoTo('community','notice')">공지사항</button>
+              <button type="button" class="nav-drop-link" data-group="community" data-panel="news" onclick="navGoTo('community','news')">복지뉴스</button>
+              <button type="button" class="nav-drop-link" data-group="community" data-panel="board" onclick="navGoTo('community','board')">회원쉼터</button>
+              <button type="button" class="nav-drop-link" data-group="community" data-panel="fbd" onclick="navGoTo('community','fbd')">자유게시판</button>
+              <button type="button" class="nav-drop-link" data-group="community" data-panel="solve" onclick="navGoTo('community','solve')">고충처리함</button>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item has-drop">
+          <button type="button" class="nav-btn" data-tab="info" aria-expanded="false" aria-controls="navdrop-info">정보마을</button>
+          <div class="nav-drop" id="navdrop-info">
+            <div class="nav-drop-panel">
+              <button type="button" class="nav-drop-link" data-group="info" data-panel="sch" onclick="navGoTo('info','sch')">이달의소식</button>
+              <button type="button" class="nav-drop-link" data-group="info" data-panel="room" onclick="navGoTo('info','room')">자료실</button>
+              <button type="button" class="nav-drop-link" data-group="info" data-panel="webtoon" onclick="navGoTo('info','webtoon')">우리웹툰</button>
+              <button type="button" class="nav-drop-link" data-group="info" data-panel="cofacilities" onclick="navGoTo('info','cofacilities')">편의시설</button>
+              <button type="button" class="nav-drop-link" data-group="info" data-panel="gallery" onclick="navGoTo('info','gallery')">활동갤러리</button>
+              <button type="button" class="nav-drop-link" data-group="info" data-panel="support" onclick="navGoTo('info','support')">자원봉사안내</button>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item has-drop">
+          <button type="button" class="nav-btn" data-tab="location" aria-expanded="false" aria-controls="navdrop-location">오시는길</button>
+          <div class="nav-drop" id="navdrop-location">
+            <div class="nav-drop-panel">
+              <button type="button" class="nav-drop-link" data-group="location" onclick="navGoTo('location')">찾아오시는길</button>
+            </div>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
@@ -4294,6 +4453,7 @@
         const subBtn = document.querySelector('.subtab-btn[data-group="' + tabId + '"][data-panel="' + subPanelId + '"]');
         if (subBtn) setSub(subBtn);
       }
+      syncNavDropActive(tabId, subPanelId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4312,6 +4472,7 @@
         const key = panel;
         if (BOARD_META[key]) renderBoard(key);
       }
+      syncNavDropActive(group, panel);
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -4319,6 +4480,93 @@
     });
     document.querySelectorAll('.subtab-btn').forEach(btn => {
       btn.addEventListener('click', () => setSub(btn));
+    });
+
+    /* ---------- 상단 메뉴 드롭다운 ---------- */
+    const navDropHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const navDropItems = Array.from(document.querySelectorAll('.nav-item'));
+    function setNavDrop(itemEl, open) {
+      if (!itemEl || !itemEl.querySelector('.nav-drop')) return;
+      if (open) {
+        navDropItems.forEach(other => {
+          if (other === itemEl) return;
+          other.removeAttribute('data-open');
+          const otherBtn = other.querySelector('.nav-btn');
+          if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+        });
+        itemEl.setAttribute('data-open', 'true');
+      } else {
+        itemEl.removeAttribute('data-open');
+      }
+      const btn = itemEl.querySelector('.nav-btn');
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    let navDropSkipOpen = null;
+    function closeNavDrops() { navDropItems.forEach(el => setNavDrop(el, false)); }
+    function closeNavDropAndFocus(itemEl) {
+      navDropSkipOpen = itemEl;
+      setNavDrop(itemEl, false);
+      const btn = itemEl.querySelector('.nav-btn');
+      if (btn) btn.focus({ preventScroll: true });
+    }
+    function navGoTo(tab, sub) {
+      closeNavDrops();
+      if (sub) switchTab(tab, sub);
+      else switchTab(tab);
+    }
+    function syncNavDropActive(group, panelId) {
+      const links = document.querySelectorAll('.nav-drop-link');
+      if (!links.length) return;
+      let g = group;
+      let p = panelId;
+      if (!g) {
+        const activeBtn = document.querySelector('.nav-btn.active');
+        g = activeBtn ? activeBtn.dataset.tab : '';
+      }
+      if (!p) {
+        const activeSub = g ? document.querySelector('.subtab-btn.active[data-group="' + g + '"]') : null;
+        p = activeSub ? activeSub.dataset.panel : '';
+      }
+      links.forEach(a => {
+        const on = !!g && ((!!p && a.dataset.group === g && a.dataset.panel === p) ||
+          (!p && a.dataset.group === g && !a.dataset.panel));
+        if (on) a.setAttribute('data-current', 'true');
+        else a.removeAttribute('data-current');
+      });
+    }
+    navDropItems.forEach(itemEl => {
+      const btn = itemEl.querySelector('.nav-btn');
+      const drop = itemEl.querySelector('.nav-drop');
+      if (!drop) return;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      itemEl.addEventListener('mouseenter', () => {
+        if (navDropHover.matches) setNavDrop(itemEl, true);
+      });
+      itemEl.addEventListener('mouseleave', () => setNavDrop(itemEl, false));
+      itemEl.addEventListener('focusin', ev => {
+        if (btn && ev.target === btn) {
+          if (navDropSkipOpen === itemEl) { navDropSkipOpen = null; return; }
+          if (!btn.matches(':focus-visible')) return;
+        }
+        setNavDrop(itemEl, true);
+      });
+      itemEl.addEventListener('focusout', ev => {
+        if (!itemEl.contains(ev.relatedTarget)) setNavDrop(itemEl, false);
+      });
+      if (btn) btn.addEventListener('click', () => setNavDrop(itemEl, false));
+      drop.addEventListener('click', ev => {
+        const link = ev.target && ev.target.closest ? ev.target.closest('.nav-drop-link') : null;
+        if (!link) { setNavDrop(itemEl, false); return; }
+        if (ev.detail === 0) { closeNavDropAndFocus(itemEl); return; }
+        setNavDrop(itemEl, false);
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      });
+    });
+    document.addEventListener('keydown', ev => {
+      if (ev.key !== 'Escape') return;
+      const openItem = document.querySelector('.nav-item[data-open="true"]');
+      if (!openItem) return;
+      closeNavDropAndFocus(openItem);
     });
 
     /* ---------- boards ---------- */
