@@ -392,7 +392,7 @@
       gap: 6px;
     }
 
-    /* Quick grid — 바로가기 4개: 넓은 화면 2열 × 2행, 좁은 화면 2열 × 2행으로 빈칸 없이 동일 크기·비율로 균등 배치 */
+    /* Quick grid — 바로가기 4개: 메뉴 성격별 맞춤 테마 카드 (2열 × 2행, 동일 크기·비율) */
     .quick-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -401,62 +401,283 @@
       margin-bottom: 26px;
     }
     .quick-card {
+      --qc-accent: #f97316;
+      --qc-accent-2: #fb923c;
+      --qc-accent-dark: #c2410c;
+      --qc-ink: #7c2d12;
+      --qc-sub: #7c5540;
+      --qc-chip: #ffedd5;
+      --qc-border: #fed7aa;
+      --qc-glow: rgba(253, 186, 116, 0.55);
+      --qc-shadow: rgba(234, 88, 12, 0.18);
+      --qc-bg-solid: #fff3e4;
+      --qc-bg: linear-gradient(138deg, #fffaf3 0%, #ffedd6 54%, #ffd7b8 100%);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
+      align-items: stretch;
+      justify-content: flex-start;
       width: 100%;
       height: 100%;
-      min-height: 210px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 34px 34px 32px;
+      min-height: 228px;
+      padding: 26px 28px 22px;
+      border: 1px solid var(--qc-border);
+      border-radius: 20px;
+      background-color: var(--qc-bg-solid);
+      background-image: var(--qc-bg);
       text-align: left;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      box-shadow: 0 6px 18px var(--qc-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .quick-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--primary);
-      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.1);
+    /* 메뉴별 테마 */
+    .quick-card.qc-program {
+      --qc-accent: #f97316;
+      --qc-accent-2: #fb923c;
+      --qc-accent-dark: #c2410c;
+      --qc-ink: #7c2d12;
+      --qc-sub: #7c5540;
+      --qc-chip: #ffedd5;
+      --qc-border: #fed7aa;
+      --qc-glow: rgba(253, 186, 116, 0.55);
+      --qc-shadow: rgba(234, 88, 12, 0.18);
+      --qc-bg-solid: #fff3e4;
+      --qc-bg: linear-gradient(138deg, #fffaf3 0%, #ffedd6 54%, #ffd7b8 100%);
+    }
+    .quick-card.qc-support {
+      --qc-accent: #10b981;
+      --qc-accent-2: #2dd4bf;
+      --qc-accent-dark: #047857;
+      --qc-ink: #065f46;
+      --qc-sub: #3f6256;
+      --qc-chip: #d1fae5;
+      --qc-border: #a7f3d0;
+      --qc-glow: rgba(110, 231, 183, 0.5);
+      --qc-shadow: rgba(5, 150, 105, 0.17);
+      --qc-bg-solid: #e7faf1;
+      --qc-bg: linear-gradient(138deg, #f4fdf9 0%, #dff7ec 54%, #c7efe1 100%);
+    }
+    .quick-card.qc-library {
+      --qc-accent: #3b82f6;
+      --qc-accent-2: #6366f1;
+      --qc-accent-dark: #3730a3;
+      --qc-ink: #1e3a8a;
+      --qc-sub: #47536e;
+      --qc-chip: #dbeafe;
+      --qc-border: #bfdbfe;
+      --qc-glow: rgba(147, 197, 253, 0.55);
+      --qc-shadow: rgba(59, 130, 246, 0.17);
+      --qc-bg-solid: #e8f1ff;
+      --qc-bg: linear-gradient(138deg, #f5f9ff 0%, #e3eeff 54%, #d9e2ff 100%);
+    }
+    .quick-card.qc-donate {
+      --qc-accent: #f43f5e;
+      --qc-accent-2: #fb7185;
+      --qc-accent-dark: #be123c;
+      --qc-ink: #881337;
+      --qc-sub: #7c4b58;
+      --qc-chip: #ffe4e6;
+      --qc-border: #fecdd3;
+      --qc-glow: rgba(253, 164, 175, 0.55);
+      --qc-shadow: rgba(244, 63, 94, 0.17);
+      --qc-bg-solid: #ffeef0;
+      --qc-bg: linear-gradient(138deg, #fff8f5 0%, #ffeae3 54%, #ffd8e0 100%);
+    }
+    /* 상단 얇은 테마 리본 */
+    .quick-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--qc-accent) 0%, var(--qc-accent-2) 100%);
+      opacity: 0.95;
+      z-index: 1;
+    }
+    /* 우하단 은은한 원형 글로우 */
+    .quick-card::after {
+      content: "";
+      position: absolute;
+      right: -58px;
+      bottom: -78px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, var(--qc-glow) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.25s ease;
+    }
+    .quick-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
     }
     .quick-tag {
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 5px 11px 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      color: var(--qc-accent-dark);
+      font-size: 11.5px;
       font-weight: 800;
-      color: var(--primary);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       line-height: 1.4;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .quick-tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--qc-accent);
+      flex-shrink: 0;
+    }
+    /* 3D 아이콘 타일 — 유리·클레이 캡슐(상단 하이라이트 + 바닥 접촉 그림자) */
+    .quick-icon {
+      position: relative;
+      isolation: isolate;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(125% 118% at 26% 10%, #ffffff 0%, rgba(255, 255, 255, 0.9) 34%, rgba(255, 255, 255, 0.38) 66%, rgba(255, 255, 255, 0.05) 100%),
+        linear-gradient(152deg, rgba(255, 255, 255, 0.99) 0%, var(--qc-chip) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      color: var(--qc-accent);
+      box-shadow:
+        0 14px 24px -10px var(--qc-shadow),
+        0 4px 8px -3px rgba(28, 22, 16, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -3px 7px rgba(255, 255, 255, 0.6);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .quick-icon svg { position: relative; z-index: 1; width: 50px; height: 50px; display: block; }
+    .quick-icon .icflat { display: none; }
+    .quick-body {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      margin-top: 16px;
+      padding-right: 4px;
     }
     .quick-card h3 {
-      margin: 10px 0 10px;
+      margin: 0 0 6px;
       font-size: 26px;
-      line-height: 1.3;
-      color: var(--text);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      color: var(--qc-ink);
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
     .quick-card p {
       margin: 0;
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--text-muted);
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: var(--qc-sub);
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
+    .quick-go {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      margin-top: 16px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      color: var(--qc-accent-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .quick-arrow {
+      display: inline-block;
+      transition: transform 0.18s ease;
+    }
+    .quick-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--qc-accent);
+      box-shadow: 0 16px 30px var(--qc-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    .quick-card:hover::after { transform: scale(1.08); }
+    .quick-card:hover .quick-icon {
+      transform: translateY(-3px) rotate(-3deg);
+      box-shadow:
+        0 18px 28px -10px var(--qc-shadow),
+        0 5px 10px -3px rgba(28, 22, 16, 0.1),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -3px 7px rgba(255, 255, 255, 0.6);
+    }
+    .quick-card:hover .quick-go {
+      background: var(--qc-accent);
+      border-color: var(--qc-accent);
+      color: #ffffff;
+    }
+    .quick-card:hover .quick-arrow { transform: translateX(3px); }
+    .quick-deco {
+      position: absolute;
+      right: -16px;
+      bottom: -20px;
+      width: 148px;
+      height: 148px;
+      color: var(--qc-accent);
+      opacity: 0.1;
+      z-index: 0;
+      pointer-events: none;
+      transform: rotate(-10deg);
+    }
+    .quick-deco svg, svg.quick-deco { display: block; }
     @media (max-width: 900px) {
       .quick-grid { gap: 14px; }
-      .quick-card { min-height: 156px; padding: 24px 22px; }
-      .quick-card h3 { font-size: 21px; margin: 8px 0 8px; }
-      .quick-card p { font-size: 14.5px; line-height: 1.6; }
+      .quick-card { min-height: 200px; padding: 22px 22px 18px; border-radius: 18px; }
+      .quick-tag { font-size: 11px; padding: 4px 10px 4px 8px; }
+      .quick-icon { width: 56px; height: 56px; border-radius: 18px; }
+      .quick-icon svg { width: 45px; height: 45px; }
+      .quick-body { margin-top: 13px; }
+      .quick-card h3 { font-size: 21px; margin-bottom: 5px; }
+      .quick-card p { font-size: 14px; line-height: 1.55; }
+      .quick-go { margin-top: 12px; padding: 5px 10px; font-size: 12px; }
+      .quick-deco { width: 120px; height: 120px; right: -14px; bottom: -16px; }
     }
     @media (max-width: 420px) {
-      .quick-grid { gap: 12px; }
-      .quick-card { min-height: 136px; padding: 18px 16px; }
-      .quick-tag { font-size: 10.5px; letter-spacing: 0.05em; }
-      .quick-card h3 { font-size: 17px; margin: 6px 0 6px; }
-      .quick-card p { font-size: 13px; line-height: 1.55; }
+      .quick-grid { gap: 10px; }
+      .quick-card { min-height: 176px; padding: 14px 12px 12px; border-radius: 16px; }
+      .quick-card::before { height: 4px; }
+      .quick-top { gap: 6px; }
+      .quick-tag { margin-top: 2px; padding: 3px 7px 3px 6px; font-size: 9.5px; letter-spacing: 0.04em; gap: 4px; }
+      .quick-tag::before { width: 4px; height: 4px; }
+      .quick-icon { width: 44px; height: 44px; border-radius: 15px; }
+      .quick-icon svg { width: 35px; height: 35px; }
+      .quick-body { margin-top: 9px; padding-right: 0; }
+      .quick-card h3 { font-size: 16px; margin-bottom: 3px; }
+      .quick-card p { font-size: 11.5px; line-height: 1.5; }
+      .quick-go { margin-top: 9px; padding: 4px 8px; font-size: 10.5px; gap: 4px; }
+      .quick-deco { width: 88px; height: 88px; right: -10px; bottom: -12px; }
     }
 
     /* Two column home notices + contact */
@@ -2689,11 +2910,28 @@
       grid-template-columns: minmax(0, 1fr) !important;
       gap: 16px;
     }
-    html.easy-mode .quick-card { padding: 18px 16px; min-height: 48px; }
-    html.easy-mode .quick-card:hover { transform: none; border-color: #9a3412; }
-    html.easy-mode .quick-card h3 { font-size: 20px; }
+    html.easy-mode .quick-card {
+      padding: 18px 16px;
+      min-height: 48px;
+      border: 2px solid #9a3412;
+      border-left: 8px solid var(--qc-accent, #9a3412);
+      border-radius: 12px;
+      background-color: #ffffff;
+      background-image: none;
+      box-shadow: none;
+    }
+    html.easy-mode .quick-card::before,
+    html.easy-mode .quick-card::after,
+    html.easy-mode .quick-deco { display: none; }
+    html.easy-mode .quick-card:hover { transform: none; border-color: #9a3412; border-left-color: var(--qc-accent, #9a3412); }
+    html.easy-mode .quick-top { align-items: center; }
+    html.easy-mode .quick-tag { margin-top: 0; font-size: 13px; background: var(--qc-chip); border-color: var(--qc-accent); color: var(--qc-accent-dark); box-shadow: none; }
+    html.easy-mode .quick-icon { width: 54px; height: 54px; border-radius: 15px; box-shadow: none; background: var(--qc-chip); border: 1px solid var(--qc-border); }
+    html.easy-mode .quick-icon svg { width: 42px; height: 42px; }
+    html.easy-mode .quick-body { margin-top: 10px; }
+    html.easy-mode .quick-card h3 { font-size: 20px; margin-bottom: 4px; }
     html.easy-mode .quick-card p { font-size: 16px; line-height: 1.8; }
-    html.easy-mode .quick-tag { font-size: 13px; }
+    html.easy-mode .quick-go { margin-top: 10px; font-size: 13px; background: var(--qc-chip); border-color: var(--qc-accent); color: var(--qc-accent-dark); }
 
     html.easy-mode .card {
       border: 2px solid #9a3412;
@@ -2893,6 +3131,36 @@
     html.easy-hc .smap-arrow,
     html.easy-hc .cat-badge,
     html.easy-hc .prog-tag { color: #ffff00 !important; }
+
+    /* 홈 바로가기 테마 카드 (고대비): 검정 바탕 + 노란 테두리·선명한 글씨 */
+    html.easy-hc .quick-card::before,
+    html.easy-hc .quick-card::after,
+    html.easy-hc .quick-deco { display: none !important; }
+    html.easy-hc .quick-tag {
+      background: #333300 !important;
+      border: 1px solid #ffff00 !important;
+      color: #ffff00 !important;
+      box-shadow: none !important;
+    }
+    html.easy-hc .quick-tag::before { background: #ffff00 !important; }
+    html.easy-hc .quick-icon {
+      background: #000000 !important;
+      border: 2px solid #ffff00 !important;
+      color: #ffff00 !important;
+      box-shadow: none !important;
+    }
+    html.easy-hc .quick-icon svg { color: #ffff00 !important; width: 76%; height: 76%; }
+    /* 고대비에서는 3D 그라데이션을 끄고 노란 선 아이콘으로 */
+    html.easy-hc .quick-icon .ic3d { display: none !important; }
+    html.easy-hc .quick-icon .icflat { display: inline !important; }
+    html.easy-hc .quick-card h3 { color: #ffffff !important; }
+    html.easy-hc .quick-card p { color: #ffffff !important; }
+    html.easy-hc .quick-go {
+      background: #000000 !important;
+      border: 1px solid #ffff00 !important;
+      color: #ffff00 !important;
+    }
+    html.easy-hc .quick-card:hover .quick-go { background: #ffff00 !important; color: #000000 !important; }
 
     html.easy-hc .cat-badge,
     html.easy-hc .prog-tag,
@@ -3148,25 +3416,303 @@
       </div>
 
       <div class="quick-grid">
-        <button type="button" class="quick-card" onclick="switchTab('program','list')">
-          <div class="quick-tag">PROGRAM</div>
-          <h3>프로그램 안내</h3>
-          <p>언제나 함께 생각하고 지역사회와 더불어 실천</p>
+        <button type="button" class="quick-card qc-program" onclick="switchTab('program','list')">
+          <svg class="quick-deco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="8.5" cy="14.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="14.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.4" r="1.2" fill="currentColor" stroke="none"/><path d="M8.3 17.4c1.3 1.3 6.1 1.3 7.4 0"/></svg>
+          <div class="quick-top">
+            <span class="quick-tag">PROGRAM</span>
+            <span class="quick-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="i3p-body" x1="9" y1="13" x2="39" y2="41" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#fff9f1"/><stop offset=".45" stop-color="#ffd9b0"/><stop offset="1" stop-color="#f98a2e"/>
+                  </linearGradient>
+                  <linearGradient id="i3p-bar" x1="8" y1="11.5" x2="40" y2="23" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#fdc08a"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#de5509"/>
+                  </linearGradient>
+                  <linearGradient id="i3p-panel" x1="13" y1="20" x2="35" y2="38" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe7d2"/>
+                  </linearGradient>
+                  <radialGradient id="i3p-dot" cx=".34" cy=".28" r=".8">
+                    <stop offset="0" stop-color="#fff6ea"/><stop offset=".5" stop-color="#fb923c"/><stop offset="1" stop-color="#b8420a"/>
+                  </radialGradient>
+                  <linearGradient id="i3p-ring" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#fed7aa"/><stop offset="1" stop-color="#ea7120"/>
+                  </linearGradient>
+                  <linearGradient id="i3p-badge" x1="30" y1="28" x2="42" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff4e8"/><stop offset="1" stop-color="#ffd2a8"/>
+                  </linearGradient>
+                  <clipPath id="i3p-clip"><rect x="5.5" y="11.5" width="37" height="30" rx="8"/></clipPath>
+                  <filter id="i3p-sh" x="-25%" y="-25%" width="150%" height="165%"><feDropShadow dx="0" dy="2" stdDeviation="1.7" flood-color="#9a3412" flood-opacity=".32"/></filter>
+                  <filter id="i3p-sh2" x="-70%" y="-70%" width="240%" height="240%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#b8420a" flood-opacity=".38"/></filter>
+                </defs>
+                <g class="ic3d">
+                  <g filter="url(#i3p-sh)"><rect x="5.5" y="11.5" width="37" height="30" rx="8" fill="url(#i3p-body)"/></g>
+                  <g clip-path="url(#i3p-clip)">
+                    <rect x="5.5" y="11.5" width="37" height="9.6" fill="url(#i3p-bar)"/>
+                    <rect x="5.5" y="11.5" width="37" height="2.6" fill="#ffffff" opacity=".4"/>
+                  </g>
+                  <rect x="8.2" y="19.8" width="31.6" height="18.4" rx="5.4" fill="url(#i3p-panel)"/>
+                  <circle cx="15.2" cy="25.8" r="3" fill="url(#i3p-dot)"/>
+                  <circle cx="24" cy="25.8" r="3" fill="url(#i3p-dot)"/>
+                  <circle cx="32.8" cy="25.8" r="3" fill="url(#i3p-dot)"/>
+                  <rect x="11.8" y="31.6" width="11" height="2.6" rx="1.3" fill="#fdc088"/>
+                  <rect x="25.2" y="31.6" width="4" height="2.6" rx="1.3" fill="#fed7aa"/>
+                  <g filter="url(#i3p-sh2)">
+                    <rect x="14" y="4.8" width="4.3" height="11" rx="2.15" fill="url(#i3p-ring)"/>
+                    <rect x="29.7" y="4.8" width="4.3" height="11" rx="2.15" fill="url(#i3p-ring)"/>
+                  </g>
+                  <rect x="15.3" y="6.6" width="1.4" height="5" rx=".7" fill="#ffffff" opacity=".85"/>
+                  <rect x="31" y="6.6" width="1.4" height="5" rx=".7" fill="#ffffff" opacity=".85"/>
+                  <g filter="url(#i3p-sh2)"><circle cx="36.2" cy="35.2" r="7.6" fill="url(#i3p-badge)"/></g>
+                  <path d="M32.9 35.2l2.35 2.35 4.4-4.65" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g class="icflat" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="11" width="36" height="30" rx="7"/>
+                  <path d="M16 6v9M32 6v9M6 20h36"/>
+                  <circle cx="16" cy="27" r="1.5" fill="currentColor" stroke="none"/>
+                  <circle cx="24" cy="27" r="1.5" fill="currentColor" stroke="none"/>
+                  <circle cx="32" cy="27" r="1.5" fill="currentColor" stroke="none"/>
+                  <path d="M16 34h11"/>
+                </g>
+              </svg>
+            </span>
+          </div>
+          <div class="quick-body">
+            <h3>프로그램 안내</h3>
+            <p>언제나 함께 생각하고 지역사회와 더불어 실천</p>
+          </div>
+          <span class="quick-go">바로가기 <span class="quick-arrow" aria-hidden="true">→</span></span>
         </button>
-        <button type="button" class="quick-card" onclick="switchTab('business','act')">
-          <div class="quick-tag">APPLICATION</div>
-          <h3>활동지원 안내</h3>
-          <p>큰사랑을 위해 작은 사랑을 양보하는 마음</p>
+        <button type="button" class="quick-card qc-support" onclick="switchTab('business','act')">
+          <svg class="quick-deco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 11.4C10.3 10.2 8.6 9 8.6 7.2A2.1 2.1 0 0 1 12 5.7a2.1 2.1 0 0 1 3.4 1.5c0 1.8-1.7 3-3.4 4.2Z"/><path d="M4 13.2c2.7.4 4.7 1.8 5.9 4.1"/><path d="M20 13.2c-2.7.4-4.7 1.8-5.9 4.1"/><path d="M3.6 17.6c1.9 2.4 5 3.3 8.4 3.3s6.5-.9 8.4-3.3"/></svg>
+          <div class="quick-top">
+            <span class="quick-tag">SUPPORT</span>
+            <span class="quick-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="i3s-skin" cx=".36" cy=".24" r=".88">
+                    <stop offset="0" stop-color="#fff4e8"/><stop offset=".4" stop-color="#ffdcbd"/><stop offset=".8" stop-color="#f7bd93"/><stop offset="1" stop-color="#e3a074"/>
+                  </radialGradient>
+                  <radialGradient id="i3s-hairL" cx=".34" cy=".16" r=".94">
+                    <stop offset="0" stop-color="#ab7341"/><stop offset=".48" stop-color="#7a4726"/><stop offset="1" stop-color="#452414"/>
+                  </radialGradient>
+                  <radialGradient id="i3s-hairR" cx=".34" cy=".16" r=".94">
+                    <stop offset="0" stop-color="#3f9e93"/><stop offset=".48" stop-color="#196a63"/><stop offset="1" stop-color="#083f3d"/>
+                  </radialGradient>
+                  <linearGradient id="i3s-shirtL" x1="10" y1="34" x2="22" y2="45" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#b6f7e2"/><stop offset=".45" stop-color="#63e4bf"/><stop offset="1" stop-color="#0b9a7f"/>
+                  </linearGradient>
+                  <linearGradient id="i3s-shirtR" x1="39" y1="34" x2="27" y2="45" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#bfeaf9"/><stop offset=".45" stop-color="#79cbe8"/><stop offset="1" stop-color="#2584b1"/>
+                  </linearGradient>
+                  <radialGradient id="i3s-heart" cx=".34" cy=".2" r=".92">
+                    <stop offset="0" stop-color="#f2fffb"/><stop offset=".3" stop-color="#7df3d5"/><stop offset=".7" stop-color="#1cc2a2"/><stop offset="1" stop-color="#0a836e"/>
+                  </radialGradient>
+                  <radialGradient id="i3s-gloss" cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".32"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="i3s-blush" cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stop-color="#ff8b78" stop-opacity=".62"/><stop offset=".6" stop-color="#ff8b78" stop-opacity=".26"/><stop offset="1" stop-color="#ff8b78" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="i3s-glow" cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stop-color="#b6ffe9" stop-opacity=".55"/><stop offset="1" stop-color="#b6ffe9" stop-opacity="0"/>
+                  </radialGradient>
+                  <clipPath id="i3s-headL"><circle cx="15.4" cy="26.6" r="7.6"/></clipPath>
+                  <clipPath id="i3s-headR"><circle cx="32.6" cy="26.6" r="7.6"/></clipPath>
+                  <clipPath id="i3s-hclip"><path transform="translate(17.02 4.8) scale(0.582)" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></clipPath>
+                  <filter id="i3s-sh" x="-40%" y="-40%" width="185%" height="195%"><feDropShadow dx="0" dy="1.7" stdDeviation="1.35" flood-color="#0a6a56" flood-opacity=".3"/></filter>
+                  <filter id="i3s-hsh" x="-70%" y="-70%" width="245%" height="255%"><feDropShadow dx="0" dy="1.9" stdDeviation="1.5" flood-color="#067a63" flood-opacity=".45"/></filter>
+                  <filter id="i3s-hd" x="-30%" y="-30%" width="165%" height="170%"><feDropShadow dx="1.1" dy=".5" stdDeviation="1.05" flood-color="#6b3a1f" flood-opacity=".26"/></filter>
+                  <filter id="i3s-blur" x="-50%" y="-280%" width="200%" height="660%"><feGaussianBlur stdDeviation="1.2"/></filter>
+                </defs>
+                <g class="ic3d" transform="translate(24 24.3) scale(1.05) translate(-24 -24.3)">
+                  <ellipse cx="24" cy="44.8" rx="15" ry="1.5" fill="#0d6d59" opacity=".2" filter="url(#i3s-blur)"/>
+                  <!-- 오른쪽 사람 (뒤, 청록 머리 · 파스텔 블루 옷) -->
+                  <g filter="url(#i3s-sh)">
+                    <path d="M32.6 34.2c-4.6 0-8.2 3.7-8.2 10h16.4c0-6.3-3.6-10-8.2-10z" fill="url(#i3s-shirtR)"/>
+                  </g>
+                  <path d="M28.4 35.6c1.2 1.3 2.6 1.9 4.2 1.9s3-.6 4.2-1.9" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.1" stroke-linecap="round"/>
+                  <path d="M26.2 39c.9-1.4 2.2-2.2 3.7-2.4" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>
+                  <rect x="31.3" y="32.4" width="2.6" height="3.4" rx="1.3" fill="#d98f60"/>
+                  <g transform="rotate(-12 32.6 34)">
+                    <circle cx="32.6" cy="26.6" r="7.6" fill="url(#i3s-skin)"/>
+                    <g clip-path="url(#i3s-headR)">
+                      <path d="M24.9 24.6c0-6.4 3.5-11.2 7.7-11.2s7.7 4.8 7.7 11.2c-1.1.6-2.4 1-3.7 1.1-1.3.1-2.6-.1-3.9-.5-1.2.4-2.5.6-3.8.5-1.3-.1-2.6-.5-4-1.1z" fill="url(#i3s-hairR)"/>
+                      <path d="M26.9 23.2c1.6-1.9 3.5-2.9 5.5-3" fill="none" stroke="#0b3f3c" stroke-width=".55" stroke-linecap="round" opacity=".38"/>
+                      <ellipse cx="30" cy="19.5" rx="3.1" ry="1.3" transform="rotate(-20 30 19.5)" fill="#ffffff" opacity=".2"/>
+                      <ellipse cx="32.6" cy="32" rx="6.8" ry="3.4" fill="#cb8654" opacity=".12"/>
+                    </g>
+                    <ellipse cx="30.15" cy="27.6" rx="1.05" ry="1.3" fill="#3f2618"/>
+                    <ellipse cx="35.05" cy="27.6" rx="1.05" ry="1.3" fill="#3f2618"/>
+                    <circle cx="29.85" cy="27.15" r=".37" fill="#ffffff" opacity=".95"/>
+                    <circle cx="34.75" cy="27.15" r=".37" fill="#ffffff" opacity=".95"/>
+                    <ellipse cx="28.5" cy="29.2" rx="1.55" ry=".95" fill="url(#i3s-blush)"/>
+                    <ellipse cx="36.7" cy="29.2" rx="1.55" ry=".95" fill="url(#i3s-blush)"/>
+                    <path d="M31.400000000000002 30.2q1.2 1.5 2.4 0" fill="none" stroke="#b4512f" stroke-width=".95" stroke-linecap="round"/>
+                  </g>
+                  <!-- 왼쪽 사람 (앞, 밤색 머리 · 민트 옷) -->
+                  <g filter="url(#i3s-sh)">
+                    <path d="M15.4 34.2c-4.6 0-8.2 3.7-8.2 10h16.4c0-6.3-3.6-10-8.2-10z" fill="url(#i3s-shirtL)"/>
+                  </g>
+                  <path d="M11.2 35.6c1.2 1.3 2.6 1.9 4.2 1.9s3-.6 4.2-1.9" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.1" stroke-linecap="round"/>
+                  <path d="M9 39c.9-1.4 2.2-2.2 3.7-2.4" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round"/>
+                  <rect x="14.1" y="32.4" width="2.6" height="3.4" rx="1.3" fill="#d98f60"/>
+                  <g transform="rotate(12 15.4 34)" filter="url(#i3s-hd)">
+                    <circle cx="15.4" cy="26.6" r="7.6" fill="url(#i3s-skin)"/>
+                    <g clip-path="url(#i3s-headL)">
+                      <path d="M7.7 24.6c0-6.4 3.5-11.2 7.7-11.2s7.7 4.8 7.7 11.2c-1.1.6-2.4 1-3.7 1.1-1.3.1-2.6-.1-3.9-.5-1.2.4-2.5.6-3.8.5-1.3-.1-2.6-.5-4-1.1z" fill="url(#i3s-hairL)"/>
+                      <path d="M9.7 23.2c1.6-1.9 3.5-2.9 5.5-3" fill="none" stroke="#3a1c0d" stroke-width=".55" stroke-linecap="round" opacity=".32"/>
+                      <ellipse cx="12.8" cy="19.5" rx="3.1" ry="1.3" transform="rotate(-20 12.8 19.5)" fill="#ffffff" opacity=".24"/>
+                      <ellipse cx="15.4" cy="32" rx="6.8" ry="3.4" fill="#cb8654" opacity=".12"/>
+                    </g>
+                    <ellipse cx="12.95" cy="27.6" rx="1.05" ry="1.3" fill="#3f2618"/>
+                    <ellipse cx="17.85" cy="27.6" rx="1.05" ry="1.3" fill="#3f2618"/>
+                    <circle cx="12.649999999999999" cy="27.15" r=".37" fill="#ffffff" opacity=".95"/>
+                    <circle cx="17.55" cy="27.15" r=".37" fill="#ffffff" opacity=".95"/>
+                    <ellipse cx="11.3" cy="29.2" rx="1.55" ry=".95" fill="url(#i3s-blush)"/>
+                    <ellipse cx="19.5" cy="29.2" rx="1.55" ry=".95" fill="url(#i3s-blush)"/>
+                    <path d="M14.200000000000001 30.2q1.2 1.5 2.4 0" fill="none" stroke="#b4512f" stroke-width=".95" stroke-linecap="round"/>
+                  </g>
+                  <!-- 머리 위 가운데, 공중에 뜬 하트 -->
+                  <ellipse cx="24" cy="12.1" rx="8.6" ry="8.2" fill="url(#i3s-glow)"/>
+                  <g filter="url(#i3s-hsh)">
+                    <path transform="translate(17.02 4.8) scale(0.582)" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="url(#i3s-heart)"/>
+                  </g>
+                  <g clip-path="url(#i3s-hclip)">
+                    <ellipse cx="21.5" cy="9.4" rx="2.7" ry="1.6" transform="rotate(-28 21.5 9.4)" fill="url(#i3s-gloss)"/>
+                    <ellipse cx="27.5" cy="14.1" rx="1.1" ry="2" transform="rotate(30 27.5 14.1)" fill="#ffffff" opacity=".18"/>
+                  </g>
+                  <circle cx="31.9" cy="6.9" r=".55" fill="#d9fff3" opacity=".9"/>
+                  <circle cx="16.4" cy="6.2" r=".42" fill="#d9fff3" opacity=".8"/>
+                </g>
+                <g class="icflat" transform="translate(0 -5) scale(2)" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="7.5" cy="13.6" r="3.5"/>
+                  <circle cx="16.5" cy="13.6" r="3.5"/>
+                  <path d="M2.8 22.6c0-2.4 2.1-4.2 4.7-4.2 1.6 0 3 .7 4.5 2 1.5-1.3 2.9-2 4.5-2 2.6 0 4.7 1.8 4.7 4.2"/>
+                  <path transform="translate(0 -2.9)" d="M12 7.5c-.8-.9-1.9-1-2.5-.3-.7.7-.6 1.8.2 2.5l2.3 2 2.3-2c.8-.7.9-1.8.2-2.5-.6-.7-1.7-.6-2.5.3z"/>
+                </g>
+              </svg>
+            </span>
+          </div>
+          <div class="quick-body">
+            <h3>활동지원 안내</h3>
+            <p>큰사랑을 위해 작은 사랑을 양보하는 마음</p>
+          </div>
+          <span class="quick-go">바로가기 <span class="quick-arrow" aria-hidden="true">→</span></span>
         </button>
-        <button type="button" class="quick-card" onclick="switchTab('info','room')">
-          <div class="quick-tag">LIBRARY</div>
-          <h3>자료실</h3>
-          <p>신뢰로 희망을, 사랑으로 감동을</p>
+        <button type="button" class="quick-card qc-library" onclick="switchTab('info','room')">
+          <svg class="quick-deco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.6C10.3 5.3 8.2 4.7 5.5 4.7H4v13.1h1.5c2.7 0 4.8.6 6.5 1.9 1.7-1.3 3.8-1.9 6.5-1.9H20V4.7h-1.5c-2.7 0-4.8.6-6.5 1.9Z"/><path d="M12 6.6v13.1"/><path d="M7 8.9h2.7M7 12.1h2.7M14.3 8.9H17M14.3 12.1H17"/></svg>
+          <div class="quick-top">
+            <span class="quick-tag">LIBRARY</span>
+            <span class="quick-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="i3l-cover" x1="8" y1="15" x2="40" y2="41" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#8b93f8"/><stop offset=".5" stop-color="#6366f1"/><stop offset="1" stop-color="#3730a3"/>
+                  </linearGradient>
+                  <linearGradient id="i3l-pageL" x1="6" y1="16" x2="24" y2="39" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef7ff"/><stop offset="1" stop-color="#cfe5ff"/>
+                  </linearGradient>
+                  <linearGradient id="i3l-pageR" x1="42" y1="16" x2="24" y2="39" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eaf4ff"/><stop offset="1" stop-color="#c7dfff"/>
+                  </linearGradient>
+                  <linearGradient id="i3l-stack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1ff"/><stop offset="1" stop-color="#b6cff4"/></linearGradient>
+                  <linearGradient id="i3l-spine" x1="22.9" y1="0" x2="25.1" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#312e81"/><stop offset=".5" stop-color="#a5b4fc"/><stop offset="1" stop-color="#312e81"/>
+                  </linearGradient>
+                  <clipPath id="i3l-clipL"><path d="M23.6 18.6C19 16.9 12.6 15.7 7.2 15.9c-.6 0-1 .4-1 1v17.4c0 .6.4 1 1 1.1 5.4.3 11.8 1.5 16.4 3.2Z"/></clipPath>
+                  <clipPath id="i3l-clipR"><path d="M24.4 18.6C29 16.9 35.4 15.7 40.8 15.9c.6 0 1 .4 1 1v17.4c0 .6-.4 1-1 1.1-5.4.3-11.8 1.5-16.4 3.2Z"/></clipPath>
+                  <filter id="i3l-sh" x="-25%" y="-25%" width="155%" height="165%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.7" flood-color="#312e81" flood-opacity=".3"/></filter>
+                  <filter id="i3l-sh2" x="-60%" y="-60%" width="230%" height="240%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#3730a3" flood-opacity=".35"/></filter>
+                </defs>
+                <g class="ic3d">
+                  <g filter="url(#i3l-sh)">
+                    <path transform="translate(24 27) scale(1.05 1.055) translate(-24 -27)" d="M24 17.4C19.2 15.6 12.6 14.4 7 14.6c-1 0-1.8.8-1.8 1.8v19.2c0 1 .8 1.8 1.8 1.9 5.6.3 12.2 1.5 17 3.3 4.8-1.8 11.4-3 17-3.3 1-.1 1.8-.9 1.8-1.9V16.4c0-1-.8-1.8-1.8-1.8-5.6-.2-12.2 1-17 2.8Z" fill="url(#i3l-cover)"/>
+                  </g>
+                  <g fill="url(#i3l-stack)">
+                    <path d="M23.6 18.6C19 16.9 12.6 15.7 7.2 15.9c-.6 0-1 .4-1 1v17.4c0 .6.4 1 1 1.1 5.4.3 11.8 1.5 16.4 3.2Z" transform="translate(0 2.1)"/>
+                    <path d="M24.4 18.6C29 16.9 35.4 15.7 40.8 15.9c.6 0 1 .4 1 1v17.4c0 .6-.4 1-1 1.1-5.4.3-11.8 1.5-16.4 3.2Z" transform="translate(0 2.1)"/>
+                    <path d="M23.6 18.6C19 16.9 12.6 15.7 7.2 15.9c-.6 0-1 .4-1 1v17.4c0 .6.4 1 1 1.1 5.4.3 11.8 1.5 16.4 3.2Z" transform="translate(0 1.1)" fill="#cfe2ff"/>
+                    <path d="M24.4 18.6C29 16.9 35.4 15.7 40.8 15.9c.6 0 1 .4 1 1v17.4c0 .6-.4 1-1 1.1-5.4.3-11.8 1.5-16.4 3.2Z" transform="translate(0 1.1)" fill="#cfe2ff"/>
+                  </g>
+                  <path d="M23.6 18.6C19 16.9 12.6 15.7 7.2 15.9c-.6 0-1 .4-1 1v17.4c0 .6.4 1 1 1.1 5.4.3 11.8 1.5 16.4 3.2Z" fill="url(#i3l-pageL)"/>
+                  <path d="M24.4 18.6C29 16.9 35.4 15.7 40.8 15.9c.6 0 1 .4 1 1v17.4c0 .6-.4 1-1 1.1-5.4.3-11.8 1.5-16.4 3.2Z" fill="url(#i3l-pageR)"/>
+                  <g clip-path="url(#i3l-clipL)">
+                    <ellipse cx="12.4" cy="19.2" rx="6.6" ry="2.3" transform="rotate(-7 12.4 19.2)" fill="#ffffff" opacity=".75"/>
+                    <rect x="9.8" y="20.8" width="6" height="2.6" rx="1.3" fill="#6366f1" opacity=".85"/>
+                    <rect x="9.8" y="25" width="9.6" height="2" rx="1" fill="#93c5fd"/>
+                    <rect x="9.8" y="28.6" width="7.4" height="2" rx="1" fill="#b6d5fb"/>
+                    <rect x="9.8" y="32.2" width="5.2" height="2" rx="1" fill="#cbe1fd"/>
+                  </g>
+                  <g clip-path="url(#i3l-clipR)">
+                    <ellipse cx="35.6" cy="19.2" rx="6.6" ry="2.3" transform="rotate(7 35.6 19.2)" fill="#ffffff" opacity=".6"/>
+                    <rect x="32.2" y="20.8" width="6" height="2.6" rx="1.3" fill="#4f46e5" opacity=".8"/>
+                    <rect x="28.6" y="25" width="9.6" height="2" rx="1" fill="#93c5fd"/>
+                    <rect x="31" y="28.6" width="7.4" height="2" rx="1" fill="#b6d5fb"/>
+                    <rect x="32.8" y="32.2" width="5.6" height="2" rx="1" fill="#cbe1fd"/>
+                  </g>
+                  <g filter="url(#i3l-sh2)">
+                    <rect x="22.7" y="18.4" width="2.6" height="19.6" rx="1.3" fill="url(#i3l-spine)"/>
+                  </g>
+                  <rect x="23.4" y="19.6" width=".9" height="16.6" rx=".45" fill="#ffffff" opacity=".7"/>
+                </g>
+                <g class="icflat" transform="scale(2)" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 6.6C10.3 5.3 8.2 4.7 5.5 4.7H4v13.1h1.5c2.7 0 4.8.6 6.5 1.9 1.7-1.3 3.8-1.9 6.5-1.9H20V4.7h-1.5c-2.7 0-4.8.6-6.5 1.9Z"/>
+                  <path d="M12 6.6v13.1"/>
+                  <path d="M7 8.9h2.7M7 12.1h2.7M14.3 8.9H17M14.3 12.1H17"/>
+                </g>
+              </svg>
+            </span>
+          </div>
+          <div class="quick-body">
+            <h3>자료실</h3>
+            <p>신뢰로 희망을, 사랑으로 감동을</p>
+          </div>
+          <span class="quick-go">바로가기 <span class="quick-arrow" aria-hidden="true">→</span></span>
         </button>
-        <button type="button" class="quick-card" onclick="switchTab('business','donate')">
-          <div class="quick-tag">DONATE</div>
-          <h3>후원안내</h3>
-          <p>큰사랑을 위해 작은 사랑을 양보하는 마음</p>
+        <button type="button" class="quick-card qc-donate" onclick="switchTab('business','donate')">
+          <svg class="quick-deco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <div class="quick-top">
+            <span class="quick-tag">DONATE</span>
+            <span class="quick-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="i3d-heart" cx=".33" cy=".24" r=".9">
+                    <stop offset="0" stop-color="#ffe4ea"/><stop offset=".3" stop-color="#fb7185"/><stop offset=".7" stop-color="#e11d48"/><stop offset="1" stop-color="#9f1239"/>
+                  </radialGradient>
+                  <radialGradient id="i3d-gloss" cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity=".62"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".3"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="i3d-badge" x1="30" y1="28" x2="42" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fff2f4"/><stop offset="1" stop-color="#ffd6dd"/>
+                  </linearGradient>
+                  <clipPath id="i3d-clip"><path transform="translate(7.4 4.28) scale(1.3)" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></clipPath>
+                  <filter id="i3d-sh" x="-30%" y="-30%" width="165%" height="175%"><feDropShadow dx="0" dy="2.4" stdDeviation="1.9" flood-color="#9f1239" flood-opacity=".36"/></filter>
+                  <filter id="i3d-sh2" x="-60%" y="-60%" width="230%" height="240%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.3" flood-color="#be123c" flood-opacity=".38"/></filter>
+                </defs>
+                <g class="ic3d">
+                  <g filter="url(#i3d-sh)">
+                    <path transform="translate(7.4 4.28) scale(1.3)" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="url(#i3d-heart)"/>
+                  </g>
+                  <g clip-path="url(#i3d-clip)">
+                    <ellipse cx="17.4" cy="13.6" rx="4.8" ry="2.7" transform="rotate(-32 17.4 13.6)" fill="url(#i3d-gloss)"/>
+                    <ellipse cx="31" cy="22.6" rx="2" ry="3.4" transform="rotate(34 31 22.6)" fill="url(#i3d-gloss)" opacity=".5"/>
+                  </g>
+                  <g filter="url(#i3d-sh2)"><circle cx="35.6" cy="34.8" r="8" fill="url(#i3d-badge)"/></g>
+                  <path d="M35.6 31v7.6M31.8 34.8h7.6" stroke="#e11d48" stroke-width="2.7" stroke-linecap="round"/>
+                </g>
+                <g class="icflat" transform="scale(2)" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  <path d="M12 10.4v4.4M9.8 12.6h4.4"/>
+                </g>
+              </svg>
+            </span>
+          </div>
+          <div class="quick-body">
+            <h3>후원안내</h3>
+            <p>작은 나눔이 자립의 큰 힘이 됩니다</p>
+          </div>
+          <span class="quick-go">바로가기 <span class="quick-arrow" aria-hidden="true">→</span></span>
         </button>
       </div>
 
