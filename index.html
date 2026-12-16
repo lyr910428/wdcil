@@ -5746,7 +5746,7 @@
     }
 
     /* ---------- home ---------- */
-    /* 홈 좌우 카드(최근 공지사항 · 최근 복지뉴스)가 같은 모양이 되도록 목록 HTML을 한 곳에서 만든다. */
+    /* 홈 좌우 카드(공지사항 · 복지뉴스)가 같은 모양이 되도록 목록 HTML을 한 곳에서 만든다. */
     function homePostList(key, fallbackBadge) {
       const recent = (DATA.posts[key] || []).slice()
         .sort((a, b) => String(b.date).localeCompare(String(a.date)))
