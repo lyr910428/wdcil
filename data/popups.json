@@ -1,6 +1,20 @@
 {
   "version": 1,
-  "seq": 0,
-  "updatedAt": null,
-  "popups": []
+  "seq": 1,
+  "updatedAt": "2026-12-16T14:55:48.917Z",
+  "popups": [
+    {
+      "id": "pmxq963lc1",
+      "seq": 1,
+      "title": "2027 동료상담가 모집",
+      "body": "2027년도 동료상담가 모집합니다",
+      "image": "",
+      "linkUrl": "",
+      "linkLabel": "",
+      "startDate": "2026-12-16",
+      "endDate": "2026-12-18",
+      "active": true,
+      "createdAt": "2026-12-16T14:55:48.912Z"
+    }
+  ]
 }
