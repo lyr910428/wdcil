@@ -680,20 +680,57 @@
       font-weight: 600;
     }
 
-    /* Partners */
+    /* Partners — 함께하시는 기관 7곳 배너 */
+    .partners-title {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45em;
+    }
+    .partners-title .heart { line-height: 1; }
     .partners {
+      --partner-gap: 12px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      justify-content: center;
+      gap: var(--partner-gap);
     }
-    .partner-chip {
-      background: var(--surface-alt);
+    .partner-banner {
+      position: relative;
+      flex: 0 1 calc((100% - var(--partner-gap) * 3) / 4);
+      min-width: 0;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
       border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+    .partner-banner:hover,
+    .partner-banner:focus-visible {
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.12);
+      transform: translateY(-2px);
+    }
+    .partner-banner:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .partner-banner img {
+      display: block;
+      width: 100%;
+      height: 56px;
+      object-fit: contain;
+    }
+    @media (max-width: 760px) {
+      .partners { --partner-gap: 10px; }
+      .partner-banner {
+        flex-basis: calc((100% - var(--partner-gap)) / 2);
+        min-height: 72px;
+        padding: 10px 12px;
+        border-radius: 10px;
+      }
+      .partner-banner img { height: 44px; }
     }
     .sns-row {
       display: flex;
@@ -2701,8 +2738,10 @@
     html.easy-mode .sns-btn,
     html.easy-mode .footer-links button,
     html.easy-mode .footer-links a { min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; }
-    html.easy-mode .partners { gap: 10px; }
-    html.easy-mode .partner-chip { font-size: 15px; padding: 8px 12px; }
+    html.easy-mode .partners { --partner-gap: 10px; }
+    html.easy-mode .partner-banner { border: 2px solid #9a3412; min-height: 96px; }
+    html.easy-mode .partner-banner:hover,
+    html.easy-mode .partner-banner:focus-visible { transform: none; }
     html.easy-mode .to-top { width: 56px; height: 56px; font-size: 24px; border: 2px solid #9a3412; }
     html.easy-mode .easy-exit.is-visible { display: inline-flex; }
 
@@ -2826,13 +2865,18 @@
     html.easy-hc .kv-label,
     html.easy-hc .smap-arrow,
     html.easy-hc .cat-badge,
-    html.easy-hc .partner-chip,
     html.easy-hc .prog-tag { color: #ffff00 !important; }
 
     html.easy-hc .cat-badge,
-    html.easy-hc .partner-chip,
     html.easy-hc .prog-tag,
     html.easy-hc .badge-hot { background: #333300 !important; color: #ffff00 !important; border: 1px solid #ffff00 !important; }
+
+    html.easy-hc .partner-banner {
+      background: #ffffff !important;
+      border: 2px solid #ffff00 !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
 
     html.easy-hc .topbar-sitemap,
     html.easy-hc .topbar-auth-btn,
@@ -3154,16 +3198,37 @@
 
       <div class="card">
         <div class="card-head">
-          <h3>우리동구와 함께하시는 분들</h3>
+          <h3 class="partners-title"><span class="heart" aria-hidden="true">❤️</span><span>우리동구와 함께하시는 분들</span><span class="heart" aria-hidden="true">❤️</span></h3>
         </div>
         <div class="partners">
-          <span class="partner-chip">울산공동모금회</span>
-          <span class="partner-chip">울산사회복지협의회</span>
-          <span class="partner-chip">사회복지사협회</span>
-          <span class="partner-chip">보건복지부</span>
-          <span class="partner-chip">장애인활동지원</span>
-          <span class="partner-chip">울산광역시청</span>
-          <span class="partner-chip">울산광역시 동구청</span>
+          <a class="partner-banner" href="https://ulsan.chest.or.kr/base.do" target="_blank" rel="noopener noreferrer">
+            <img src="./assets/partners/01-sarang-yeolmae-ulsan.jpg" alt="사랑의 열매 울산 사회복지공동모금회" width="168" height="72" loading="lazy">
+            <span class="sr-only">(새 창에서 열림)</span>
+          </a>
+          <a class="partner-banner" href="http://www.wel4u.or.kr/" target="_blank" rel="noopener noreferrer">
+            <img src="./assets/partners/02-ulsan-welfare-council.jpg" alt="울산광역시사회복지협의회" width="172" height="62" loading="lazy">
+            <span class="sr-only">(새 창에서 열림)</span>
+          </a>
+          <a class="partner-banner" href="https://www.welfare.net" target="_blank" rel="noopener noreferrer">
+            <img src="./assets/partners/03-power-social-worker.jpg" alt="Power Social Worker 한국사회복지사협회" width="130" height="66" loading="lazy">
+            <span class="sr-only">(새 창에서 열림)</span>
+          </a>
+          <a class="partner-banner" href="https://www.mohw.go.kr" target="_blank" rel="noopener noreferrer">
+            <img src="./assets/partners/04-mohw.jpg" alt="보건복지부" width="168" height="71" loading="lazy">
+            <span class="sr-only">(새 창에서 열림)</span>
+          </a>
+          <a class="partner-banner" href="https://www.ableservice.or.kr/" target="_blank" rel="noopener noreferrer">
+            <img src="./assets/partners/05-ableservice.jpg" alt="장애인활동지원" width="161" height="66" loading="lazy">
+            <span class="sr-only">(새 창에서 열림)</span>
+          </a>
+          <a class="partner-banner" href="https://www.ulsan.go.kr/" target="_blank" rel="noopener noreferrer">
+            <img src="./assets/partners/06-ulsan-city.jpg" alt="울산광역시" width="165" height="57" loading="lazy">
+            <span class="sr-only">(새 창에서 열림)</span>
+          </a>
+          <a class="partner-banner" href="https://www.donggu.ulsan.kr/" target="_blank" rel="noopener noreferrer">
+            <img src="./assets/partners/07-donggu-office.jpg" alt="울산광역시 동구청" width="200" height="76" loading="lazy">
+            <span class="sr-only">(새 창에서 열림)</span>
+          </a>
         </div>
         <div class="sns-row">
           <a class="sns-btn" href="https://www.facebook.com/" target="_blank" rel="noopener">페이스북</a>
