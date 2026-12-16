@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "seq": 1,
-  "updatedAt": "2026-12-16T14:55:48.917Z",
+  "seq": 2,
+  "updatedAt": "2026-12-16T14:57:49.075Z",
   "popups": [
     {
       "id": "pmxq963lc1",
@@ -15,6 +15,19 @@
       "endDate": "2026-12-18",
       "active": true,
       "createdAt": "2026-12-16T14:55:48.912Z"
+    },
+    {
+      "id": "pmxq98ob72",
+      "seq": 2,
+      "title": "2027년 프로그램 참여자 모집합니다",
+      "body": "노래교실, 소리여행, 원예교실 모집합니다",
+      "image": "",
+      "linkUrl": "",
+      "linkLabel": "",
+      "startDate": "",
+      "endDate": "",
+      "active": true,
+      "createdAt": "2026-12-16T14:57:49.075Z"
     }
   ]
 }
