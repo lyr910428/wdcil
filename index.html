@@ -2076,6 +2076,62 @@
       overscroll-behavior: contain;
       touch-action: pan-y;
     }
+    /* ---------- 게시판 안 전체 화면 상세 보기 ---------- */
+    .post-fullview[hidden] { display: none; }
+    .pv-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 0 0 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .pv-crumb {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pv-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.4;
+      padding: 8px 13px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .pv-back:hover,
+    .pv-back:focus-visible { background: var(--surface-alt); border-color: #fdba74; color: var(--primary-dark); }
+    .pv-body { max-width: 100%; }
+    .pv-body .post-head h2 { margin-top: 0; }
+    .pv-body .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+    .pv-body .post-body img { max-width: 100%; height: auto; }
+    .pv-foot {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+    }
+    /* 상세를 읽는 동안에는 목록 제목 줄을 숨겨 본문에 집중합니다. */
+    .card.pv-open .card-head { display: none; }
+    @media (max-width: 560px) {
+      .pv-bar { padding-bottom: 10px; margin-bottom: 14px; }
+      .pv-back { padding: 7px 11px; font-size: 13px; }
+    }
     .post-head h2 {
       margin: 0 0 8px;
       font-size: clamp(19px, 3vw, 24px);
@@ -3102,6 +3158,9 @@
     html.easy-mode .biz-table tbody tr:nth-child(even) td,
     html.easy-mode .biz-table tbody tr:hover td { background: transparent; }
 
+    html.easy-mode .pv-body { zoom: var(--easy-zoom); }
+    html.easy-mode .pv-back { min-height: 48px; font-size: 17px; border-width: 2px; }
+    html.easy-hc .pv-back { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }
     /* ---- 고대비: 검정 바탕 + 노랑·흰 글씨 ---- */
     html.easy-hc {
       --bg: #000000;
@@ -5172,6 +5231,8 @@
     /* ---------- tabs ---------- */
     function switchTab(tabId, subPanelId) {
       stopEasySpeech(false);
+      // 다른 메뉴로 이동하면 열려 있던 전체 화면 상세는 목록으로 돌려 둡니다.
+      closeFullview({ scroll: false });
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const on = btn.dataset.tab === tabId;
         btn.classList.toggle('active', on);
@@ -5191,6 +5252,7 @@
 
     function setSub(btn) {
       stopEasySpeech(false);
+      closeFullview({ scroll: false });
       const group = btn.dataset.group;
       const panel = btn.dataset.panel;
       document.querySelectorAll('.subtab-btn[data-group="' + group + '"]').forEach(b => {
@@ -5523,12 +5585,113 @@
       document[fn]('touchmove', modalScrollGuard, { passive: false });
     }
 
+    /* ---------- 게시판 안 전체 화면 상세 보기 ---------- */
+    /* 목록(게시판) 안에서 글을 열면 모달 대신 그 메뉴 패널이 상세 화면으로 바뀝니다.
+       홈 화면·사이트맵·로그인·약관처럼 목록 밖에서 열 때는 지금처럼 모달을 씁니다. */
+    const FULLVIEW = { open: false, key: '', kind: '', listHost: null };
+
+    /* 지금 열려 있는 전체 화면 상세(없으면 null) */
+    function currentFullView() {
+      const pv = document.getElementById('postFullview');
+      return pv && !pv.hidden ? pv : null;
+    }
+    /* 게시판 목록이 실제로 화면에 보이는지 (다른 탭·다른 하위 메뉴가 열려 있으면 false) */
+    function listHostVisible(host) {
+      if (!host) return false;
+      if (!host.getClientRects().length) return false;
+      const sec = host.closest('.page-section');
+      return !!sec && sec.classList.contains('active');
+    }
+    function fullviewEnsure(anchor) {
+      let pv = document.getElementById('postFullview');
+      if (!pv) {
+        pv = document.createElement('div');
+        pv.id = 'postFullview';
+        pv.className = 'post-fullview';
+        pv.hidden = true;
+        pv.setAttribute('role', 'region');
+        pv.setAttribute('aria-label', '게시물 상세');
+        pv.innerHTML =
+          '<div class="pv-bar">' +
+            '<span class="pv-crumb" id="pvCrumb"></span>' +
+            '<button type="button" class="pv-back" onclick="closeFullview()">← 목록으로</button>' +
+          '</div>' +
+          '<div class="modal-tts" id="pvTts" role="group" aria-label="게시물 낭독" hidden>' +
+            '<button type="button" class="modal-tts-btn" id="pvTtsReplay" aria-pressed="false" onclick="modalReplaySpeech()">🔊 본문 읽어주기</button>' +
+            '<button type="button" class="modal-tts-btn modal-tts-stop" id="pvTtsStop" onclick="modalStopSpeech()">⏹ 읽기 중지</button>' +
+            '<span class="modal-tts-status" id="pvTtsStatus" aria-hidden="true"></span>' +
+          '</div>' +
+          '<div class="pv-body" id="pvBody"></div>' +
+          '<div class="pv-foot"><button type="button" class="pv-back" onclick="closeFullview()">← 목록으로</button></div>';
+      }
+      if (anchor && pv.parentNode !== anchor) anchor.appendChild(pv);
+      return pv;
+    }
+    /* 글 제목이 화면 맨 위에 오도록 이동합니다 (고정된 머리글 높이만큼 띄웁니다) */
+    function scrollToDetailTop(el) {
+      if (!el) return;
+      const head = document.querySelector('header');
+      const headH = head ? head.getBoundingClientRect().height : 0;
+      const top = el.getBoundingClientRect().top + (window.pageYOffset || 0);
+      window.scrollTo(0, Math.max(0, Math.round(top) - Math.round(headH) - 10));
+    }
+    function showFullview(o) {
+      const host = o.listHost || null;
+      const pv = fullviewEnsure(host ? host.parentNode : null);
+      document.getElementById('pvCrumb').textContent = o.crumb || '';
+      document.getElementById('pvBody').innerHTML = o.html || '';
+      if (host) host.style.display = 'none';
+      const card = pv.closest('.card');
+      if (card) card.classList.add('pv-open');
+      pv.hidden = false;
+      FULLVIEW.open = true;
+      FULLVIEW.key = o.key || '';
+      FULLVIEW.kind = o.kind || 'board';
+      FULLVIEW.listHost = host;
+      // 모달과 똑같이: 열 때 진행 중인 낭독을 멈추고 낭독 버튼 상태를 맞춥니다.
+      if (EASY.speaking) stopEasySpeech(false);
+      MODAL_TTS.used = false;
+      MODAL_TTS.total = 0;
+      MODAL_TTS.idx = -1;
+      updateModalTtsUI();
+      scrollToDetailTop(pv);
+    }
+    function closeFullview(o) {
+      const pv = currentFullView();
+      if (!pv) return;
+      const opt = o || {};
+      if (EASY.speaking) stopEasySpeech(false);
+      pv.hidden = true;
+      const card = pv.closest('.card');
+      if (card) card.classList.remove('pv-open');
+      const host = FULLVIEW.listHost;
+      if (host) {
+        host.style.display = '';
+        // 보던 목록 상태(페이지·분류·검색어)는 그대로 두고 다시 그립니다.
+        if (FULLVIEW.kind === 'gallery') renderGallery();
+        else if (FULLVIEW.key) updateResults(FULLVIEW.key);
+      }
+      FULLVIEW.open = false;
+      FULLVIEW.key = '';
+      FULLVIEW.kind = '';
+      FULLVIEW.listHost = null;
+      updateModalTtsUI();
+      if (opt.scroll !== false && host) scrollToDetailTop(host);
+    }
+    /* 지금 보고 있는 상세 화면(전체 화면 상세 → 모달)의 요소를 찾습니다. */
+    function detailEl(kind) {
+      const ids = { body: 'modalBody', crumb: 'modalCrumb', bar: 'modalTts', replay: 'modalTtsReplay', stop: 'modalTtsStop', status: 'modalTtsStatus' };
+      const pvIds = { body: 'pvBody', crumb: 'pvCrumb', bar: 'pvTts', replay: 'pvTtsReplay', stop: 'pvTtsStop', status: 'pvTtsStatus' };
+      const usePv = !!currentFullView();
+      return document.getElementById(usePv ? pvIds[kind] : ids[kind]);
+    }
+    function detailIsOpen() {
+      return !!currentFullView() || modalIsOpen();
+    }
+
     /* ---------- post modal ---------- */
-    function openPost(key, id) {
-      const p = (DATA.posts[key] || []).find(x => x.id === id);
-      if (!p) return;
-      const meta = BOARD_META[key];
-      document.getElementById('modalCrumb').textContent = meta.label;
+    /* 게시글 상세 HTML — 모달과 게시판 전체 화면 상세가 함께 씁니다. */
+    function postDetailHtml(key, p, inline) {
       let html = '<div class="post-head"><h2>' + esc(p.title) + '</h2>' +
         '<div class="meta">' +
           (p.cat ? '<span>' + esc(p.cat) + '</span>' : '') +
@@ -5542,10 +5705,26 @@
         html += '<div class="attach"><h4>첨부파일 ' + p.files.length + '개</h4><ul>' +
           p.files.map(f => '<li>' + esc(f.name) + '</li>').join('') + '</ul></div>';
       }
-      html += '<div class="post-actions">' +
-        '<button type="button" class="btn-line" onclick="gotoBoard(\'' + key + '\')">목록으로</button>' +
-        '</div>';
-      document.getElementById('modalBody').innerHTML = html;
+      if (!inline) {
+        html += '<div class="post-actions">' +
+          '<button type="button" class="btn-line" onclick="gotoBoard(\'' + key + '\')">목록으로</button>' +
+          '</div>';
+      }
+      return html;
+    }
+
+    function openPost(key, id) {
+      const p = (DATA.posts[key] || []).find(x => x.id === id);
+      if (!p) return;
+      const meta = BOARD_META[key];
+      // 게시판 목록 안에서 열면 전체 화면 상세, 목록 밖(홈 등)에서 열면 모달
+      const host = document.getElementById('board-' + key);
+      if (listHostVisible(host)) {
+        showFullview({ kind: 'board', key: key, listHost: host, crumb: meta.label + ' · ' + p.title, html: postDetailHtml(key, p, true) });
+        return;
+      }
+      document.getElementById('modalCrumb').textContent = meta.label;
+      document.getElementById('modalBody').innerHTML = postDetailHtml(key, p, false);
       showModal();
     }
 
@@ -5708,9 +5887,8 @@
       if (host) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function setYear(y) { G.year = y; G.page = 1; renderGallery(); }
-    function openGallery(id) {
-      const g = DATA.gallery.find(x => x.id === id);
-      if (!g) return;
+    /* 활동갤러리 상세 HTML — 모달과 게시판 전체 화면 상세가 함께 씁니다. */
+    function galleryDetailHtml(g, inline) {
       let html = '<div class="post-head"><h2>' + esc(g.title) + '</h2></div>' +
         '<div class="gmeta-line"><span>' + esc(fmtDate(g.date)) + '</span><span>조회 ' + fmtNum(g.hit) + '</span><span>사진 ' + galleryCount(g) + '장</span></div>';
       if ((g.text || []).length) {
@@ -5725,10 +5903,23 @@
       } else {
         html += '<p class="gempty">이 게시물에는 사진이 없습니다.</p>';
       }
-      html += '<div class="post-actions">' +
-        '<button type="button" class="btn-line" onclick="gotoGallery()">목록으로</button></div>';
+      if (!inline) {
+        html += '<div class="post-actions">' +
+          '<button type="button" class="btn-line" onclick="gotoGallery()">목록으로</button></div>';
+      }
+      return html;
+    }
+
+    function openGallery(id) {
+      const g = DATA.gallery.find(x => x.id === id);
+      if (!g) return;
+      const host = document.getElementById('gallery-board');
+      if (listHostVisible(host)) {
+        showFullview({ kind: 'gallery', key: '', listHost: host, crumb: '활동갤러리 · ' + fmtDate(g.date), html: galleryDetailHtml(g, true) });
+        return;
+      }
       document.getElementById('modalCrumb').textContent = '활동갤러리 · ' + fmtDate(g.date);
-      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBody').innerHTML = galleryDetailHtml(g, false);
       showModal();
     }
 
@@ -6383,7 +6574,7 @@
        대기·낭독 중에는 페이지 안의 상태 알림 영역(aria-live)을 먼저 꺼서
        TalkBack·VoiceOver가 끼어들어 낭독과 겹치는 일을 막습니다. */
     const EASY_TTS_DELAY = 700;
-    const EASY_LIVE_IDS = ['easyStatus', 'modalTtsStatus'];
+    const EASY_LIVE_IDS = ['easyStatus', 'modalTtsStatus', 'pvTtsStatus'];
     const EASY_LIVE_PREV = {};
 
     /* 대기·낭독 중에는 상태 알림 영역을 조용히(aria-live="off"), 끝나면 원래대로 복구합니다. */
@@ -6642,7 +6833,7 @@
       easyLiveQuiet(false);
       updateEasySpeakBtn();
       if (announceIt) {
-        if (modalIsOpen()) easyAnnounce('게시물 낭독을 멈췄습니다.', '낭독 멈춤');
+        if (detailIsOpen()) easyAnnounce('게시물 낭독을 멈췄습니다.', '낭독 멈춤');
         else easyAnnounce('화면 읽어주기를 멈췄습니다.', '읽기 멈춤');
       } else {
         // 알리지 않고 멈출 때(모달 닫기·탭 이동)는 남아 있는 낭독 안내 문구를 지웁니다.
@@ -6659,7 +6850,7 @@
         return;
       }
       // 게시물 상세 모달이 열려 있으면 모달 내용을 읽습니다.
-      if (EASY.on && modalIsOpen()) {
+      if (EASY.on && detailIsOpen()) {
         startPostSpeech(MODAL_TTS.used ? 'rerun' : 'open');
         return;
       }
@@ -6707,14 +6898,14 @@
       return !!m && m.classList.contains('open');
     }
     function updateModalTtsUI() {
-      const bar = document.getElementById('modalTts');
+      const bar = detailEl('bar');
       if (!bar) return;
       bar.hidden = !EASY.on;
-      const running = !!(EASY.speaking && modalIsOpen());
+      const running = !!(EASY.speaking && detailIsOpen());
       const muted = !!EASY.mute;
-      const replay = document.getElementById('modalTtsReplay');
-      const stop = document.getElementById('modalTtsStop');
-      const status = document.getElementById('modalTtsStatus');
+      const replay = detailEl('replay');
+      const stop = detailEl('stop');
+      const status = detailEl('status');
       if (replay) {
         replay.disabled = !EASY.on;
         replay.setAttribute('aria-disabled', (!EASY.on || muted) ? 'true' : 'false');
@@ -6776,9 +6967,9 @@
     /* 제목 → 메타(분류·작성일·작성자·조회·사진 수) → 본문·첨부 — 모달에 보이는 내용을 빠짐없이 순서대로 */
     function postSpeechLines() {
       const lines = [];
-      const body = document.getElementById('modalBody');
+      const body = detailEl('body');
       if (!body) return lines;
-      const crumbEl = document.getElementById('modalCrumb');
+      const crumbEl = detailEl('crumb');
       const crumb = crumbEl ? cleanTts(crumbEl.textContent) : '';
       const headEl = body.querySelector('.post-head');
       const titleEl = headEl ? headEl.querySelector('h2, h3') : body.querySelector('h2, h3');
@@ -6859,7 +7050,7 @@
     }
     function modalReplaySpeech() {
       if (EASY.mute) { easyMuteBlockedNotice(); return; }
-      if (!modalIsOpen()) return;
+      if (!detailIsOpen()) return;
       startPostSpeech(MODAL_TTS.used ? 'rerun' : 'open');
     }
     function modalStopSpeech() {
