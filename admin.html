@@ -356,11 +356,29 @@
 
   <div id="workArea" hidden>
     <nav class="tabs">
+      <button type="button" class="tab" data-tab="members">👥 회원 관리</button>
       <button type="button" class="tab active" data-tab="posts">게시글 관리</button>
       <button type="button" class="tab" data-tab="gallery">활동갤러리 관리</button>
       <button type="button" class="tab" data-tab="sched">이달의 소식(일정) 관리</button>
       <button type="button" class="tab" data-tab="popup">📢 팝업 관리</button>
     </nav>
+
+
+    <!-- 회원 관리 (가입 승인) -->
+    <section class="pane" id="pane-members">
+      <div class="card">
+        <div class="row between">
+          <h2>👥 회원 관리 (가입 승인)</h2>
+          <button type="button" class="btn sm" id="memberReloadBtn">새로고침</button>
+        </div>
+        <p class="lead">회원가입한 사람은 <b>가입대기자</b>로 시작합니다. <b>정회원 승인</b>을 누르면 홈페이지의
+          글쓰기(회원쉼터·자유게시판·고충처리함)와 프로그램 안내를 바로 쓸 수 있습니다.</p>
+        <div class="note-line" id="memberCount"></div>
+        <div id="memberList" class="list"></div>
+        <p class="mini">회원 정보는 홈페이지와 같은 브라우저(localStorage)에만 저장되며 GitHub 저장소에는 올라가지 않습니다.
+          관리자와 회원이 <b>같은 브라우저에서 같은 주소</b>로 접속해야 이 목록에 보입니다.</p>
+      </div>
+    </section>
 
     <!-- 게시글 -->
     <section class="pane active" id="pane-posts">
@@ -807,7 +825,8 @@
     STATE.token = '';
     $('connCard').hidden = false;
     $('connOkCard').hidden = true;
-    $('workArea').hidden = true;
+    $('workArea').hidden = false;
+    switchTab('members');
     setPill('', '연결 안 됨');
     $('connMsg').className = 'status';
     $('connMsg').textContent = '';
@@ -1677,10 +1696,128 @@
     }
   }
 
+
+  /* ============ 회원 관리 (가입 승인) ============ */
+  /* 회원 명부는 홈페이지(index.html)와 같은 localStorage 키(wdil_users_v1)를 읽고 씁니다.
+     비밀번호 해시·연락처 같은 개인정보는 GitHub 저장소(data/*.json)로 절대 올리지 않습니다. */
+  const USERS_KEY = 'wdil_users_v1';
+  const MEMBER = { pendingDelete: '' };
+
+  function readUsers() {
+    try {
+      const raw = localStorage.getItem(USERS_KEY);
+      const o = raw ? JSON.parse(raw) : {};
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  }
+  function writeUsers(users) {
+    try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); return true; }
+    catch (e) { return false; }
+  }
+  function userStatus(u) {
+    return (u && u.status === 'approved') ? 'approved' : 'pending';
+  }
+  function statusBadge(status) {
+    return status === 'approved'
+      ? '<span class="badge on">정회원</span>'
+      : '<span class="badge new">가입대기자</span>';
+  }
+  function renderMembers() {
+    const host = $('memberList');
+    if (!host) return;
+    const users = readUsers();
+    const rows = Object.keys(users).map(key => {
+      const u = users[key] || {};
+      return {
+        key: key,
+        id: u.id || key,
+        name: u.name || '(이름 없음)',
+        phone: u.phone || '',
+        email: u.email || '',
+        created: u.created || '',
+        status: userStatus(u)
+      };
+    });
+    rows.sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
+      return String(b.created).localeCompare(String(a.created));
+    });
+    const wait = rows.filter(r => r.status === 'pending').length;
+    const ok = rows.length - wait;
+    const countEl = $('memberCount');
+    if (countEl) {
+      countEl.innerHTML = '전체 <b>' + rows.length + '</b>명 · 가입대기자 <b>' + wait + '</b>명 · 정회원 <b>' + ok + '</b>명';
+    }
+    if (!rows.length) {
+      host.innerHTML = '<div class="empty">아직 회원가입한 사람이 없습니다.<br />' +
+        '<span class="mini">회원가입은 홈페이지 오른쪽 위 <b>회원가입</b>에서 합니다. ' +
+        '이 관리자 페이지와 <b>같은 브라우저</b>에서 가입한 회원만 이 목록에 보입니다.</span></div>';
+      return;
+    }
+    host.innerHTML = rows.map(r => {
+      const when = r.created ? String(r.created).slice(0, 10) : '';
+      const meta = [];
+      if (when) meta.push('가입 ' + when);
+      if (r.phone) meta.push(r.phone);
+      if (r.email) meta.push(r.email);
+      const del = MEMBER.pendingDelete === r.key;
+      return '<div class="item">' +
+          '<div class="item-main">' +
+            '<div class="item-title">' + statusBadge(r.status) + esc(r.name) +
+              ' <span class="item-meta" style="display:inline;">' + esc(r.id) + '</span></div>' +
+            '<div class="item-meta">' + esc(meta.join(' · ')) + '</div>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            (r.status === 'approved'
+              ? '<button type="button" class="btn sm ghost" data-act="wait" data-key="' + esc(r.key) + '">대기로 되돌리기</button>'
+              : '<button type="button" class="btn sm primary" data-act="approve" data-key="' + esc(r.key) + '">정회원 승인</button>') +
+            '<button type="button" class="btn sm ' + (del ? 'danger' : 'ghost') + '" data-act="del" data-key="' + esc(r.key) + '">' +
+              (del ? '한 번 더 누르면 삭제' : '삭제') + '</button>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+  }
+  function setMemberStatus(key, status) {
+    const users = readUsers();
+    if (!users[key]) { toast('회원 정보를 찾지 못했습니다.', 'err'); return; }
+    const name = users[key].name || users[key].id || key;
+    users[key].status = status;
+    users[key].statusChanged = new Date().toISOString();
+    if (!writeUsers(users)) { toast('브라우저 저장 공간을 쓸 수 없어 바꾸지 못했습니다.', 'err'); return; }
+    MEMBER.pendingDelete = '';
+    renderMembers();
+    toast(name + ' 님을 ' + (status === 'approved' ? '정회원으로 승인했습니다.' : '가입대기자로 되돌렸습니다.'), 'ok');
+  }
+  function deleteMember(key) {
+    const users = readUsers();
+    if (!users[key]) { renderMembers(); return; }
+    if (MEMBER.pendingDelete !== key) {
+      MEMBER.pendingDelete = key;
+      renderMembers();
+      toast('한 번 더 누르면 회원이 삭제됩니다.', 'err');
+      return;
+    }
+    const name = users[key].name || users[key].id || key;
+    MEMBER.pendingDelete = '';
+    delete users[key];
+    if (!writeUsers(users)) { toast('회원을 삭제하지 못했습니다.', 'err'); return; }
+    renderMembers();
+    toast(name + ' 님을 삭제했습니다.', 'ok');
+  }
+  /* 다른 탭(홈페이지)에서 회원가입하면 이 화면 목록도 바로 새로 그립니다. */
+  window.addEventListener('storage', e => {
+    if (e.key === USERS_KEY && isAuthed()) renderMembers();
+  });
+
   /* ============ 이벤트 연결 ============ */
   function switchTab(tab) {
+    if (tab !== 'members' && !STATE.token) {
+      toast('회원 관리 외 기능은 GitHub 연결 후에 쓸 수 있습니다.', 'err');
+      tab = 'members';
+    }
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab));
+    if (tab === 'members') renderMembers();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1700,6 +1837,16 @@
     $('refreshBtn').addEventListener('click', () => loadAll());
 
     document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    $('memberReloadBtn').addEventListener('click', renderMembers);
+    $('memberList').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act]');
+      if (!b) return;
+      const key = b.dataset.key || '';
+      if (b.dataset.act === 'approve') setMemberStatus(key, 'approved');
+      else if (b.dataset.act === 'wait') setMemberStatus(key, 'pending');
+      else if (b.dataset.act === 'del') deleteMember(key);
+    });
 
     $('boardSel').addEventListener('change', e => {
       STATE.board = e.target.value;
@@ -1807,9 +1954,12 @@
   function startAfterLogin() {
     if (STATE.booted) return;
     STATE.booted = true;
+    /* 회원 관리는 GitHub 연결과 상관없이 쓸 수 있으므로 작업 영역을 먼저 엽니다. */
+    $('workArea').hidden = false;
+    renderMembers();
     let saved = '';
     try { saved = localStorage.getItem(LS_KEY) || ''; } catch (e) { saved = ''; }
-    if (!saved) return;
+    if (!saved) { switchTab('members'); return; }
     STATE.token = saved;
     setPill('busy', '연결 확인 중');
     $('connMsg').textContent = '저장된 토큰으로 연결을 확인하는 중…';
